@@ -1,0 +1,191 @@
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%  My documentation report
+% The original template (the Legrand Orange Book Template) can be found here --> http://www.latextemplates.com/template/the-legrand-orange-book
+%
+% Original author of the Legrand Orange Book Template:
+% Mathias Legrand (legrand.mathias@gmail.com) with modifications by:
+% Vel (vel@latextemplates.com)
+
+% The images can be found anywhere, usually on sky surveys websites or the
+% Astronomy Picture of the day archive http://apod.nasa.gov/apod/archivepix.html
+%
+%
+% Original License:
+% CC BY-NC-SA 3.0 (http://creativecommons.org/licenses/by-nc-sa/3.0/)
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+ 
+%----------------------------------------------------------------------------------------
+%	PACKAGES AND OTHER DOCUMENT CONFIGURATIONS
+%----------------------------------------------------------------------------------------
+\documentclass[11pt, twoside]{book} % Default font size and left-justified equations
+
+\usepackage[top=3cm,bottom=3cm,left=3.2cm,right=3.2cm,headsep=10pt,letterpaper]{geometry} % Page margins
+
+\usepackage{xcolor} % Required for specifying colors by name
+\definecolor{ocre}{RGB}{52,177,201} % Define the orange color used for highlighting throughout the book
+
+% Font Settings
+\usepackage{avant} % Use the Avantgarde font for headings
+%\usepackage{times} % Use the Times font for headings
+%\usepackage{mathptmx} % Use the Adobe Times Roman as the default text font together with math symbols from the Symbol, Chancery and Computer Modern fonts
+
+\usepackage{microtype} % Slightly tweak font spacing for aesthetics
+\usepackage[utf8]{inputenc} % Required for including letters with accents
+\usepackage[T1]{fontenc} % Use 8-bit encoding that has 256 glyphs
+
+% Bibliography
+\usepackage{etoolbox}
+\apptocmd{\thebibliography}{\csname phantomsection\endcsname\addcontentsline{toc}{chapter}{\bibname}}{}{}
+
+\usepackage[colorlinks=true,linkcolor=black,anchorcolor=black,citecolor=red,filecolor=black,menucolor=black,runcolor=black,urlcolor=blue]{hyperref} % Adds
+
+% \usepackage{cite} % serve per mettere le citazioni bibliografiche
+\usepackage[sectionbib, numbers]{natbib}
+\usepackage[globalcitecopy]{bibunits}
+
+\defaultbibliographystyle{siam}
+\defaultbibliography{bibliography_phd}
+
+\usepackage[nottoc]{tocbibind}
+\input{structure} % Insert the commands.tex file which contains the majority of the structure behind the template
+
+\usepackage[linesnumbered, ruled,vlined]{algorithm2e}
+\usepackage{cancel}
+\usepackage{parskip}
+
+% Definition of user-defined commands
+\DeclareMathOperator*{\argmax}{arg\,max}
+\DeclareMathOperator*{\argmin}{arg\,min}
+\DeclareMathOperator*{\argsup}{arg\,sup}
+\DeclareMathOperator*{\arginf}{arg\,inf}
+
+\renewcommand{\theequation}{\thesection.\arabic{equation}} 
+\numberwithin{equation}{section} % equations numbered 
+
+\renewcommand{\vec}[1]{\mathbf{#1}}
+\newcommand{\matr}[1]{\underline{\underline{#1}}}
+\newcommand{\module}[1]{\left|{#1}\right|}
+\newcommand{\norma}[1]{\left|\left|{#1}\right|\right|}
+\newcommand{\ave}[1]{\langle {#1}\rangle}
+\newcommand{\adjont}[1]{{#1}^\dagger}
+\newcommand{\scalarprod}[2]{\left({#1},\,{#2}\right)}
+\newcommand{\virgolette}[1]{$''${#1}$''$}
+\newcommand{\dpart}[2]{\frac{\partial {#1}}{\partial {#2}}}
+\newcommand{\der}[2]{\frac{d {#1}}{d {#2}}}
+
+\newcommand{\projection}[2]{ \frac{\left({#1}, \, {#2}\right)}{\left({#2}, {#2}\right)} {#2}}
+\newcommand{\flight}{\hat{\bm{\Omega}}}
+
+\begin{document}
+\bibliographyunit[\chapter]
+\selectlanguage{english}
+	
+%----------------------------------------------------------------------------------------
+%	TITLE PAGE
+%----------------------------------------------------------------------------------------
+
+% Set the background image properties
+\AddToHookNext{shipout/background}{
+  \begin{tikzpicture}[remember picture,overlay]
+  \node[opacity=0.4] at (18,-3) { % (current page.north east) {
+    \includegraphics[width=0.7\paperwidth]{Pictures/raggiera_polimi}
+  };
+  \end{tikzpicture}
+}
+
+\newcommand{\HRule}{\rule{\linewidth}{0.5mm}}
+
+\begin{titlepage}
+	\thispagestyle{empty}
+	
+	\begin{minipage}{0.95\textwidth}
+		\includegraphics[trim={1.2cm 0 0 0},clip, width=0.7\textwidth]{Pictures/02_ING_IND_INFORMAZIONE_COL_POSITIVO.eps}
+		\hfill
+		\\
+		\vspace{2.5cm}
+		\\
+		{{\color{bluePolimi} \huge \bfseries Data-Driven Reduced Order Modelling \\
+		for Improved State Estimation \\in Nuclear Reactors \par}}	
+		\vspace{1.5cm}
+		{\color{bluePolimi} \bfseries \large{\textsc{Doctoral Dissertation in\\ Energy and Nuclear Science and Technology}}\par}
+		\vspace{1.5 cm}
+		{\color{black} \Large {Author:} \bfseries{Stefano Riva }}
+		\\ \vspace{2.5cm}\\
+		\normalsize{
+		Advisor: {Prof. Antonio Cammi}
+		\\
+		Tutor: {Prof. Francesca Giacobbo}
+		\\
+		Co-advisors: {Dr. Carolina Introini}
+		\vspace{1cm}
+		\\ 
+		Year {2024-2025} - Cycle XXXVII
+		}
+	\end{minipage}
+\end{titlepage}
+
+%----------------------------------------------------------------------------------------
+%	COPYRIGHT PAGE
+%----------------------------------------------------------------------------------------
+
+\newpage
+~\vfill
+\thispagestyle{empty}
+
+\noindent Copyright \copyright\ 20yy Stefano Riva\\ % Copyright notice
+
+\noindent \textsc{PhD Thesis, Politecnico di Milano}\\
+
+\noindent This thesis is integrated with codes and packages openly available at \href{https://github.com/ERMETE-Lab}{github.com/ERMETE-Lab} under the MIT license. \\ % License information
+
+%\noindent \textit{Published: ...} % Printing/edition date
+
+\frontmatter
+\setcounter{page}{1} % Set page counter to 1
+
+\input{Chapters/abstract.tex}
+
+%----------------------------------------------------------------------------------------
+%	TABLE OF CONTENTS
+%----------------------------------------------------------------------------------------
+
+\tableofcontents % Print the table of contents itself
+\listoffigures
+\listoftables
+\listofalgorithms\addcontentsline{toc}{chapter}{List of Algorithms}
+
+%-------------------------------------------------------------------------
+%	THESIS MAIN TEXT
+%-------------------------------------------------------------------------
+
+\addtocontents{toc}{\vspace{1.5em}} % Add a gap in the Contents, for aesthetics
+\mainmatter % Begin numeric (1,2,3...) page numbering
+\pagestyle{fancy} % Print headers again
+
+
+\chapterimage{head1.png}
+\input{Chapters/00_introduction.tex}
+\chapterimage{MOR.png}
+\input{Chapters/01_MORmethods}
+
+\appendix
+
+\chapterimage{head1.png}
+\input{Chapters/appendix.tex}
+
+\addtocontents{toc}{\vspace{1.5em}} % Add a gap in the Contents, for aesthetics
+
+%\chapterimage{library}
+\bibliographyunit
+\renewcommand\bibname{$\,$}
+\chapter*{Bibliography}\addcontentsline{toc}{chapter}{Bibliography}
+
+\bibliographystyle{siam}
+\let\oldaddcontentsline\addcontentsline% Store \addcontentsline
+\renewcommand{\addcontentsline}[3]{}% Make \addcontentsline a no-op
+\bibliography{bibliography_phd}
+\let\addcontentsline\oldaddcontentsline% Restore \addcontentsline
+
+\input{Chapters/ringraziamenti.tex}
+
+\end{document}

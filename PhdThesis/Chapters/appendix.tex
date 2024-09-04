@@ -1,0 +1,44 @@
+\chapter{Basic Mathematics}
+The Einstein notation in the sum is sometimes used
+\begin{equation*}
+	\sum_{i} u_iv_i=u_iv_i 
+\end{equation*}
+in which the sum is hidden and, when the same indexes are found, it means that their component should be summed.
+\section{Useful concepts of Linear Algebra}
+\subsection{Property of the transposed matrix}
+Let $\vec{a},\vec{b}\in\mathbb{R}^n$ be two vectors, s.t.
+\begin{equation}
+	\vec{a}^T\vec{b} = \vec{b}^T\vec{a}
+\end{equation}
+Let $A\in\mathbb{R}^{m\times n}$ and $B\in\mathbb{R}^{n\times m}$ be two matrices, then
+\begin{equation}
+	\left(AB\right)^T = B^TA^T
+\end{equation}
+Thus the transposed of a product of matrices consists in the product of the transposed matrices, in a reverse order. Let us consider the particular case of matrix-vector product
+\begin{equation}
+	\left(A\vec{a}\right)^T = \vec{a}^TA^T
+\end{equation}
+\subsection{Grahm-Schmidt ortho-normalization}
+Let $V$ be a real vector space endowed with a scalar product. Let $\left\{\vec{v}_i\right\}_{i=1}^n$ be linearly independent vectors in $V$. The Gram-Schmidt algorithm returns $n$ vettori linearmente indipendenti $\left\{\vec{e}_i\right\}_{i=1}^n$, ortho-normalt, s.t.
+\begin{equation}
+	span\{\vec{v}_1, \dots \vec{v}_n\} = 	span\{\vec{e}_1, \dots \vec{e}_n\}  = V
+\end{equation}
+Let us define the orthogonal projection of a vector $\vec{w}$ on $\vec{u}$ as
+\begin{equation}
+	\mbox{proj}_\vec{u}(\vec{w}) = \projection{\vec{w}}{\vec{u}}
+\end{equation}
+The Grahm-Schmidt procedure let us build an orthogonal basis, $\left\{\vec{u}_i\right\}_{i=1}^n$, starting from $\left\{\vec{v}_i\right\}_{i=1}^n$ (later each basis element is normalized to 1). In particular
+\begin{eqnarray}
+	 \vec{u}_1 = \vec{v}_1 \\
+\displaystyle\vec{u}_2 = \vec{v}_2-\projection{\vec{v}_2}{\vec{u}_1} \\
+\displaystyle\vec{u}_3 = \vec{v}_3-\projection{\vec{v}_3}{\vec{u}_2}-\projection{\vec{v}_3}{\vec{u}_1}
+\end{eqnarray}
+The general form is
+\begin{equation}
+	\displaystyle\vec{u}_i = \vec{v}_i-\sum_{k = 1}^{i-1}\projection{\vec{v}_i}{\vec{u}_k}
+\end{equation}
+later, they are normalised as
+\begin{equation}
+	\vec{e}_i = \frac{\vec{u}_i}{\left(\vec{u}_i, \vec{u}_i\right)}\qquad\qquad i = 1, \dots, n
+\end{equation}
+
