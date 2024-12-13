@@ -1,33 +1,411 @@
 \chapter{Introduction} \label{cha: intro}
 
-\chapabstract{ Lorem Ipsum }
+\cite{brunton_data-driven_2022}
 
-\mbox{}
-\vfill
-The main results of this Chapter will be published in:
-\begin{itemize}
-    \item \textbf{\underline{Riva, Stefano}}, Introini C., Cammi. A., Kutz, J. N., 2024, Data-Driven Reduced Order Modelling for Multi-physics applications, \textit{submitted to Computer Methods in Applied Mechanics and Engineering}.
-\end{itemize}
+\section{Digital Twins for Nuclear Reactor Technology}
 
-\clearpage
+\section{Nuclear Reactors Modelling with Multi-Physics approach}
 
-The structure of the thesis is:
+\subsection{Neutronics}
 
+The characteristic quantity describing the process of transport for neutron is the 
+\begin{equation*}\text{Neutron angular density: } n\left(\frac{\text{n}}{\text{cm}^3\,\text{eV St}}\right)
+\end{equation*}
+which depends on 7 independent variables: $\vec{x}\in V \subseteq \mathbb{R}^3$, as the position; $\hat{\boldsymbol{\Omega}}\in [0, 2\pi]\times [0, \pi]\subset \mathbb{R}^2$, as the flight direction; $E\in(0,+\infty)\subset\mathbb{R}$, as the energy and $t\in(0,+\infty)\subset\mathbb{R}$, as the time.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.85\linewidth]{PhdThesis/Pictures/Chap01_Intro/flight_dir.pdf}
+    \caption{Definition of the solid angles and the neutron flight direction.}
+    \label{fig: chap01-flight-dir}
+\end{figure}
+
+From this the \textit{angular neutron flux} is defined
+\begin{equation}
+    \varphi = v\,n\;\left(\frac{\text{n}}{\text{cm}^2\,\text{eV St s}}\right)
+\end{equation}
+then, the angular current density is directly expressed as
+\begin{equation}
+    \vec{j} = \varphi \,\flight =v\,n\,\flight 
+\end{equation}
+Recalling that $\norma{\flight}_2 = 1$, it's easy to prove that $\norma{\vec{j}}_2 = \varphi$. Therefore, the physical interpretation of the angular current density is: 
+\begin{equation*}
+    \vec{j}\cdot \vec{n}\,dS\,dE\,d\flight 
+\end{equation*}
+is the number of neutron passing through $dS$ with energy in $dE$ and flight direction in $d\flight$ per unit time, given $\vec{n}$ as the outward normal of the surface $dS$. 
+
+From the angular quantities, the neutron density, the scalar flux and the neutron current density can be defined
+\begin{equation}
+\begin{split}
+    N(\vec{x}, E, t) &= \int_{4\pi}n(\vec{x}, E, \flight, t)\,d\flight\\
+    \phi(\vec{x}, E, t) &= \int_{4\pi}\varphi(\vec{x}, E, \flight, t)\,d\flight\\
+    \vec{J}(\vec{x}, E, t) &= \int_{4\pi}\vec{j}(\vec{x}, E, \flight, t)\,d\flight
+\end{split}
+\end{equation}
+The units of $\phi$ and $\vec{J}$ are the same $\left(\frac{\text{n}}{\text{cm}^2\,\text{eV s}}\right)$, however the current denotas a \textbf{net} rate of crossing, whereas the flux a \textbf{total} rate. The former is typically used to model leakages or flow over a surface, whereas the latter is more useful when talking about interaction rates.
+
+\begin{remark}{}
+There is no simple relation between $\phi$ and $\vec{J}$, even though there is a linear relation between $\varphi$ and $\vec{j}$.
+\end{remark}
+
+Given some simplifying hypothesis, discussed in details in \cite{duderstadt_nuclear_1976}, the Boltzmann transport equation for a multiplying\footnote{Capable of producing neutrons through fission reactions.} material reads
+\begin{equation}
+\begin{split}
+\dpart{n}{t} + v\flight\cdot \nabla n  =+& \int_{4\pi}\left( \int_0^{+\infty} v'\Sigma_s(E'\rightarrow E,\,\flight'\rightarrow \flight)\cdot n'\,dE'\right)d\flight' \\
++& \int_0^{+\infty}v'\nu'\Sigma_f' n'\,dE' -  v\Sigma_t n
+\end{split}
+    \label{eqn: chap2-Boltzamnn}
+\end{equation}
+given the following notation: a primed quantity (with ') depends on energy $E'$. Since this is a PDE in space and time, BCs and an IC are needed: for the case of a system surrounded by void, it must imposed that the incoming neutrons are null, i.e.
+\begin{equation}
+    n(\vec{x}, E, \flight, t ) =0\qquad \text{ for }\vec{x}\in\partial V, \; \flight\cdot \vec{n}<0
+\end{equation}
+
+This PDE is quite challenging to be solved with a direct numerical simulation and usually some discretisation techniques for the flight direction and the energy are introduced, as the Legendre polynomial expansion or the Discrete Ordinate approximation and the multigroup approximation. 
+
+\subsubsection{Multigroup approximation}
+A PDE for the scalar flux can be derived by integrating the Boltzmann equation \eqref{eqn: chap2-Boltzamnn} over $4\pi$ and introducing the concept of  group constants  (\cite{duderstadt_nuclear_1976}): let us take as example for the absorption cross section $\Sigma_a$. The energy domain $\mathcal{E}$ is divided into $G$ intervals, so that the group constant is
+\begin{equation*}
+    \Sigma_{g,a} = \frac{\displaystyle\int_{g_i}^{g_{i+1}} \Sigma_{a}(E)\phi(E)\,dE}{\displaystyle\int_{g_i}^{g_{i+1}} \phi(E)\,dE}\qquad  \text{ for } \mathcal{E} = \bigcup_{i=0}^G (g_i, g_{i+1})
+\end{equation*}
+It is also assumed that scattering and fission production occur isotropically\footnote{This means that $\Sigma_{x,g}(\vec{x}, \boldsymbol{\Omega}, t) = \frac{1}{4\pi}\Sigma_{x,g}^0(\vec{x}, t)$, in which the 0 is dropped.}. Moreover, the neutrons produced by fission are splitted into two 
+subsets: prompt and delayed\footnote{The former comes directly from the fission event and their production is immediate with the reaction, whereas the latter are produced by the fission products according to their decay time.}. This results in the following multigroup Boltzmann equation
+\begin{equation}
+\begin{split}
+\frac{1}{v_g}\dpart{\phi_g}{t}+\int_{4\pi}\flight \cdot \nabla \varphi_g\, d\flight =&+ 
+\sum_{g'=1}^G\Sigma_{g'\rightarrow g,s}\phi_{g'}-\Sigma_{g,t}\phi_g \\
+&+\chi_g^p(1-\beta)\,\sum_{g'=1}^G\nu_{g'}\Sigma_{g',f}\phi_{g'}+\sum_{i=1}^I\chi_g^{d_i}\lambda_iC_i
+\end{split}
+\label{eqn: chap2-Boltzamnn-multigroup}
+\end{equation}
+given $g=1, \dots, G$, this equation is linked to another equations for the precursors
+\begin{equation}
+\dpart{C_i}{t}=-\lambda_iC_i+\beta_i\sum_{g=1}^G\nu_{g'}\Sigma_{g',f}\phi_{g'}\qquad \text{ for }i = 1, \dots I
+\label{eqn: chap2-prec-multigroup}
+\end{equation}
+given $I$, as the number of precursors groups.
+
+It's worth noticing that the total current of group $g$ appears as follows
+\begin{equation*}
+    \int_{4\pi}\flight \cdot \nabla \varphi_g\, d\flight = \nabla \cdot \int_{4\pi}\flight\, \varphi_g\, d\flight = \nabla \cdot \vec{J}_g
+\end{equation*}
+
+Furthermore, we can use the definition of the total XS (composed by absorption and scattering) to re-write the Boltzmann equation by making the absorption XS appear: from Eq. \eqref{eqn: chap2-Boltzamnn}
+
+\begin{equation*}
+\begin{split}
+\frac{1}{v_g}\dpart{\phi_g}{t}+\int_{4\pi}\flight \cdot \nabla \varphi_g\, d\flight =&
+\sum_{g'=1}^G\Sigma_{g'\rightarrow g,s}\phi_{g'}-\left(\Sigma_{g,a}\phi_g + \sum_{g'=1}^G\Sigma_{g\rightarrow g',s}\phi_{g}\right)\\
+&+\chi_g^p(1-\beta)\,\sum_{g'=1}^G\nu_{g'}\Sigma_{g',f}\phi_{g'}+\sum_{i=1}^I\chi_g^{d_i}\lambda_iC_i\\
+=& \sum_{g'=1, g'\neq g}^G\Sigma_{g'\rightarrow g,s}\phi_{g'}-\Sigma_{g,a}\phi_g - \sum_{g'=1, g'\neq g}^G\Sigma_{g\rightarrow g',s}\phi_{g}\\
+&+\chi_g^p(1-\beta)\,\sum_{g'=1}^G\nu_{g'}\Sigma_{g',f}\phi_{g'}+\sum_{i=1}^I\chi_g^{d_i}\lambda_iC_i
+\end{split}
+\end{equation*}
+therefore, the self-scattering is "hidden", considering only the jump from one group to another (both up and down in energy).
+
+In the end, Table \ref{chap02: tab-Boltzmann-param} reports all the main parameters of the equations.
+\begin{table}[htbp]
+    \centering
+    \begin{tabular}{c|c}
+    \toprule
+        Symbol & Physical quantity \\\midrule
+        $\nu_{g}$ & Neutron emitted by fission of group $g$\\
+        $\chi_g^p$ & Prompt fission spectrum of group $g$ \\
+        $\chi_g^{d_i}$ & Delayed fission spectrum of prec. group $i$ for energy group $g$\\
+        $\lambda_i$ & Decay constant of prec. group $i$\\
+        $\beta_i$ & Delayed neutron fraction of prec. group $i$\\
+        $\Sigma_{g,t}$ & Total XS of group $g$\\
+        $\Sigma_{g,a}$ & Absorption XS of group $g$\\
+        $\Sigma_{g,f}$ & Fission XS of group $g$\\
+        $\Sigma_{g'\rightarrow g,s}$ & Scattering XS from group $g'$ to $g$\\ \bottomrule
+    \end{tabular}
+    \caption{Physical meaning of the parameters of the Boltzmann and precursors equations.}
+    \label{chap02: tab-Boltzmann-param}
+\end{table}
+
+\subsubsection{Multigroup Diffusion equation}
+One of the most used approximation is the diffusion, in which the Fick's law is used to determine a link between the total current density and the group flux
+\begin{equation}
+    \vec{J}_g = - D_g\,\nabla\phi_g
+\end{equation}
+Applying the Fick's law the multigroup diffusion reads:
+\begin{equation}
+\begin{split}
+\frac{1}{v_g}\dpart{\phi_g}{t}
+=&+ \sum_{g'=1, g'\neq g}^G\Sigma_{g'\rightarrow g,s}\phi_{g'}+ \sum_{g'=1, g'\neq g}^G\Sigma_{g\rightarrow g',s}\phi_{g}-\Sigma_{g,a}\phi_g \\
+&+\nabla\cdot \left(D_g\nabla \phi_g\right)+\chi_g^p(1-\beta)\,\sum_{g'=1}^G\nu_{g'}\Sigma_{g',f}\phi_{g'}+\sum_{i=1}^I\chi_g^{d_i}\lambda_iC_i
+\end{split}
+\label{chap02: eqn-multigroup-Diffusion}
+\end{equation}
+to which the precursors equation is added, without modification. This is usually accompanied by suitable BC and one of the most used is the albedo one over the boundary $\partial V$, with given normal $\vec{n}$
+\begin{equation}
+    \vec{J}_g\cdot \vec{n} = - D_g\left.\dpart{\phi_g}{\vec{n}}\right|_{\partial V} = \frac{1}{2}\,\frac{1-\alpha}{1+\alpha}
+\end{equation}
+in which $\alpha$ can assume different values according to the specific BC that is imposed (e.g., $\alpha = 1$ means symmetry and $\alpha = 0$ means void).
+
+\subsection{Thermal-Hydraulics}
+
+We will usually have a domain $\Omega\subset \mathbb{R}^d$ (where $d=2,3$). We define the \textbf{eulerian velocity} as
+\begin{equation}
+	\vec{u}(\vec{x},\,t):\;\Omega\times \mathbb{R}^+\longrightarrow \mathbb{R}^d
+\end{equation}
+\begin{theo}{Reynolds Transport Theorem, \cite{incropera_fundamentals_2011}}{}
+Given an eulerian velocity $\vec{u}$ and its corrisponding $\mathcal{L}_t$, let's consider a small element $V_t$ s.t. $V_t=\mathcal{L}_t(V_0)$ which is trasported by the fluid velocity. Let's consider a differential function 
+\begin{equation*}
+    f:\Omega\times\mathbb{R}^+\longrightarrow\mathbb{R}^\nu
+\end{equation*}
+where $\nu=1,2,3$. Then it follows
+\begin{equation*}
+    \begin{split}
+        \der{}{t}\int_{V_t}f\,dV&=\int_{V_t}\dpart{f}{t}\,dV+\int_{\partial V_t}f\,\vec{u}\cdot \vec{n}\,dA\\
+        &=\int_{V_t}\left[\dpart{f}{t}+\nabla \cdot (f\,\vec{u})\right]\,dV
+    \end{split}
+\end{equation*}
+where in the second line we have applied the divergence theorem.
+\end{theo}
+
+\subsubsection{Mass Conservation}
+The differential form for the general case is
+\begin{equation}
+	\dpart{\rho}{t}+\nabla\cdot (\rho\,\vec{u})=0
+\end{equation}
+By introducing the hypothesis of \textbf{incompressible flow} and \textbf{$\rho-$homogenous} we can show that
+\begin{equation}
+	\mbox{div}(\vec{u})=\nabla\cdot \vec{u}=0
+\end{equation}
+The mass conservation equation is also known as continuity equation.
+\subsubsection{Momentum Conservation}
+The conservative form for the general case is
+\begin{equation}
+	\rho \dpart{\vec{u}}{t}+\rho(\vec{u}\cdot \nabla)\vec{u}=\nabla\cdot \tens{\sigma}+\rho \vec{g}
+	\label{eqn: MomentumGeneral}
+\end{equation}
+where $\tens{\sigma}$ is the Cauchy stress tensor, $\vec{g}$ is the volume force per unit mass (usually the gravity acceleration) and $\rho$ is the density of mass. 
+\begin{definition}{Stokesian Fluid}{}
+We can show that the stress tensor can be written as the sum of an isotropic part and a part dependent on the velocity
+\begin{equation*}
+    \tens{\sigma}=-p\tens{I}+\tens{\tau}
+\end{equation*}
+where $p$ is the pressure, $\tens{I}$ is the identity tensor and $\tens{\tau}$ is the viscous stress tensor.
+\end{definition}
+This equation can be equivalently written as, for a Stokesian fluid
+\begin{equation}
+	\dpart{(\rho\,\vec{u})}{t}+\nabla\cdot (\rho\vec{u}\otimes \vec{u})=-\nabla p+\nabla\cdot \tens{\tau}+\rho \vec{g}
+\end{equation}
+
+\begin{FancyProof}{}{}
+The time derivative can be separated as
+\begin{equation*}
+    \dpart{(\rho\,\vec{u})}{t} = \rho \dpart{\vec{u}}{t}+\vec{u}\cdot \dpart{\rho}{t} =  \rho \dpart{\vec{u}}{t}-\nabla\cdot (\rho\,\vec{u})
+\end{equation*}
+whereas the convective term can be simplified using the Einstein notation
+\begin{equation*}
+    \begin{split}
+        \nabla\cdot (\rho\vec{u}\otimes \vec{u})& = \dpart{}{x_j}\left(\rho u_iu_j\right)= u_i\cdot \dpart{\left(\rho u_j\right)}{x_j}+\rho u_j\cdot \dpart{u_i}{x_j}\\
+        &=\nabla\cdot (\rho\,\vec{u})+\rho(\vec{u}\cdot \nabla)\vec{u}
+    \end{split}
+\end{equation*}
+It is trivial to see that the same of these two terms is equivalent to Eq. \eqref{eqn: MomentumGeneral}.
+\end{FancyProof}
+
+\begin{definition}{Newtonian Fluid}{}
+We can write the viscous stress tensor as
+\begin{equation*}
+    \tens{\tau}=\lambda\,\mbox{div}(\vec{u})\,\tens{I}+2\mu\,\tens{D}(\vec{u})
+\end{equation*}
+where $\mu$ is the dynamic viscosity, $\lambda$ is the second viscous coefficient (they are usually assumed constant) and $\tens{D}(\vec{u})$ is the rate of deformation tensor defined as
+\begin{equation*}
+    \tens{D}(\vec{u})=\frac{\nabla\vec{u}+\nabla^T\vec{u}}{2}
+\end{equation*}
+\end{definition}
+
+We have to highlight the fact that $\lambda$ and $\mu$ are not arbitrary since it has to hold the following 
+\begin{equation}
+	\lambda+\frac{2}{3}\mu\geq 0
+\end{equation}
+otherwise we would have negative energy dissipation. Moreover if the are under the hypothesis of tdn equilibrium we have $\lambda+\frac{2}{3}\mu= 0$. 
+We can now specify the momentum conservation for a \textbf{Newtonian Fluid} as
+\begin{equation}
+	\rho \dpart{\vec{u}}{t}+\rho(\vec{u}\cdot \nabla)\vec{u}-\mbox{div}\left(-\left[p+\frac{2}{3}\mu\,\mbox{div}(\vec{u})\right]\tens{I}+2\mu \tens{D}(\vec{u})\right)=\rho \vec{g}
+\end{equation}
+By specifing the stress tensor becomes for an incompressible flow:
+\begin{equation}
+	\begin{split}
+		\tens{\sigma}=-p\tens{I}+\tens{\tau}&=-\left(p+\frac{2}{3}\mu\cancelto{0}{\mbox{div}(\vec{u})}\;\;\;\right)\tens{I}+2\mu \tens{D}(\vec{u})\\
+		&=-p\tens{I}+2\mu \tens{D}(\vec{u})
+	\end{split}
+\end{equation}
+we can get the following momentum conservation for \textbf{newtonian and incompressible flow}
+\begin{equation}
+	\rho \dpart{\vec{u}}{t}+\rho(\vec{u}\cdot \nabla)\vec{u}+\nabla p-\mbox{div}\left(2\mu \tens{D}(\vec{u})\right)=\rho \vec{g}
+\end{equation}
+But it is not over since $\mbox{div}\left(2\mu \tens{D}(\vec{u})\right)=\mu \Delta \vec{u}$ by using the definition of $\tens{D}(\vec{u})$ we have
+\begin{equation}
+	\dpart{\vec{u}}{t}+(\vec{u}\cdot \nabla)\vec{u}+\frac{1}{\rho}\nabla p-\frac{\mu}{\rho}\Delta \vec{u}=\rho \vec{g}
+\end{equation}
+where $\nu=\frac{\mu}{\rho}$ is the kinematic viscosity. This set of equations is called the \textbf{advetive form of the momentum conservation for newtonian and incompressible flow}.
+
+\subsubsection{Energy Conservation}
+We can define the total specific energy as $e=e_i+\frac{1}{2}\left|\vec{u}\right|^2$ where $e_i$ is the internal energy, then we can write the energy balance as
+\begin{equation}
+	\der{}{t}\int_{V_t}\rho e\,dV=\int_{V_t}\rho \vec{g}\cdot \vec{u}\,dV+\int_{V_t}q'''	\,dV+\int_{\partial V_t}\left(\vec{u}\cdot \tens{\sigma}\right)\cdot \vec{u}\, dA-\int_{\partial V_t}k \nabla T\cdot \vec{n} dA
+\end{equation}
+Let's try to understand the meaning of each component of the equation
 \begin{enumerate}
-	\item Introduction
-	\item Direct State Estimation with standard DDROM \cite{Benzoni-DYNASTY}
-	\item Indirect State Estimation with standard and ML-enhanced DDROM
-	\item Model Bias Correction with standard DDROM
-	\item SHRED related stuff 
-	\item Conclusions
+	\item $	\displaystyle\der{}{t}\int_{V_t}\rho e\,dV$ is the accumulation term;
+	\item $\displaystyle\int_{V_t}\rho \vec{g}\cdot \vec{u}\,dV$ is the power produced by external body forces ($s$ indicates an internal heat source);
+	\item $\displaystyle\int_{V_t}q'''	\,dV$ is the power produced inside the volume;
+	\item $\displaystyle\int_{\partial V_t}\left(\vec{u}\cdot \tens{\sigma}\right)\cdot \vec{u}\, dA$ is the power of internal surface forces;
+	\item $\displaystyle\int_{\partial V_t}k \nabla T\cdot \vec{n} dA$ is the power flowing through the boundary.
 \end{enumerate}
+By applying the Reynolds Transport Theorem and by decomposing the Cauchy stress in $p$ and $\tens{\tau}$ we have
+\begin{equation}
+	\dpart{\left(\rho e\right)}{t}+\nabla\cdot (\rho e\vec{u}) = -\nabla\cdot (p\vec{u})+\nabla\cdot (\tens{\tau}\cdot \vec{u})+\rho \vec{g}\cdot \vec{u}+q'''+\nabla\cdot (k\nabla T)
+	\label{eqn: totalEnergyEquation}
+\end{equation}
+\paragraph{Kinetic Energy conservation equation}
+Let us derive an evolutive equation (\cite{versteeg_introduction_2007}) for the kinetic energy $E_k = \frac{1}{2}\left|\vec{u}\right|^2=\frac{1}{2} u_iu_i$. Starting from Eq. \eqref{eqn: MomentumGeneral}, let's multiply it by $u_i$ (scalar product)
+\begin{equation}
+	\rho u_i \dpart{u_i}{t}+\rho u_i \left(u_j\cdot\dpart{u_i}{x_j} \right)  =u_i\cdot \dpart{\sigma_{ij}}{x_j}+\rho g_i\cdot u_i
+	\label{eqn: kinEqn_scalProd}
+\end{equation}
+Let's analyze the LHS
+\begin{equation*}
+	\begin{split}
+		\rho u_i \dpart{u_i}{t} &= \frac{1}{2}\rho  \dpart{(u_iu_i)}{t} =  \frac{1}{2}  \dpart{(\rho u_iu_i)}{t} - \frac{1}{2}u_iu_i  \dpart{\rho}{t}\\
+		\rho u_i u_j\cdot\dpart{u_i}{x_j}  &= \frac{1}{2}\rho u_j \dpart{(u_iu_i)}{x_j} =  \frac{1}{2} \dpart{(\rho u_ju_iu_i)}{x_j}-   \frac{1}{2}u_iu_i \dpart{(\rho u_j)}{x_j}
+	\end{split}
+\end{equation*}
+By summing them the continuity equation is obtained, thus
+\begin{equation*}
+	\begin{split}
+		\rho u_i \dpart{u_i}{t} + 	\rho u_i u_j\cdot\dpart{u_i}{x_j} &=  \frac{1}{2}  \dpart{(\rho u_iu_i)}{t} \frac{1}{2} \dpart{(\rho u_ju_iu_i)}{x_j}-   \frac{1}{2}u_iu_i\cdot\cancelto{0}{ \left[  \dpart{\rho}{t}+\dpart{(\rho u_j)}{x_j}\right]}\\
+		& = \dpart{(\rho E_k)}{t}+ \dpart{(\rho E_k\vec{u})}{t}
+	\end{split}
+\end{equation*}
+Hence the evolution equation is
+\begin{equation}
+	\dpart{(\rho E_k)}{t}+ \dpart{(\rho E_k\vec{u})}{t} = \vec{u}\cdot (\nabla\cdot \tens{\sigma})+\rho \vec{g}\cdot \vec{u}
+	\label{eqn: kinEnergyEqn}
+\end{equation}
+\paragraph{Internal Energy conservation equation}
+The specific internal energy $e_i$ has an evolutive equation, which can be obtained by making  \eqref{eqn: totalEnergyEquation} - \eqref{eqn: kinEnergyEqn} 
+\begin{equation}
+	\begin{split}
+		\dpart{\left(\rho e_i\right)}{t}+\nabla\cdot (\rho e_i\vec{u}) &= \nabla\cdot (\tens{\sigma}\cdot \vec{u})-\vec{u}\cdot (\nabla\cdot \tens{\sigma})+q'''+\nabla\cdot (k\nabla T)\\
+		&=\tens{\sigma}: \nabla\vec{u}+q'''+\nabla\cdot (k\nabla T)\\
+		& = -p\nabla\cdot \vec{u}+\tens{\tau}: \nabla\vec{u}+q'''+\nabla\cdot (k\nabla T)
+	\end{split}
+\end{equation}
+\paragraph{Total Enthalpy conservation equation}
+The specific enthalpy is defined as $h = e_i + \frac{p}{\rho}$, whereas the total specific enthalpy is $h_o = h+E_k =e+\frac{p}{\rho}$. By inserting the total specific enthalpy in Eq. \eqref{eqn: totalEnergyEquation}
+\begin{equation}
+	\dpart{\left(\rho h_o\right)}{t}+\nabla\cdot (\rho h_o\vec{u}) = \dpart{p}{t}+\nabla\cdot (\tens{\tau}\cdot \vec{u})+\rho \vec{g}\cdot \vec{u}+q'''+\nabla\cdot (k\nabla T)
+\end{equation}
+If needed also an equation for the enthalpy can be obtained in a similar way.
+\subsubsection{Navier-Stokes Equations}
+\paragraph{Formulation with total specific energy}
+\begin{equation*}
+	\begin{split}
+		\dpart{\rho}{t}+\nabla\cdot (\rho\,\vec{u})=0 \\
+		\dpart{(\rho\,\vec{u})}{t}+\nabla\cdot (\rho\vec{u}\otimes \vec{u})=-\nabla p+\nabla\cdot \tens{\tau}+\rho \vec{g} \\
+		\dpart{\left(\rho e\right)}{t}+\nabla\cdot (\rho e\vec{u}) = -\nabla\cdot (p\vec{u})+\nabla\cdot (\tens{\tau}\cdot \vec{u})+\rho \vec{g}\cdot \vec{u}+q'''+\nabla\cdot (k\nabla T)
+	\end{split}
+\end{equation*}
 
-to which the appendix is added:
+\paragraph{Formulation with specific internal energy}
+\begin{equation*}
+	\begin{split}
+		\dpart{\rho}{t}+\nabla\cdot (\rho\,\vec{u})=0 \\
+		\dpart{(\rho\,\vec{u})}{t}+\nabla\cdot (\rho\vec{u}\otimes \vec{u})=-\nabla p+\nabla\cdot \tens{\tau}+\rho \vec{g} \\
+		\dpart{\left(\rho e_i\right)}{t}+\nabla\cdot (\rho e_i\vec{u}) = -p\nabla\cdot \vec{u}+\tens{\tau}: \nabla\vec{u}+q'''+\nabla\cdot (k\nabla T)
+	\end{split}
+\end{equation*}
 
-\begin{enumerate}
-	\item Parametric DMD for model discovery
-	\item Finite Element Based Solver for Neutronics and MP
-\end{enumerate}
+\paragraph{Formulation with total specific enthalpy}
+\begin{equation*}
+	\begin{split}
+		\dpart{\rho}{t}+\nabla\cdot (\rho\,\vec{u})=0 \\
+		\dpart{(\rho\,\vec{u})}{t}+\nabla\cdot (\rho\vec{u}\otimes \vec{u})=-\nabla p+\nabla\cdot \tens{\tau}+\rho \vec{g} \\
+		\dpart{\left(\rho h_o\right)}{t}+\nabla\cdot (\rho h_o\vec{u}) = \dpart{p}{t}+\nabla\cdot (\tens{\tau}\cdot \vec{u})+\rho \vec{g}\cdot \vec{u}+q'''+\nabla\cdot (k\nabla T)
+	\end{split}
+\end{equation*}
+
+
+\subsection{Multi Physics with Segregated Approach: OFELIA}
+Summary of the paper
+
+
+
+\subsection{Multi Physics with a monolithic approach: Molten Salt Fast Reactor}\label{app: msfr-gov-eqn}
+
+The Molten Salt Fast Reactor \cite{generation_iv_international_forum_technology_2014} is an innovative reactor concept in which the fuel is liquid and homogeneously mixed with the molten salt thermal carrier; this configuration offers significant advantages, for example from the point of view of fuel reprocessing and closure of the fuel cycle, but also poses a lot of unique challenges in terms of monitoring and safety. Moreover, due to the strict coupling between the different physics, even more so than other nuclear reactor configurations, the mathematical modelling of such system requires suitable tools to integrate different physics together, starting from the neutronics and thermal-hydraulics \cite{aufiero_development_2014}.
+
+The governing equations of the MSFR consist of the Navier-Stokes equations with the energy balance, including turbulence modelling with RANS and the Boussinesq approximation for density variations, the multi-group neutron diffusion and the precursors advection-diffusion: for completeness, this section reports the governing equations and briefly discusses their coupling.
+
+The Navier-Stokes equations for the MSFR reads \cite{versteeg_introduction_2007}:
+\begin{subequations}
+\begin{align}
+\nabla\cdot \vec{u} =& 0 \label{eq: mass} \\
+\frac{\partial\vec{u}}{\partial t} + (\vec{u}\cdot \nabla)\vec{u} =& +\nabla\cdot [\nu_{\text{eff}}(\nabla\vec{u} + (\nabla\vec{u})^{T})] \nonumber \\
+&- \frac{1}{\rho} \nabla p + [1 - \beta_{T}(T - T_{0})] \vec{g}  \label{eq: velocity} \\
+\frac{\partial T}{\partial t} + \nabla \cdot \left(\vec{u} T\right)  =& \nabla\cdot (\alpha_{\text{eff}}\nabla T) + \frac{q'''}{\rho c_{p}} \label{eq: energy}
+\end{align}
+\end{subequations}
+given $\vec{u}$ as the velocity, $\rho$ as the density, $p$ as the pressure, $\nu_{\text{eff}}$ as the effective kinematic viscosity (accounting for turbulence modelling), $T$ as the temperature, $\beta_T$ as the thermal expansion, $\vec{g}$ as the gravity acceleration, $\alpha_{\text{eff}}$ as the thermal diffusivity, $q'''$ as the power density, which includes both neutron fission and delayed heat sources, and $c_p$ as the specific heat capacity. This set of equations shows the strong coupling between the two different physics; in particular, the source term of the energy equation directly depends on the neutron fluxes, i.e.
+\begin{equation}
+    q''' = (1-\beta_{h})\sum_{g}\bar{E}_{f,g}\Sigma_{f,g}\phi_{g} + \sum_{i}\lambda_{h,i}d_{i}
+    \label{eqn: volumetric-heat-source}
+\end{equation}
+with $\phi_g$ being the neutron flux of energy group $g$, $\beta_h$ being the fraction of delayed heat source, $\bar{E}_{f,g}$ being the average energy released by fission in group $g$, $\Sigma_{f,g}$ being the fission cross section \cite{duderstadt_nuclear_1976} of group $g$, $\lambda_{h,i}$ being the  decay constant of delayed decay group $d_i$.
+
+Neutronics is governed by the Multi-Group Diffusion Equation \cite{duderstadt_nuclear_1976, aufiero_development_2014}:
+\begin{equation}	
+    \frac{1}{v_{g}} \frac{\partial\phi_{g}}{\partial t} - \nabla\cdot (D_{n,g} \nabla \phi_{g}) + \Sigma_{r,g} \phi_{g} = S_{g} 
+\label{eqn: diffusion-mg}
+\end{equation}
+with $D_{n,g}$ being the neutron diffusion coefficient of group $g$ and $\Sigma_{r,g}$ being the removal cross-section accounting for all the reactions which decrease the number of neutrons of group $g$, i.e. absorption $\Sigma_{a,g}$ and infra-group scattering $\Sigma_{s,g \to g'}$:
+\begin{equation}
+    \Sigma_{r,g}^0 =  \left(\Sigma_{a,g}^0+ \sum_{ g' \neq g }\Sigma_{s,g \to g'}^0 \right)
+\end{equation}
+where the superscript $0$ refers to the values at the reference temperature. In fact, the cross section are strongly affected by the neutron energy due to the Doppler broadening effect and the variation in density, i.e. 
+\begin{equation}
+    \Sigma_{r,g} = \left( \Sigma_{r,g}^{0} + A_{r,g}^{0}\ln\frac{T}{T_{0}^{\Sigma}}\right)\cdot \frac{1-\beta_{T}(T - T_{0})}{1 - \beta_{T}(T_{0}^{\Sigma} - T_{0})}
+    \label{eqn: xs-mg}
+\end{equation}
+
+In the end, the neutron diffusion equations have a source term $S_g$ accounting for the production of neutrons in the group energy $g$ due to prompt fission, decay of precursors and infra-group scattering:
+\begin{subequations}
+\begin{align}
+    S_{g} &= (1-\beta) \chi_{p,g}\,S_{p,g} +\chi_{d,g}\,S_{d} + S_{s,g}\\
+      S_{p,g} &= \sum_{g'}\bar{\nu}_{g'}\Sigma_{f,g'}\phi_{g'} \\
+      S_{d}   &=\sum_{k}\lambda_{k}c_{k} \\
+      S_{s,g} &= \sum_{g' \neq g}\Sigma_{s,g' \to g} \phi_{g'}
+\end{align}
+\end{subequations}
+with $\chi_{p,g}$ and $\chi_{d,g}$ as the fission spectrum of prompt and delayed neutrons and $\bar{\nu}_{g'}$ as the average number of neutrons produced in group $g'$.
+
+When dealing with transient scenarios, the production of neutrons is split into prompt (due to fission) and delayed (due to decay): in the nuclear reactors world, this latter contribution is described by the group precursors $c_k$ which are governed by an advection-diffusion equation in the salt:
+\begin{equation}
+\begin{split}
+\frac{\partial c_{k}}{\partial t} + \nabla\cdot (\vec{u} c_{k}) =& +\nabla\cdot (D_{\text{eff}} \nabla c _{k}) - \lambda_{k} c _{k} \\
+&+ \beta_{d,k}\sum_{g} \bar{\nu}_{g} \Sigma_{f,g}\phi_{g}
+\end{split}
+\label{eqn: precursors}
+\end{equation}
+with $D_{\text{eff}}$ the effective diffusion coefficient and $\lambda_k$ the decay constant of delayed neutron precursor group $k$. In the end, the precursors contribute also to the energy equation \eqref{eq: energy}, where they are grouped together into the decay heat group $d_i$
+\begin{equation}
+\begin{split}
+    \frac{\partial d_{i}}{\partial t} + \nabla\cdot(\vec{u}d_{i}) =& + \nabla\cdot(D_{\text{eff}}\nabla d_{i}) - \lambda_{h,i}d_{i} \\
+    &+ \beta_{h,l}\sum_{g}\bar{E}_{f,g}\Sigma_{f,g}\phi_{g}
+\end{split}
+\label{eqn: decay-heat-prec}
+\end{equation}
+
+
+\section{The Need for Dimensionality Reduction}
+
+\section{Objectives of the Thesis}
 
 \clearpage
 

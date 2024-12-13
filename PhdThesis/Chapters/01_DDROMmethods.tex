@@ -1,0 +1,658 @@
+\chapter{Reduced Order Modelling methods} \label{cha: rom-theory}
+\chapabstract{ Lorem Ipsum }
+
+\mbox{}
+\vfill
+{\footnotesize
+The main results of this chapter have been or will be published in:
+
+\begin{itemize}
+    \item C. Introini, S. Cavalleri, S. Lorenzi, \textbf{\underline{Stefano Riva}}, and A. Cammi, “Stabilization of Generalized Empirical Interpolation Method (GEIM) in presence of noise: A novel approach based on Tikhonov regularization,” Computer Methods in Applied Mechanics and Engineering, vol. 404, p. 115773, 2023.
+    \item \textbf{\underline{Stefano Riva}}, C. Introini, and A. Cammi, “pyforce: Python framework for data-driven model order reduction of multi-physics problems,” under review at Journal of Open Source Software, 2024
+\end{itemize}
+}
+\clearpage
+\section{Introduction to Reduced Order Modelling Techniques}
+Extensive literature review to standard ROM-DA for nuclear applications
+
+\section{General mathematical background}
+
+By the way of preliminaries, the notation that will be used throughout the thesis is going to be introduced. Let $\Omega\subset \mathbb{R}^d$, with $d=\{1,2,3\}$, be the spatial domain onto which the functional space $L^2(\Omega)$ is defined. This is a Hilbert Space endowed with an inner product and the induced norm
+\begin{equation}
+	\scalarprod{u_1}{u_2}_{L^2(\Omega)} = \int_\Omega u_1\cdot u_2\,d\Omega \qquad\qquad \norma{u}_{L^2(\Omega)} = \sqrt{ \scalarprod{u}{u}_{L^2(\Omega)}}
+\end{equation}
+for any $ u_1, u_2\in L^2(\Omega)$. Subsequently, the Sobolev Space $H^1(\Omega)\subset L^2(\Omega)$ is defined along with its inner product and the induced norm
+\begin{equation}
+	\scalarprod{u_1}{u_2}_{H^1(\Omega)} = \int_\Omega \nabla u_1\cdot \nabla u_2\,d\Omega +\int_\Omega u_1\cdot u_2\,d\Omega\qquad \norma{u}_{H^1(\Omega)} = \sqrt{ \scalarprod{u}{u}_{H^1(\Omega)}}
+\end{equation}
+where the derivatives have to be considered in a weak sense \cite{ferrero_elements_2015}.
+
+Let $\mathcal{U}\subset L^2(\Omega)$ be an Hilbert Space endowed with a proper inner product and induced norm, usually referred to as the \textit{solution manifold}\footnote{The choice of $L^2$ is made to make the considerations general considering square-integrable functions, whether or not their derivate can be defined.}. In this context, a specific problem can be studied and modelled by a parametrized PDE in space-time as
+\begin{equation}
+	\dpart{u}{t} + \mathcal{G}(u; \vec{x}, t, \boldsymbol{\mu})=f(\vec{x}; t, \boldsymbol{\mu})\qquad\qquad
+    \vec{x}\in\Omega,\; t\in\mathcal{T}
+	\label{eqn-chap2: PDE}
+\end{equation}
+where $\mathcal{G}$ is a differential (or integro-differential) operator, $f$ is the forcing term, $\mathcal{T}\in\mathbb{R}^+_0$ is the time interval and $\boldsymbol{\mu}$ represents the parameters sampled in the domain $\mathcal{D}\subseteq\mathbb{R}^p$ ($p\geq 1$). This differential problem will be sometimes referred to as the \textit{best-knowledge} problem or \textit{background model}, whose solution lives in $\mathcal{U}$. Even though, this PDE describes the dynamics of a single field $u$, similar considerations apply to a multi-physics problem in which the state vector is $l-dimensional$, i.e. $\vec{u}\in \mathcal{U}\subset [L^2(\Omega)]^l$ with the governing PDEs
+\begin{subequations}
+\begin{align}
+\frac{\partial}{\partial t}
+\begin{bmatrix}
+    u_1 \\ u_2 \\ \vdots \\ u_l
+\end{bmatrix}
++
+\begin{bmatrix}
+    \mathcal{G}_1(\vec{u}) \\ 
+    \mathcal{G}_2(\vec{u}) \\ 
+    \vdots \\ 
+    \mathcal{G}_l(\vec{u})
+\end{bmatrix}
+&=
+\begin{bmatrix}
+    f_1 \\ f_2 \\ \vdots \\ f_l
+\end{bmatrix}\\
+\dpart{\vec{u}}{t} + \boldsymbol{\mathcal{G}}(\vec{u}; \vec{x}, t, \boldsymbol{\mu}) &= \vec{f}(\vec{x}; t, \boldsymbol{\mu})\label{eqn: mp-pde}
+\end{align}
+\end{subequations}
+given $\boldsymbol{\mathcal{G}}$ the differential operator for the whole state $\vec{u}$ which takes into account of the different non-linear coupling between the equations and $\vec{f}$ as the forcing term.
+
+The set of PDEs in Eq. \eqref{eqn: mp-pde} can be considered a general representation of the governing equations inside a nuclear reactor in which different physics are coupled, i.e. neutronics and thermal-hydraulics \cite{demaziere_6_2020}.
+
+\subsection{Approximability of the solution manifold} 
+
+The solution manifold $\mathcal{U}$ is usually infinite-dimensional and usually not accessible, the usual available information consists of a collection of solution for some values of the parameters\footnote{Time plays a special role among the "parameters" since typically derivates are present, nevertheless is usually accounted among the parameters $\boldsymbol{\mu}$. Throughtout the thesis, if $time$ is omitted is typically included in the parameter vector $\boldsymbol{\mu}$.} $(t, \boldsymbol{\mu})$, called \textit{snapshots} \cite{quarteroni_reduced_2015}. The aim of linear dimensionality reduction approaches, onto which ROM are built, consists in constructing an optimal finite dimensional representation, called \textbf{reduced space} or \textbf{latent space} \cite{brunton_data-driven_2022} $X_N$ from the information contained in the snapshots. The basic idea of this linear dimensionality reduction is reported in Figure \ref{fig: chap02-rom-spaces}.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=1\linewidth]{PhdThesis/Pictures/Chap02_ROM/rom_projection_spaces.pdf}
+    \caption{Visualisation of the approximation capabilities of reduced space to solution manifold of PDEs.}
+    \label{fig: chap02-rom-spaces}
+\end{figure}
+
+The reduced space is spanned by the basis functions $\{\varphi_i(\vec{x}\}_{i=1}^N$, describing the dominant spatial physics of the problem under study. In particular, any solution $u(\vec{x}; \boldsymbol{\mu})$, belonging to the solution manifold $\mathcal{U}$, can be simply expressed as a linear combination of the basis functions \cite{quarteroni_reduced_2015, rozza_model_2020}
+\begin{equation}
+    u(\vec{x}; \boldsymbol{\mu}) \simeq \sum_{i=1}^N \alpha_i(\boldsymbol{\mu}) \cdot \varphi_i(\vec{x})
+    \label{eqn: chap02-rom-linear-exp}
+\end{equation}
+in which the parametric (including the temporal dynamics) is embedded in the coefficients $\{\alpha_i(\boldsymbol{\mu})\}_{i=1}^N$, sometimes called \textbf{reduced coefficients} or \textbf{latent dynamics}.
+
+It is important to ask ourselves how well the solution manifold $\mathcal{U}$ can be approximated by a finite-dimensional subspace of prescribed dimension. This question can be answered introducing the concept of \textit{Kolmogorov $n-$width} \cite{bachmayr_kolmogorov_2016, bachmayr_kolmogorov_2017}.
+
+\begin{definition}{Kolmogorov $n$-width}{}
+Let $\mathcal{U}$ be a subset of some Banach (or Hilbert) Space $\mathcal{X}$ and let $X_n$ be a generic $n$-dimensional subset of $\mathcal{X}$. Let us define the distance between an element $x\in\mathcal{X}$ and $X_n$ as
+\begin{equation*}
+    d(x;X_n)= \inf\limits_{x_n\in X_n} \norma{x-x_n}_{\mathcal{X}}
+\end{equation*}
+This is the best approximation of $x$ in $X_n$. We quantify the worst possible best approximation as the angle between $X_n$ and the set $\mathcal{U}$, defined as
+\begin{equation*}
+    E(F;Y_n)= \sup\limits_{x\in F} \inf\limits_{y\in Y_n}\norma{x-y}_{\mathcal{X}}
+\end{equation*}
+which is also called \textit{deviation} between $X_n$ and $\mathcal{U}$.
+The Kolmogorov $n-$width of $\mathcal{U}$ in $\mathcal{X}$ is given by
+\begin{equation*}
+    d_n(\mathcal{U},\mathcal{X}) = \inf\limits_{Y_n} E(\mathcal{U};Y_n)
+\end{equation*}
+\end{definition}
+This $n-$width thus measures to what extent the space $\mathcal{U}$ can be approximated by a $n-$dimensional subspace of $\mathcal{X}$. The main idea behind reduced basis methods relies on the possibility to suitably describe the function of the manifold as a linear combination of a few elements, Eq. \eqref{eqn: chap02-rom-linear-exp}: the notion of Kolmogorov $n-$width allows to see to what extent this approximation is good.
+
+For real-world scenarios, it is not easy to find a true measure of this quantity; however, estimates can be provided through a well-known linear algebra technique, which is the Singular Value Decomposition (SVD) \cite{quarteroni_reduced_2015, brunton_data-driven_2022} and the closely related Proper Orthogonal Decompositon (POD) \cite{rozza_model_2020, sirovich_turbulence_1987-1}, which will be discussed in the next sections.
+
+\subsection{Riesz Representation and dual spaces}\label{sec: chap02-Riesz}
+Before presenting the dimensionality reduction approaches employed in this work, some definitions and properties of the Riesz representation of functionals and dual spaces will be provided due to their strong connection with the measurement procedure, and hence the mathematical representation of sensors.
+
+Let $\mathcal{U}'$ be the dual space of and Hilbert space $\mathcal{U}$, representing the solution manifold in this context, containing the continuous linear functionals $v:\mathcal{U}\rightarrow \mathbb{R}$. Each functional takes as input an element $u$ of the solution manifold and results a real number, which can be interpreted as the local evaluation of that field. This is why these functionals are the mathematical expression of the experimental sensors.
+
+A key theorem in functional analysis allows the connection between elements of the dual space $\mathcal{U}'$ and the elemnents of the $\mathcal{U}$: this is Riesz representation theorem \cite{salsa_partial_2016}
+
+\begin{theo}{Riesz Representation}{}
+Let $\mathcal{U}$ an Hilbert space and $\mathcal{U}'$ its dual, endowed with proper norms. Then, $\forall v\in\mathcal{U}'$ there exists uniquely $g\in\mathcal{U}$ s.t.
+    \begin{equation*}
+        \scalarprod{g}{\varphi}_\mathcal{U}=v(\varphi)\qquad\qquad \forall \varphi\in\mathcal{U}
+    \end{equation*}
+
+$g$ is the Riesz representation $\mathcal{R}$ of the functional $v$, i.e. $\mathcal{R}v = g$.
+
+Moreover, there is an equivalence between the norms, i.e. $\norma{g}_{\mathcal{U}} = \norma{v}_{\mathcal{U}'}$.
+\end{theo}
+
+This theorem will be used later in the chapter when the Parameterised-Background Data-Weak (PBDW) \cite{maday_parameterized-background_2014, taddei_model_2016} will be presented.
+
+The action of the elements of the dual space can be generally defined as \cite{binev_greedy_2018, haik_real-time_2023}:
+\begin{equation}
+v(u(\vec{x});\,\vec{x}_m,\,s)=\int_\Omega u(\vec{x})\cdot \mathcal{K}\left(\vec{x}-\vec{x}_m, s\right)\,d\Omega,
+    \label{eqn: chap02-sens-def}
+\end{equation}
+which consists on this average on the domain, weighted according to the kernel function $\mathcal{K}\left(\vec{x}-\vec{x}_m, s\right)$. Typical choices for $\mathcal{K}$ are the Dirac's delta and normalised multivariate Gaussian function \cite{maday_generalized_2015}: 
+\begin{equation}
+    \mathcal{K}\left(\vec{x}-\vec{x}_m\right)=\delta(\vec{x}-\vec{x}_m) \qquad \text{ or } \qquad
+    \mathcal{K}\left(\vec{x}-\vec{x}_m, s\right)=K\cdot \exp\left\{\frac{\|\vec{x}-\vec{x}_m\|_2^2}{2s^2}\right\}
+\end{equation}
+given $K$ as the normalisation constant.
+
+The former describes point-wise measurements, whereas the latter\footnote{It's worth noting that the Dirac's delta can be obtained as the limit of the Gaussian for $s\rightarrow 0^+$.} represents the local average around a fixed location $\mathbf{x}_m$ with spread $s$. Moreover, it is usually assumed that $v(1;\,\vec{x}_m,\,s) = 1$ or equivalently
+\begin{equation}
+    \norma{\mathcal{K}\left(\|\vec{x}-\vec{x}_m\|_2, s\right)}_{L^1(\Omega)}=\int_\Omega \mathcal{K}\left(\|\vec{x}-\vec{x}_m\|_2, s\right)\,d\Omega =1.
+\end{equation}
+
+Two significant cases to analyse are the ones where $\mathcal{U}\subset L^2$ or $\mathcal{U}\subset H^1$, since they describes a wide range of functional spaces in which the solution of parametric PDEs lives.
+
+\begin{definition}{Riesz Representation in $L^2$}{}
+Let $\mathcal{U}\subset L^2$, endowed with the inner product in $L^2$, i.e. 
+\begin{equation*}
+    	\scalarprod{u_1}{u_2}_{L^2(\Omega)} = \int_\Omega u_1\cdot u_2\,d\Omega \qquad\qquad \forall u_1, u_2\in L^2
+\end{equation*}
+The Riesz representation of the sensor $v\in\mathcal{U}'$ is
+\begin{equation*}
+\begin{split}
+    \scalarprod{\mathcal{R}v}{\varphi}_{L^2}&=v(\varphi)  \\
+    \int_\Omega g\,\varphi\,d\Omega &= \int_\Omega \mathcal{K}\left(\|\vec{x}-\vec{x}_m\|_2, s\right)\,\varphi\,d\Omega \qquad\qquad \forall \varphi \in L^2
+\end{split}
+\end{equation*}
+The solution of this weak form is simply: $g \equiv \mathcal{K}\left(\|\vec{x}-\vec{x}_m\|_2, s\right)$. This fact imposes also that the representation are normalised as the kernel function, i.e. $\norma{g}_{L^1}=1$.
+\end{definition}
+
+\begin{definition}{Riesz Representation in $H^1$}{}
+Let $\mathcal{U}\subset H^1$, endowed with the inner product in $H^1$, i.e. 
+\begin{equation*}
+    	\scalarprod{u_1}{u_2}_{H^1(\Omega)} = \int_\Omega \nabla u_1\cdot \nabla u_2\,d\Omega +\int_\Omega u_1\cdot u_2\,d\Omega \qquad\qquad \forall u_1, u_2\in H^1
+\end{equation*}
+The Riesz representation of the sensor $v\in\mathcal{U}'$ is
+\begin{equation*}
+\begin{split}
+        \scalarprod{\mathcal{R}v}{\varphi}_{H^1}&=v(\varphi)  \\
+    \int_\Omega \nabla g\cdot\nabla \varphi\,d\Omega + \int_\Omega g\, \varphi\,d\Omega  &= \int_\Omega \mathcal{K}\left(\|\vec{x}-\vec{x}_m\|_2, s\right)\,\varphi\,d\Omega \qquad\qquad \forall \varphi \in H^1
+\end{split}
+\end{equation*}
+
+This weak formulation can be related to the following differential problem
+\begin{equation*}
+    \left\{
+        \begin{array}{ll}
+            -\Delta g +g = \mathcal{K}\left(\|\vec{x}-\vec{x}_m\|_2, s\right) & \text{ in }\Omega  \\
+            \nabla g \cdot \vec{n}= 0 & \text{ on }\partial \Omega  
+        \end{array}
+    \right.
+\end{equation*}
+after applying the integration by parts in multiple dimensions \cite{salsa_partial_2016}.
+This fact can be used to prove that the representation is normalised as the kernel function, i.e. $\norma{g}_{L^1}=1$.
+\end{definition}
+
+As an example, Figure \ref{fig: chap02-riesz-repr} provides some plots of what Riesz representations of Gaussian sensors look like both in 1D and 2D: the $H^1$ representation is typically broader with respect to the $L^2$ case, highlighting the fact that is able to describe a broader space ensuring typically more insights of the sensors space, which can be used to enforce new knowledge to the state estimation \cite{taddei_model_2016, riva_multi-physics_2024, haik_real-time_2023}. The weak formulations have been implemented, discretised and solved using the Finite Element package \textit{dolfinx} \cite{baratta_dolfinx_2023, scroggs_basix_2022, scroggs_construction_2022, alnaes_unified_2014}, openly available and part of the FEniCS project.
+
+\begin{figure}[htbp]
+    \centering
+
+    \begin{subfigure}{0.95\linewidth}
+        \centering
+        \includegraphics[width=1\linewidth]{Pictures/Chap02_ROM/1D_riesz_comparison.pdf}
+        \caption{Example of Riesz Representations in 1D for $x\in[0,10]$ at various point spread.}
+    \end{subfigure}\hfill
+
+    \begin{subfigure}{0.95\linewidth}
+        \centering
+        \includegraphics[width=1\linewidth]{Pictures/Chap02_ROM/2D_riesz_comparison.png}
+        \caption{Example of Riesz Representations in 2D for $\mathbf{x}=[x,y]\in[0,10]^2$ at various point spread.}
+    \end{subfigure}
+
+    \caption{Riesz representions of sensors in $L^2$ and $H^1$ at different point spread values.}
+    \label{fig: chap02-riesz-repr}
+\end{figure}
+
+\subsection{Application to Data Assimilation}
+
+The Data Assimilation (DA) {\cite{rabier_variational_2003, lorenc_analysis_1986, rabier_variational_2003, carrassi_data_2018} is a general mathematical framework providing the theoretical background behind the integration of background models and real data. A general variational formulation can be given, also known as the DA statement: the aim consists in obtaining the optimal state estimation $u^\star$ able to minimize the distance with the background model $u^{bk}$ and the real observations $\vec{y}^{obs}$, i.e. 
+
+\begin{equation}
+	u^\star = \argmin\limits_{u\in\mathcal{U}}\xi \norma{u-u^{bk}}_{L^2}^2+\frac{1}{M}\sum_{m=1}^M\left(v_m(u)-y_m^{obs}\right)^2,
+	\label{eqn: DA-variational}
+\end{equation}
+
+where {$\xi\in[0,+\infty)$} is called the regularising parameter, which weights the relative importance of the background (mathematical model) compared to the experimental data: in particular, its optimal value depends on the model error and the noise level. The optimisation problem \eqref{eqn: DA-variational} looks for an estimation close enough to the mathematical model and enriched with the novel information of the data.
+
+Due to the computational costs associated to the solution of this optimisation problem, especially caused by the multiple evaluations of the background model, meaning several solution of non-linear PDEs. This is one of the main reasons that the optimisation problem is not feasible for online solution; therefore, the use of surrogate modelling methods becomes necessary \cite{cheng_torchda_2025}, either with linear dimensionality reduction methods \cite{rozza_model_2020} or Neural Networks \cite{goodfellow_deep_2016}. For several applications, the former is a more reliable solution because of their higher interpretability of the basis functions, the less requirements for the amount of data during the training process and less computational costs. These methods allow for representing the system into a different coordinate system, called \textbf{latent space}, in which the DA can take place with intrinsically lower computational costs. This framework will be called, throughout the thesis, Data-Driven Reduced Order Modelling (DDROM) \cite{riva_multi-physics_2024, cammi_data-driven_2024, pyforce2024}.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=1\linewidth]{PhdThesis/Pictures/Chap02_ROM/tie_fighter.pdf}
+    \caption{Scheme of Data-Driven Reduced Order Modelling framework, fusing models and real measures.}
+    \label{fig: chap02-tie-fighter}
+\end{figure}
+
+This general framework allows for a general description of different methods under the same paradigms and ideas: in particular, the combination of models with real measures can increase the background knowledge provided by the PDEs with the information embedded inside the measures, representing the local evaluations of the reality. Focusing more specifically on Figure \ref{fig: chap02-tie-fighter}, there are two main phases occuring, offline (or training) and online (or testing). The former includes the data generation, i.e. multiple solutions of the parametric PDEs \eqref{eqn: mp-pde}, the generation of a proper set of basis functions allowing for a change in the coordinate system and hence a dimensionality reduction from $\mathcal{N}_h$ to $N$ degrees of freedom, this encoding procedure separates the spatial behaviour (within the basis functions) from the time/parametric behaviour (within the reduced coefficients); reasoning in the latent space helps in reducing the computational complexity of sensor placements methods. On the other hand, the online phase is characterised by being quick with reasonably low computational costs: in particular, when a new set of measures become available, the surrogate model can be solved ensuring the generation of an updated set of coordinate combining the background model and the information from local measures; in the end, this new set can be used to decode to the high-dimensional space and provide a state estimation for monitoring, control or design purposes \cite{riva_multi-physics_2024}.
+
+
+
+\section{Proper Orthogonal Decomposition}
+
+The Proper Orthogonal Decomposition (POD) was proposed by Sirovich \cite{sirovich_turbulence_1987-1, sirovich_turbulence_1987-2, sirovich_turbulence_1987-3}, in 1987 as a useful tool to study turbulence structures. Nowadays, it has become the state-of-the-art for linear dimensionality reduction \cite{berkooz_proper_1993, lassila_model_2014, quarteroni_reduced_2015, rozza_model_2020}. There are two important advantages for this method: it is rather simple, it is mathematically robust allowing for the minimum number of basis, it is data-driven and ensures also interpretability of the basis, hereby referred to as \textbf{modes}. This technique lies its foundation onto linear algebra technique for matrix factorisation, namely the Singular Value Decomposition (SVD) \cite{brunton_data-driven_2022}: in the following, both will be discussed highlighting their similarity focusing on their application to ROM.
+
+The solution of parametric PDEs like \eqref{eqn: mp-pde} necessarily involves numerical approaches \cite{quarteroni_numerical_2016}, such as Finite Element or Finite Volumes: in particular, the spatial domain is mapped onto a discrete mesh $\mathcal{T}_h\subset \Omega$ composed by $\mathcal{N}_h$ elements and hence a generic field $u(\mathbf{x}; \boldsymbol{\mu})$ will be represented as a vector\footnote{The snapshots are assumed to be complex for the sake of generality, however, throughout most of the thesis only real vectors will be considered.} $\vec{u}(\boldsymbol{\mu})\in\mathbb{C}^{\mathcal{N}_h}$. As highlighted previously, the starting point consists in a collection of solution of the mathematical model, known as \textit{snapshots}, for specific values of the parameter $\boldsymbol{\mu}_k$; in this way, the snapshots are arranged into a matrix $\mathbb{S}$, defined as
+\begin{equation}
+    \mathbb{S} = \left[ \,\vec{u}_1\; | \;\vec{u}_2 \;|\; \dots\; |\; \vec{u}_{N_s}\,
+    \right]\in\mathbb{C}^{\mathcal{N}_h\times N_s}
+    \label{eqn: chap02-snapmatrix}
+\end{equation}
+in which $\vec{u}_k = \vec{u}(\boldsymbol{\mu}_k)$. Each column represents a high-dimensional vector arising from simulations, producing this \textit{tall-skinny} matrix since usually $\mathcal{N}_h>> N_s$.
+
+\subsection{Singular Value Decomposition}
+
+The Singular Value Decomposition provides a unique matrix decomposition for any complex-valued matrix.
+
+\begin{definition}{Singular Value Decomposition}{}
+    Let $\mathbb{S}\in\mathbb{C}^{\mathcal{N}_h\times N_s}$ be a complex matrix, there exist two matrices
+    \begin{equation*}
+        \mathbb{U} = \left[\boldsymbol{\varphi}_1, \dots, \boldsymbol{\varphi}_{\mathcal{N}_h}\right]\in\mathbb{C}^{{\mathcal{N}_h}\times {\mathcal{N}_h}} \qquad
+        \mathbb{V}^* = \left[
+        \begin{array}{c}
+            \vec{v}_1^*  \\
+             \vdots \\
+             \vec{v}_{N_s}^*
+        \end{array}
+        \right]\in\mathbb{C}^{N_s\times N_s}
+    \end{equation*}
+    which are unitary, i.e. $\mathbb{U}^*\mathbb{U}=\mathbb{I}$ and $\mathbb{V}^*\mathbb{V}=\mathbb{I}$, provided that the superscript $^*$ indicates the conjugate transpose, the SVD of $\mathbb{S}$ is 
+    \begin{equation*}
+        \mathbb{S} = \mathbb{U}\Sigma \mathbb{V}^*\qquad \mbox{ with }\Sigma = \left[ \begin{array}{c} \mbox{diag}(\sigma_1, \dots, \sigma_{N_s})\\
+        0
+        \end{array}
+        \right]\in \mathbb{R}^{\mathcal{N}_h\times N_s}
+    \end{equation*}
+    with $\sigma_1\geq \sigma_2\geq \dots\sigma_{N_s}\geq 0$, assuming $N_s < \mathcal{N}_h$. 
+
+    If $\mathcal{N}_h>N_s$, the matrix $\Sigma$ has at most $N_s$ non-zero elements so that the \textit{economy} SVD can be retrieved \cite{brunton_data-driven_2022}
+    \begin{equation*}
+        \mathbb{S} = \mathbb{U}\Sigma \mathbb{V}^* 
+        = \left[ \begin{array}{cc}
+        \hat{\mathbb{U}} & \hat{\mathbb{U}}^\perp
+        \end{array}\right]\, 
+        \left[
+        \begin{array}{c}
+             \hat{\Sigma} \\
+             0 
+        \end{array}
+        \right]\, \mathbb{V}^* = \hat{\mathbb{U}} \hat{\Sigma}\mathbb{V}^*
+    \end{equation*}
+    in which $\hat{\mathbb{U}} = \left[\boldsymbol{\varphi}_1, \dots, \boldsymbol{\varphi}_{{N}_s}\right]\in\mathbb{C}^{{\mathcal{N}_h}\times {{N}_s}}$
+    and $\hat{\Sigma} = \mbox{diag}(\sigma_1, \dots, \sigma_{N_s}).$
+\end{definition}
+
+The numbers $\left\{\sigma_i\right\}_{i=1}^r$ are the singular values of $\mathbb{S}$, $\left\{\boldsymbol{\varphi}_j\right\}_{j=1}^{\mathcal{N}_h}$ and $\left\{\boldsymbol{\psi}_k\right\}_{k=1}^{N_s}$ are the left and right singular vectors of $\mathbb{S}$, respectively. The singular vectors of $\mathbb{S}$ can be also linked to the eigenvalues of a correlation matrix $\mathbb{S}^T\mathbb{S}$ \cite{quarteroni_reduced_2015}. In practice, the SVD provides a hierarchy of low-rank approximations, due to the fact that the singular values are ranked from the most to the least important: a simple and interpretable way of approximating $\mathbb{S}$, and hence the associated snapshots, can be obtain
+\begin{equation}
+    \mathbb{S} = \sum_{i=1}^{{N}_s}\sigma_i \boldsymbol{\varphi}_i\vec{v}_i^* 
+\end{equation}
+This particular sum is quite close to the reduced basis expansion in \eqref{eqn: chap02-rom-linear-exp} and since each subsequent term is less important in capturing the most dominant features of $\mathbb{S}$, a good\footnote{If the singular values decays rapidly.} approximation can be obtained by truncating at some rank $r<<\mathcal{N}_h$
+\begin{equation}
+    \mathbb{S} \simeq \widetilde{\mathbb{U}} \widetilde{\Sigma}\widetilde{\mathbb{V}}^*= \sum_{i=1}^{r}\sigma_i \boldsymbol{\varphi}_i\vec{v}_i^* 
+\end{equation}
+in which $\widetilde{\mathbb{U}} = \left[\boldsymbol{\varphi}_1, \dots, \boldsymbol{\varphi}_{r}\right]\in\mathbb{C}^{{\mathcal{N}_h}\times r}$, $\widetilde{\Sigma} = \mbox{diag}(\sigma_1, \dots, \sigma_r)\in\mathbb{R}^{r\times r}$ and $\widetilde{\mathbb{V}} = \left[\vec{v}_1, \dots, \vec{v}_{r}\right]\in\mathbb{C}^{N_s\times r}$.
+
+This truncated version of the SVD allows for the discovery of dominant low-dimensional patterns in
+the data matrix $\mathbb{S}$, and the truncated SVD basis $\widetilde{\mathbb{U}}$ provides a coordinate transformation from the high-dimensional measurement space into a low-dimensional latent space. In this way, there is the strong advantage of reducing the dimension to a more tractable basis \cite{brunton_data-driven_2022}.
+
+Moreover, the SVD comes also with another important property related to the energy captured by the truncation: the partial sum, till $k\leq r$, captures as much of \textit{energy} of the matrix $\mathbb{S}$ and the SVD basis represents the optimal rank-$r$ approximation of $\mathbb{S}$ in $l^2$-sense as a consequence of the Schmid-Eckart-Young theorem \cite{eckart_approximation_1936, quarteroni_reduced_2015, brunton_data-driven_2022}.
+
+\begin{theo}{Schmidt-Eckart-Young}{}
+The optimal rank-$r$ approximation to $\mathbb{S}$, in a least-squares sense, is given by the rank-$r$ SVD truncation $\widetilde{\mathbb{U}} \widetilde{\Sigma}\widetilde{\mathbb{V}}^*$:
+
+\begin{equation*}
+    \argmin\limits_{\mathbb{A} \mbox{ s.t. rank}(\mathbb{A})=r} \norma{\mathbb{S} - \mathbb{A}}_F = \widetilde{\mathbb{U}} \widetilde{\Sigma}\widetilde{\mathbb{V}}^*
+\end{equation*}
+in which $\norma{\mathbb{A}}_F = \sqrt{\sum_{i=1}^{\mathcal{N}_h}\sum_{j=1}^{N_s} \left| \mathbb{A}_{ij}\right|^2}$ is the Frobenius norm. Moreover, the error of the least-square approximation can be quantified using the singular values
+\begin{equation*}
+    \norma{\mathbb{S} - \widetilde{\mathbb{U}} \widetilde{\Sigma}\widetilde{\mathbb{V}}^*}_F^2 = \sum_{k=r+1}^{\mathcal{N}_s}\sigma_k^2
+\end{equation*}
+\end{theo}\label{theo: Schmidt-Eckart-Young}
+
+From the theoretical stand-point, the singular values can be linked to the Kolmogorov $n$-width describing the possibility of approximation manifold with linear subspaces \cite{bachmayr_kolmogorov_2016, bachmayr_kolmogorov_2017}. This expression allows for a more in-depth interpretation of the discarded information: considering a fluid dynamics analogy, being the columns of $\mathbb{S}$ as the velocity field, this error can represent the fraction of kinetic energy that is missing in the approximation of the snapshot matrix \cite{sirovich_turbulence_1987-1, sirovich_turbulence_1987-2, sirovich_turbulence_1987-3}; this is way the SVD can be used to study the turbulence structures from large scales (characterised by high energy) to smaller scales \cite{davidson_turbulence_2015}.
+
+Furthermore, this theorem provides also a decision criterion for the choice of the proper rank to use: let $I(r)$ be the relative information/energy of the SVD basis defined as 
+\begin{equation}
+    I(r) = \frac{\sum_{i=1}^r\sigma^2_i}{\sum_{i=1}^{N_s}\sigma^2_i}
+    \label{eqn: chap02-rel-info-cont}
+\end{equation}
+and let $\epsilon_{SVD}$ a desired tolerance to obtain for the projection error, the rank $r$ can be chosen as the smallest number satisfying the following
+\begin{equation}
+    I(r) \geq 1 - \epsilon_{SVD}^2
+    \label{eqn: chap02-opt-criterion-svd}
+\end{equation}
+that is the smallest rank to retaining an energy greater that $ 1 - \epsilon_{SVD}^2$.
+
+In the end, some insights about what the columns of $\widetilde{\mathbb{U}}$, i.e. the modes or basis functions, and the rows of $\widetilde{\mathbb{V}}$ represent can be given. The former describes the most dominant/energetic spatial features of the data; whereas the latter embeds the parametric and temporal dependences (sometimes referred to as latent dynamics). 
+
+\begin{figure}[htbp]
+    \centering
+    \begin{subfigure}{0.9\linewidth}
+        \centering
+        \includegraphics[width=1\linewidth]{PhdThesis/Pictures/Chap02_ROM/FlowCyl/cylinder_bc_modes.png}
+        \caption{First 6 SVD modes.}
+    \end{subfigure}\hfill
+    \begin{subfigure}{0.9\linewidth}
+        \centering
+        \includegraphics[width=1\linewidth]{PhdThesis/Pictures/Chap02_ROM/FlowCyl/cylinder_bc_latent_dyn.pdf}
+        \caption{First 6 reduced coefficients describing the latent dynamics.}
+    \end{subfigure}
+    \caption{Example of SVD modes and latent dynamics from the parametric flow over cylinder.}
+    \label{fig: chap02-flowcyl-modes-dyn}
+\end{figure}
+
+As example, Figure \ref{fig: chap02-flowcyl-modes-dyn} reports the first 6 SVD modes and the latent dynamics for a single value of the parameter of the parametric flow over cylinder, taken from CFDBench dataset \cite{luo_cfdbench_2024}. It can be observed how the modes describes the flow energetic flows, from the dominant ones focusing on the transport from left to right towards the smallest scales in which the kinetic energy is dissipated; on the other hands, the temporal dependence is totally included inside the coefficients describing either a steady condition or an oscillatory one, typical of the Von-Karman vortex shedding \cite{davidson_turbulence_2015}.
+
+\subsection{Construction of reduced spaces by POD}
+
+The Proper Orthogonal Decomposition is closely related to the SVD: it is a powerful techniques able to reduce the dimensionality of a given dataset by representing it onto an orthonormal basis which is optimal in a least-squares sense \cite{quarteroni_reduced_2015}. The original variables are turned into a new set of uncorrelated (i.e., orthogonal) \textit{POD modes}, the first retaining most of the \textit{energy} present in the original variables \cite{berkooz_proper_1993}.
+
+The POD algorithm starts by defining the correlation matrix $\mathbb{C}^{N_s\times N_s}$ for the snapshot matrix $\mathbb{S}$ defined as
+\begin{equation}
+    \mathbb{C} = \mathbb{S}^*\mathbb{S} \quad \longleftrightarrow \quad 
+    \mathbb{C}_{ij} = \vec{u}_i^*\vec{u}_j\qquad \mbox{ for } i,j = 1, \dots, N_s
+\end{equation}
+The eigenvalues of the correlation matrix describes the energy content of each mode, similarly to the singular values of the SVD and along with the associated eigenvectors are used to compute the POD modes. The eigenvalue problem for the correlation matrix reads
+\begin{equation}
+    \mathbb{C}\boldsymbol{\eta}_k = \lambda_k\boldsymbol{\eta}_k \qquad \mbox{ for } k = 1, \dots, N_s
+\end{equation}
+with $\boldsymbol{\eta}_k\in \mathbb{C}^{N_s}$. For any rank $r<N_s$, a set of basis functions, i.e. the POD modes, can be defined as follows
+\begin{equation}
+    \boldsymbol{\varphi}_k = \frac{1}{\sqrt{\lambda}_k}\mathbb{S}\boldsymbol{\eta}_k\qquad 
+    \mbox{ for }k = 1, \dots, r
+\end{equation}
+recalling that the eigenvalues are sorted as $\lambda_1\geq \lambda_2\geq \dots \geq \lambda_r$. These modes are the left singular vectors computed by the SVD\footnote{To prove this fact, the SVD of the snapshot matrix needs to be used within the definition of the correlation matrix.}. It can be proved that the POD basis is orthonormal \cite{quarteroni_reduced_2015} and due to the similarity with the SVD it is also true that the energy contained by truncated POD modes is quantified by the eigenvalues.
+
+\subsection{Continuous POD with Energy Inner Product}
+In the previous section, the snapshots have been treated as vectors of $\mathbb{C}^{\mathcal{N}_h}$, however they belong to $\mathcal{U}_h\subset \mathcal{U}\subset L^2(\Omega)$ (where $\mathcal{U}_h$ is the discrete version of $\mathcal{U}$, see for instance the Galerkin formulation \cite{quarteroni_numerical_2007, quarteroni_numerical_2016}). Therefore, it would be interesting to find POD basis minimizing the error in $L^2-$norm in the continuous formulation, instead of the $l^2$-norm \cite{volkwein2008, volkwein2012}. In particular, a different version of the correlation matrix can be defined based on the inner\footnote{This can be also called energy inner product.} product in $L^2$
+\begin{equation}
+	C_{nn'} = \scalarprod{u_n}{u_{n'}}_{L^2(\Omega)} = \int_\Omega u_n(\vec{x})\cdot u_{n'}(\vec{x})\, d\Omega \qquad n, n' = 1, \dots N_s
+\end{equation}
+given $u_n = u(\vec{x}; \boldsymbol{\mu}_n)$. By following the same procedure the POD basis can be defined (the Schmidt-Eckart-Young theorem can be extended to problems endowed with an energy norm, as $\norma{\cdot }_{L^2}$, \cite{quarteroni_reduced_2015}). Again, a key role is played by the eigenvalues $\{\lambda_k\}_{k=1}^{r}$ of this matrix, listed in non-decreasing order, given $r$ as the dimension of the POD reduced basis. These eigenvalues enter the definition of the POD modes as
+\begin{equation}
+	\varphi_k(\vec{x}) = \frac{1}{\sqrt{\lambda_k}}\sum_{i=1}^{N_s} \eta_{k,i} u_i(\vec{x}) \qquad k = 1, \dots,r
+\end{equation}
+where $\boldsymbol{\eta}_k\in\mathbb{C}^{N_s}$ is the corresponding eigenvector to $\lambda_k$ and $r$ is the dimension of the basis. Furthermore, this basis is orthonormal by construction 
+\begin{equation*}
+    \scalarprod{\varphi_n}{\varphi_m}_{L^2}=\delta_{nm}\qquad\qquad n,m = 1,\dots, r
+\end{equation*}
+
+\begin{FancyProof}{}
+ IIn order to prove this, the definition of the POD modes is needed; by writing the inner product between two basis functions
+\begin{equation*}
+        \scalarprod{\varphi_n}{\varphi_m}_{L^2} = \scalarprod{\frac{1}{\sqrt{\lambda_n}}\sum_{i=1}^{N_s} \eta_{n,i} u_i(\vec{x})}{\frac{1}{\sqrt{\lambda_m}}\sum_{j=1}^{N_s} \eta_{m,j} u_j(\vec{x})}_{L^2}
+\end{equation*}
+Then, the bilinearity of the scalar product can be used
+\begin{equation*}
+\begin{split}
+    \scalarprod{\varphi_n}{\varphi_m}_{L^2} &= \frac{1}{\sqrt{\lambda_n\cdot \lambda_m}}\sum_{i=1}^{N_s} \sum_{j=1}^{N_s}\eta_{n,i}\eta_{m,j} \scalarprod{u_i(\vec{x})}{ u_j(\vec{x})}_{L^2}\\
+    &=\frac{1}{\sqrt{\lambda_n\cdot \lambda_m}}\sum_{i=1}^{N_s} \sum_{j=1}^{N_s}\eta_{n,i}\eta_{m,j}\mathbb{C}_{ij}=\frac{1}{\sqrt{\lambda_n\cdot \lambda_m}}\boldsymbol{\eta}_n^T\,C\,\boldsymbol{\eta}_m\\
+    &=\frac{\lambda_m}{\sqrt{\lambda_n\cdot \lambda_m}}\boldsymbol{\eta}_n^T\,\boldsymbol{\eta}_m
+    =\sqrt{\frac{\lambda_m}{\lambda_n}}\delta_{nm}
+    \end{split}
+\end{equation*}
+in which the definition of $\mathbb{C}$ and the property of the eigenvalues has been used.
+\end{FancyProof}
+
+The reduced basis functions incorporate most of the energy of the original solution \cite{berkooz_proper_1993, cordier_proper_2008}.
+In the end, it can be demonstrated that the space spanned by the POD basis is optimal in $L^2-$sense, because it minimizes the energy norm $\norma{\cdot}_{L^2(\Omega)}$ of the error \cite{quarteroni_reduced_2015, volkwein2012}
+\begin{equation}
+    \left(\varphi_1, \dots, \varphi_r\right) = \argmin\limits_{\left\{\psi_k \in L^2(\Omega)\right\}_{k=1}^r}\frac{1}{N_s}\sum_{n=1}^{N_s}\norma{u_n(\vec{x})-\sum_{k=1}^r\scalarprod{u_n(\vec{x})}{\psi_k}_{L^2}\,\psi_k(\vec{x})}_{L^2}^2
+\end{equation}
+In the end, the decrease of the POD eigenvalues can be used to assess the reducibility of a certain problem, linking them to the concept of Kolmogorov $n-$width as already discussed for the SVD.
+
+
+\section{Generalised Empirical Interpolation Method}\label{sec-geim}
+
+The first work discussing the Generalised Empirical Interpolation Method was \cite{maday_generalized_2013}, followed by \cite{maday_generalized_2015, maday_convergence_2016, argaud_sensor_2018} and an extension to noisy data in \cite{argaud_stabilization_2017, gong_generalized_2022, introini_stabilization_2023}, the foundations of this method can be found in the Empirical Interpolation Method (EIM) \cite{barrault_empirical_2004, maday_general_2008} firstly developed for hyper-reduction purposes of \textit{intrusive} ROMs and later discovered as an interesting technique for sensor placement \cite{maday_empirical_2016, gong_data_2018}. 
+
+Briefly, GEIM works with a greedy procedure that generates the reduced spaces $X_M$ of finite dimension $M$ in a hierarchical manner \cite{maday_generalized_2015}{, i.e., $X_1\subset X_2\subset \dots \subset\mathcal{U}$}: the basis functions $\{q_m(\vec{x})\}_{m=1}^M$, spanning this space $X_M$ are known in literature as \textbf{magic functions} and they contain the spatial behaviour of the snapshots. Hence, any function $u(\vec{x};\,\boldsymbol{\mu})\in\mathcal{U}$ can be approximated by an interpolant $\mathcal{I}_M$ 
+\begin{equation}
+    u(\vec{x};\,\boldsymbol{\mu}) \simeq \mathcal{I}_M[u](\vec{x};\,\boldsymbol{\mu}) = \sum_{m=1}^M \beta_m(\boldsymbol{\mu})\cdot q_m(\vec{x}),
+    \label{eqn: sec2-geim-interpolant-def}
+\end{equation}
+in which the coefficients $\{\beta_m(\vec{x})\}_{m=1}^M$,  obtained through the solution of an interpolation problem, gives the parametric dependence. Each magic function is associated with a \textbf{magic sensor}, a linear functional $v_m(\cdot;\,\vec{x}_m,\,s):\mathcal{U}\rightarrow \mathbb{R}$ which mathematically represents the data acquisition through sensors (see Section \ref{sec: chap02-Riesz}). These functionals are generally defined as in Eq. \eqref{eqn: chap02-sens-def}. One of the most common choices for the measurements of scalar fields is the Gaussian kernel normalised to the $L^1$-norm \cite{maday_generalized_2015}. These functionals belong to a library $\Upsilon\subset\mathcal{U}'$, given $\mathcal{U}'$ the dual space of $\mathcal{U}$. The greedy offline procedure selects both the magic functions and the magic sensors by minimising at each step the interpolation error.
+
+The particular choice of the magic functions/sensors enables a simple formulation to estimate the coefficients $\boldsymbol{\beta}(\boldsymbol{\mu})$ from the measurements $\vec{y}$, with the solution of a lower-triangular linear system \cite{maday_convergence_2016}.
+
+\subsection{Offline Greedy Algorithm}
+
+The greedy algorithm requires as input a set of training snapshots, coming from the \textit{high-fidelity} solution of the parameterised PDEs, $\{u_i = u(\vec{x}, \boldsymbol{\mu}_i)\}_{i=1}^{N_s}$, with $\boldsymbol{\mu}_i\in\Xi_{\text{train}}\subset\mathcal{D}$ and $\text{dim}\left(\Xi_{\text{train}}\right)=N_s$: at each step $m$, the procedure selects the magic function and associated sensor to minimise the interpolation error made by $\mathcal{I}_m$. 
+
+The first generating snapshot for the first magic function is selected among the training set as follows
+\begin{equation}
+    u^{(1)} = \argmax\limits_{u_i \mbox{ for }\boldsymbol{\mu}_i\in\Xi_{\text{train}}} \norma{u_i(\vec{x})}_{{L}^2(\Omega)}
+\end{equation}
+and the first magic sensor is the one that maximises the first generating function with the highest energy norm
+\begin{equation}
+    v_1 = \argmax\limits_{l\in\Upsilon}\left|l\left(u^{(1)}\right)\right|
+\end{equation}
+whose correspondent magic function is defined as
+\begin{equation}
+    q_1(\vec{x}) = \frac{u^{(1)}(\vec{x})}{v_1(u^{(1)}(\vec{x}))}
+\end{equation}
+This allows to provide the first trial space $X_1$, spanned by $\{q_1\}$ only.
+
+Subsequently, the main GEIM loop can start, for $1<m<M_{max}$. Assuming that a set of magic functions of order $m-1$, i.e. $\left\{q_j\right\}_{i=1}^{m-1}$, is available along with the correspondent set of magic sensors $\left\{v_i\right\}_{j=1}^{m-1}$, any snapshot within the solution manifold can be approximated by the interpolant $\mathcal{I}_{m-1}$, defined in Eq. \eqref{eqn: sec2-geim-interpolant-def}, in which the reduced coefficients $\boldsymbol{\beta}\in\mathbb{R}^{m-1}$ are the solution of the following linear system
+\begin{equation}
+    \mathbb{B}^{(m-1)}\boldsymbol{\beta}^{(m-1)} = \vec{y}^{(m-1)}
+\end{equation}
+given the matrix, of order $m-1$, $\mathbb{B}^{(m-1)}$ defined as $\{\mathbb{B}_{ij}^{(m-1)} = v_i(q_j)\}_{i,j=1}^{m-1}$ and $ \vec{y}^{(m-1)}$ as the vector of $m-1$ measures, i.e.
+\begin{equation}
+    y_i = v_i(u) \qquad\qquad i = 1, \dots, m-1
+\end{equation}
+This interpolant $\mathcal{I}_{m-1}$ is used to find the generating snapshot that maximises the absolute error $E_{m-1}$, whose definition is
+\begin{equation}
+    E_{m-1}[u] =\norma{u(\vec{x};\mu)-\mathcal{I}_{m-1}[u](\vec{x};\mu)}_{L^2(\Omega)}
+\end{equation}
+so that the $m$-th generating snapshot among the training set is
+\begin{equation}
+    u^{(m)}(\vec{x}) = \argmax\limits_{u_i \mbox{ for }\boldsymbol{\mu}_i\in\Xi_{\text{train}}}  E_{m-1}[u_i]
+\end{equation}
+Then, the $m$-th tuple of magic sensor and function can be generated in a similar way of the first step
+\begin{subequations}
+    \begin{align}
+        v_m &= \argmax\limits_{l\in\Upsilon}\left|l\left(u^{(M)}\right)\right| \\ 
+        q_m(\vec{x}) &= \frac{u^{(m)}(\vec{x})-\mathcal{I}_{m-1}[u^{(m)}](\vec{x})}{v_m\left(u^{(m)}-\mathcal{I}_{m-1}[u^{(m)}]\right)}
+    \end{align}
+\end{subequations}
+
+To briefly summarised the underlying idea of the GEIM main loop: at each time step $m$, the procedure enriches the reduced space by adding the worst reconstructed snapshot $u^{(m)}$, labelled by a 'magic' parameter $\boldsymbol{\mu}^{(m)}$; then, retrieving the magic functions forming this space. Moreover, the interpolant $\mathcal{I}_M$ must satisfy an interpolation condition with the selected snapshots $\{u^{(k)} = u(\vec{x}, \boldsymbol{\mu}_k)\}_{k=1}^{M}$ with respect to each magic sensor.
+
+Algorithm \ref{Algo: GEIM-Offline} summarises the greedy procedure.
+
+\begin{algorithm}[htbp] 
+	\textbf{Input}\\
+	$\quad$ Maximum number of iterations $M_{max}$\;
+	$\quad$ Training Snapshots $\{u_i = u(\vec{x}, \boldsymbol{\mu}_i)\}_{i=1}^{N_s}$ with $\boldsymbol{\mu}_i\in\Xi_{\text{train}}$\;
+	\textbf{Output}\\
+	$\quad$ Magic functions $\{q_{1}(\mathbf{x}),...,q_{M}(\mathbf{x})\}$\;
+	$\quad$ Magic sensors $\{v_{1},...,v_{M}\}$\; $ $\\
+	\textbf{First iteration ($m=1$)}\\
+	$\quad u^{(1)} = \argmax\limits_{u_i \mbox{ for }\boldsymbol{\mu}_i\in\Xi_{\text{train}}} \norma{u_i(\vec{x})}_{{L}^2(\Omega)}$\;
+	$\quad   v_1 = \argmax\limits_{l\in\Upsilon}\left|l\left(u^{(1)}\right)\right|$\;
+	$\quad q_1(\vec{x}) = \frac{u^{(1)}(\vec{x})}{v_1(u^{(1)}(\vec{x}))}$\; $\,$\\
+	\While{$(m < M_{max})$}{
+		$\quad m=m+1$\;
+		$\quad u^{(m)}(\vec{x}) =\argmax\limits_{u_i \mbox{ for }\boldsymbol{\mu}_i\in\Xi_{\text{train}}}\norma{u(\vec{x};\mu)-\mathcal{I}_{m-1}[u](\vec{x};\mu)}_{L^2(\Omega)}$\;
+		$\quad$given $\mathcal{I}_{m-1}[u_i] = \sum_{k=1}^{m-1}\beta_k\cdot q_k$\\
+		$\quad$satisfying $\sum_{k=1}^{m-1} \beta_k\cdot v_{n}(q_k) = v_{n}(u_i)$ with $n=1, \dots, n-1$\; $ \, $\\
+		$\quad v_m = \argmax\limits_{l\in\Upsilon}\left|l\left(u^{(M)}\right)\right|$\;
+		$\quad q_m(\vec{x}) = \frac{u^{(m)}(\vec{x})-\mathcal{I}_{m-1}[u^{(m)}](\vec{x})}{v_m\left(u^{(m)}-\mathcal{I}_{m-1}[u^{(m)}]\right)}$\;
+	}
+	\caption{GEIM greedy procedure - Offline Stage}
+	\label{Algo: GEIM-Offline}
+\end{algorithm} 
+
+\subsection{Online Estimation}
+
+In the ROM framework, the online phase in the ROM framework needs to return quickly and efficiently the full-order state estimation of the quantity of interest \cite{quarteroni_reduced_2015}; thus, it must have a small computational cost. For the GEIM, the full-order state estimation is retrieved given some evaluations of the physical system:
+\begin{equation}
+    y_m = v_m (u^{\text{true}})+\epsilon_m \qquad m = 1, \dots, M,
+    \label{eqn: sec2-online-measure}
+\end{equation}
+with $\epsilon_m$ representing external disturbances (such as noise). Then, the coefficients $\boldsymbol{\beta}\in\mathbb{R}^M$ are obtained as the solution of the interpolation condition:
+\begin{equation}
+    \sum_{m'=1}^{M}\mathbb{B}_{mm'}\cdot \beta_{m'} = y_m\qquad \forall m=1, \dots, M.
+    \label{eqn: sec2-geim-online}
+\end{equation}
+
+Assuming clean data (i.e., $\epsilon_m = 0$), the matrix $\mathbb{B}$ is lower-triangular, thus ensuring the well-posedness of the GEIM procedure  \cite{maday_convergence_2016}, meaning that the interpolant exists and is unique. By removing the assumption of clean data, the error bound increases as more sensors are added{, as theoretically and numerically proved in \cite{argaud_stabilization_2017, introini_stabilization_2023},} because in its standard formulation, the GEIM is not robust against noise \cite{argaud_stabilization_2017} and thus it requires stabilisation techniques. This work uses the stabilisation proposed by the authors in \cite{introini_stabilization_2023}, based on the Tikhonov regularisation \cite{tikhonov_solutions_1979}, which works by weakening the interpolation condition \eqref{eqn: sec2-geim-online} into a least-squares formulation with a penalisation term. This new problem is equivalent to the following:
+\begin{equation}
+    \left(\mathbb{B}^T\mathbb{B}+\lambda \mathbb{T}^T\mathbb{T}\right)\boldsymbol{\beta} = \mathbb{B}^T\vec{y}+\lambda \mathbb{T}^T\mathbb{T} \overline{\boldsymbol{\beta}},
+    \label{eqn: sec2-trgeim-online}
+\end{equation}
+where $\lambda\in\mathbb{R}^+$ is a regularisation parameter to be suitably calibrated\footnote{If $\epsilon_m$ are uncorrelated Gaussian random variables with variance $\sigma^2$, the optimal value of $\lambda$ is $\sigma$ itself when there are no constraints on the sensors position \cite{introini_stabilization_2023, cammi_indirect_2023}. Otherwise, hyperparameter tuning is required.}, $\overline{\boldsymbol{\beta}}$ is the sample mean of the coefficients of the train set ($\Xi_{\text{train}}$), $\mathbb{T}\in\mathbb{R}^{M\times M}$ is the regularisation matrix, defined as in \cite{tikhonov_solutions_1979, riva_hybrid_2023}:
+\begin{equation}
+\begin{split}
+    \mathbb{T}_{ij} =\left\{
+	\begin{array}{cc}
+        |\sigma_{\beta_i}|^{-1} & \mbox{ if } i=j\\ 
+		0 & \mbox{ if } i\neq j\\
+	\end{array}
+	\right.\qquad i,j = 1, \dots, M.
+	  \end{split}
+\end{equation}
+with $\sigma_{\beta_i}$ as the sample standard-deviation of the training coefficients. This version of the method is hereafter called TR-GEIM. Algorithm \ref{Algo: GEIM-Online} summarises the overall online procedure.
+
+Both the offline and online phases are implemented in the Python package \href{https://github.com/ERMETE-Lab/ROSE-pyforce}{pyforce}, built upon the \href{https://fenicsproject.org}{FEniCSx} library \cite{baratta_dolfinx_2023, scroggs_basix_2022, scroggs_construction_2022, alnaes_unified_2014}.
+
+
+
+\begin{algorithm}[htbp] 
+	\textbf{Input}\\
+	$\quad$ Magic functions $\{q_{1}(\mathbf{x}),...,q_{M}(\mathbf{x})\}$\;
+	$\quad$ Magic sensors $\{v_{1},...,v_{M}\}$\;
+	\textbf{Output}\\
+	$\quad$ State Estimation $\mathcal{I}_M[u^{true}](\vec{x})$\; $ $\\
+	\textbf{Online Estimation}\\
+	$\quad$ Acquisition of Experimental Data\\
+	$\qquad \left\{y_m = v_m(u^{\text{true}})+\epsilon_m\right\}_{m=1}^M$\;
+     \eIf{Noise is False}
+    {
+        Solve for $\boldsymbol{\beta}$ from the interpolation problem \eqref{eqn: sec2-geim-online}
+    }{
+        Solve for $\boldsymbol{\beta}$ from the regularised problem \eqref{eqn: sec2-trgeim-online}
+    }
+	$\quad$Estimate the state of the system\\
+	$\qquad \displaystyle u^{\text{true}} \simeq \mathcal{I}_M[u^{\text{true}}](\vec{x}) = \sum_{m=1}^M \beta_m\cdot q_m(\vec{x})$
+	\caption{(TR-)GEIM - Online Stage}
+	\label{Algo: GEIM-Online}
+\end{algorithm} 
+
+
+
+\section{Parameterised-Background Data-Weak formulation}
+
+The state estimation resulting from the combination of the knowledge of the \textbf{background} mathematical model and experimental data from the system can be written in a variational data assimilation framework \eqref{eqn: DA-variational}, where $u^{bk}$ is the solution of the \textit{background} model and {$\xi\in[0,+\infty)$} is called the regularising parameter, which weights the relative importance of the background (mathematical model) compared to the experimental data: in particular, its optimal value depends on the model error and the noise level. For a perfect model, high values of $\xi$ are suggested; for perfect measurements, $\xi\rightarrow 0^+$ \cite{maday_adaptive_2019}. Moreover, this optimal value increases with noise and decreases as the best-fit error increases \cite{taddei_model_2016}. The optimisation problem \eqref{eqn: DA-variational} looks for an estimation close enough to the mathematical model and enriched with the novel information of the data.
+
+Since solving the optimisation problem directly is not feasible, ROM techniques are crucial to evaluate quickly the background model \cite{aretz-nellesen_3d-var_2019}. The Parameterised-Background Data-Weak formulation, proposed by \cite{maday_parameterized-background_2014} and then extended in \cite{maday_yvon_pbdw_2015, taddei_model_2016, maday_adaptive_2019, haik_real-time_2023}, is a general framework for Hybrid Data Assimilation methods, combining ROM and real data \cite{riva_hybrid_2023}. The solution space of the mathematical model is replaced by a reduced one $Z_N$ spanned by some basis functions $\{\zeta_n\}_{n=1}^N$ so that the state estimation can be decomposed into a background term $z_N$ and an update term $\eta_M$, i.e.
+\begin{equation}
+\begin{split}
+    u^\star(\vec{x};\,\boldsymbol{\mu}) &= z_N(\vec{x};\,\boldsymbol{\mu})+\eta_M(\vec{x};\,\boldsymbol{\mu}) \\
+    &= \sum_{n=1}^N\alpha_n(\boldsymbol{\mu})\cdot \zeta_n(\vec{x})+\sum_{m=1}^M \theta_m(\boldsymbol{\mu})\cdot g_m(\vec{x})
+\end{split}
+    \label{eqn: PBDW-estimate}
+\end{equation}
+
+The update term $\eta_M$ accommodates non-modelled physics and unanticipated uncertainty, and it belongs to the functional space $U_M\subset \mathcal{U}$ spanned by $\{g_m\}_{m=1}^M$, hence this term is used to increase the knowledge of the prediction by taking into account what the model misses. {The update $\eta_M$ corresponds to a correction of the \textit{best-knowledge} or \textit{background} model with respect to measures \cite{taddei_model_2016}, from the mathematical standpoint this quantity lives in $Z_N^\perp$ \cite{maday_parameterized-background_2014}.}
+
+The decomposition \eqref{eqn: PBDW-estimate} into two contributions allows for a quick estimation of the coefficients $\boldsymbol{\alpha}(\boldsymbol{\mu})$ and $\boldsymbol{\theta}(\boldsymbol{\mu})$, from measurements $\vec{y}$ (see  particular choice of the magic functions/sensors enables a simple formulation to estimate the coefficients $\boldsymbol{\beta}(\boldsymbol{\mu})$ from the measurements $\vec{y}$.
+
+\subsection{Offline Phase: Construction of the Spaces}
+
+The aim of the offline phase consists in the generation of a suitable basis for the background $Z_N$ and update $U_M$ space, namely the basis functions $\{\zeta_n\}_{n=1}^N$ and $\{g_m\}_{m=1}^M$ must be defined according to some optimality criteria. Different choices can be adopted for the selection of $\{\zeta_n\}_{n=1}^N$: the Proper Orthogonal Decomposition (POD) \cite{quarteroni_reduced_2015, brunton_data-driven_2022}, the Weak-Greedy \cite{prudhomme_mathematical_2002} or an hybrid version POD-greedy \cite{haasdonk_bernard_convergence_2013}. In this work, the first technique is used because is recognised as the state-of-the-art in dimensionality reduction. Given the training snapshots $\{u^{(i)}=u(\vec{x};\,\boldsymbol{\mu}_i\}_{i=1}^{N_s}\}$, the basis functions {(also referred to as spatial of POD modes)} depend on the eigenvalues-eigenvectors of the correlation matrix $\mathbb{C}\in\mathbb R^{N_s\times N_s}$, defined as
+\begin{equation}
+    \mathbb{C}_{ij} = \left(u^{(i)}, \,u^{(j)}\right)_{\mathcal{U}} \qquad i,j=1, \dots, N_s
+\end{equation}
+from which its eigenvalues $\{\lambda_k\}$ and eigenvectors $\{\eta_k\}$ are extracted. Then, the POD modes $\{\zeta_n\}_{n=1}^N$ can be computed using the following
+\begin{equation}
+    \zeta_n(\vec{x}) = \frac{1}{\sqrt{\lambda_n}}\,\sum_{i=1}^{N_s}\eta_{n,i}\cdot u^{(i)}(\vec{x})
+\end{equation}
+
+The POD modes defined in this way are ortho-normal to the scalar product in $\mathcal{U}$ \cite{quarteroni_reduced_2015}: the most common choice is the $L^2$ scalar product.
+
+The generation of a basis for the update space $U_M$ is directly linked to the search for the optimal positions of sensors, defined as linear functionals as in Section \ref{sec-geim}: in fact, the basis elements $\{g_m\}$ are taken as the Riesz representation\footnote{Let $v\in\mathcal{U}'$ be a linear functional onto the space $\mathcal{U}$, its Riesz representation $\mathcal{R}_\mathcal{U} v$ is defined as an element $g\in\mathcal{U}$ such that
+\begin{equation*}
+    \left(\mathcal{R}_\mathcal{U}v, \varphi\right)_\mathcal{U} = 
+    \left(g, \varphi\right)_\mathcal{U} = v(\varphi) \qquad \forall \varphi \in \mathcal{U} 
+\end{equation*}
+given $(\cdot,\,\cdot)_\mathcal{U}$ as the inner-product in $\mathcal{U}$.} of the functionals $\{v_m\}$, thus it is sufficient to find a suitable procedure for the sensor positioning.
+
+To find an optimal criterion for their placement, the \textit{a priori} PBDW error estimate must be used as driving choice \cite{maday_yvon_pbdw_2015, taddei_model_2016}: to ensure that the sensors are placed where the most important evolution takes place for the spatial modes $Z_N$ and that the update space represents the unknown compared to the \textit{background} model, a stability-approximation balancing algorithm, called \textbf{SGreedy}, is used \cite{maday_yvon_pbdw_2015, maday_adaptive_2019}.
+
+The term $\beta_{N,M}$ is known as the \textit{inf-sup} constant, and it is directly involved in the \textit{a priori} error estimate of the PBDW \cite{taddei_model_2016}. From a practical point of view, its calculation can be related to an eigenvalue problem \cite{maday_parameterized-background_2014}, and this equivalency is used within the SGreedy algorithm \ref{Algo: SGREEDY}.
+
+\subsection{Online Estimation}
+
+Similarly to GEIM, the data are collected from the system \eqref{eqn: sec2-online-measure} to find the coefficients $\boldsymbol{\alpha}\in\mathbb{R}^N$ and $\boldsymbol{\theta}\in\mathbb{R}^M$ for the state estimation. They are the solution of the following linear system of dimension $(N+M)$ \cite{maday_yvon_pbdw_2015}
+\begin{equation}
+	\left[ 
+	\begin{array}{cc}
+		\mathbb{A}+\xi M\mathbb{I}& \mathbb{K}  \\ 
+		\mathbb{K}^T & 0
+	\end{array}
+	\right] \cdot
+	\left[ 
+	\begin{array}{c}
+		\boldsymbol{\alpha} \\ \boldsymbol{\theta}
+	\end{array}
+	\right]   =
+	\left[ 
+	\begin{array}{c}
+		\vec{y} \\ \vec{0}
+	\end{array}
+	\right]\qquad
+ \text{ given }\left\{
+ \begin{array}{l}
+      \mathbb{A}_{mm'}=\left(g_m,\,g_{m'}\right)_{\mathcal{U}} \\
+      \mathbb{K}_{mn}=\left(g_m,\,\zeta_{n}\right)_{\mathcal{U}}
+ \end{array}
+ \right.
+ \label{eqn: sec2-pbdw-online}
+\end{equation}
+with $m,m'=1,\dots M$ and $n=1,\dots, N$. The overall online procedure is summarised in Algorithm \ref{Algo: PBDW-Online}.
+The offline and online phases of PBDW are implemented within the Python package \href{https://github.com/ERMETE-Lab/ROSE-pyforce}{pyforce}.
+
+
+\begin{algorithm}[htbp]
+    \textbf{Input}\\
+    $\quad$ Reduced Space $Z_{N}$\;
+    $\quad$ Max Number of Sensors $M$\;
+    $\quad$ Library of sensors $\Upsilon$\;
+    \textbf{Output}\\
+    $\quad$ Update Space $U_M$\; $ $\\
+    \textbf{First Iteration} $m=1$\\
+    $\quad$ Search $v_1 = \argmax\limits_{v\in\Upsilon} v(\zeta_1)$\;
+    $\quad$ Set $g_1 = \mathcal{R}_\mathcal{U}v_1$ and $U_1 = \text{span}\{g_1\}$\;
+    \While {$m\leq M$}{
+    $\quad$ Set $n=\min\{N, m\}$\;
+    $\quad$ Compute $\beta_{n,m}=\inf\limits_{w\in Z_n}\sup\limits_{\varphi \in U_m} \frac{(w, \varphi)_\mathcal{U}}{\|w\|\cdot \|\varphi\|}$\;
+    $\quad$ Compute the least stable mode $w_{inf}=\arginf\limits_{w\in Z_n}\sup\limits_{\varphi \in U_m} \frac{(w, \varphi)_\mathcal{U}}{\|w\|\cdot \|\varphi\|}$\;
+    $\quad$ Compute the associated supremizer $ w_{sup,m} = \Pi_{U_m} w_{inf}$\;
+    $\quad $ Search $v_m = \argmax\limits_{v\in\Upsilon} v\left(w_{inf}-w_{sup,m}\right)$\;
+    $\quad$ Set $g_m = \mathcal{R}_\mathcal{U}v_m$ and $U_{m+1} = \text{span}\{U_m, g_m\}$\;
+    $\quad$ $m = m+1$ }
+\caption{SGreedy for sensor selection}
+\label{Algo: SGREEDY}
+\end{algorithm}
+
+\begin{algorithm}[htbp] 
+	\textbf{Input}\\
+	$\quad$ Basis functions $\{\zeta_{1}(\mathbf{x}),...,\zeta_{M}(\mathbf{x})\}$\;
+	$\quad$ Basis sensors $\{v_{1},...,v_{M}\}$\;
+	$\quad$ Riesz Representation of the sensors $\{g_{1},...,g_{M}\}$\;
+	\textbf{Output}\\
+	$\quad$ State Estimation $u^\star = z_N+\eta_M$\; $ $\\
+	\textbf{Online Estimation}\\
+	$\quad$ Acquisition of Experimental Data\\
+	$\qquad \left\{y_m = v_m(u^{\text{true}})+\epsilon_m\right\}_{m=1}^M$\;
+    $\quad$ Set the parameter $\xi$\;
+    $\quad$ Solve for $\boldsymbol{\alpha}$ and $\boldsymbol{\theta}$ from the linear system \eqref{eqn: sec2-pbdw-online}\;
+    $\quad$Estimate the state of the system\\
+	$\qquad \displaystyle u^{\text{true}} \simeq u^\star = z_N+\eta_M = \sum_{n=1}^N\alpha_n\cdot \zeta_n+\sum_{m=1}^M \theta_m\cdot g_m$
+	\caption{PBDW - Online Stage}
+	\label{Algo: PBDW-Online}
+\end{algorithm}
+
+\section{Numerical Example: Multi-Group Neutron Diffusion}
+pyforce tutorial 2
+
+\clearpage
+
+\renewcommand\bibname{Chapter Bibliography}
+\putbib

@@ -1,0 +1,113 @@
+\chapter{Model Bias Correction in Nuclear Reactors} \label{cha: model-correction-RMP}
+
+\chapabstract{ Lorem Ipsum }
+
+\mbox{}
+\vfill
+
+{\footnotesize
+The main results of this chapter have been or will be published in:
+\begin{itemize}
+    \item  \textbf{\underline{Stefano Riva}}, C. Introini, and A. Cammi, \textit{Multi-Physics Model Correction with Data-Driven Reduced Order Modelling}, in 32nd International Conference Nuclear Energy for New Europe (NENE2023), Portoroz, Slovenia, September 2023.
+    \item  \textbf{\underline{Stefano Riva}}, C. Introini, and A. Cammi, \textit{Multi-physics model bias correction with data-driven reduced order techniques: Application to nuclear case studies}, Applied Mathematical Modelling, 135 (2024), pp. 243–268
+\end{itemize}
+}
+\clearpage
+\section{Improvements of Models with Data}
+
+\subsection{Integration of ROM into Model Bias Correction problems}
+The Unavoidable underlying approximations, how to correct online these missing physics?
+
+\subsection{Data-Driven Model Bias Correction}
+The PBDW has been designed to provide as estimated based on the \textit{projection-by-data}, introducing the update term $\eta_M$ to correct model bias \cite{haik_real-time_2023}, whereas the GEIM algorithm can introduce information through the interpolation condition and is more suitable when the number of sensors is limited \cite{riva_hybrid_2023-1}. Nevertheless, the latter can be seen as a special case of the latter \cite{taddei_model_2016} with perfect data ($\xi=0$), if the reduced space and the update one are generated with the GEIM greedy procedure and the number of measurements is equal to the dimension of the reduced space. \textcolor{black}{Some theoretical results on the \textit{a-priori} error estimate of these methods have been derived in \cite{maday_adaptive_2019} and have been reported in \ref{sec: model-bias-theory-errors} to strengthen the logic behind their application in the context of MP model bias correction.}
+
+\begin{figure}[htbp]
+    \centering
+    \begin{minipage}{0.475\linewidth}
+        \centering
+        \includegraphics[width=1\linewidth]{Pictures/Chap05_ModelBias/mp_rom_start_art.pdf}
+        
+        \textbf{(a)} Common practice for ROM in Nuclear Engineering.
+    \end{minipage}\hfill
+    \begin{minipage}{0.475\linewidth}
+        \includegraphics[width=1\linewidth]{Pictures/Chap05_ModelBias/mp_rom_novel.pdf}
+        \textbf{(b)} Novel approach for ROM in Nuclear Engineering, as proposed in this work.
+    \end{minipage}
+    \caption{Reduced Order Modelling for Multi-Physics systems: common practice and proposed approach.}
+    \label{fig: rom-mp}
+\end{figure}
+
+
+Focusing on the applications of these methods to the nuclear field: in the last few years, nuclear reactor modelling has been shifted from very accurate single physics codes to MP framework by gathering all the governing equations inside the same environment \cite{fiorina_gen-foam_2015, demaziere_6_2020}. The latter possibility has become possible due to increasing computational capabilities; however, in this way, all the previous validation of single-physics code is getting lost {and solving several times complex MP models can be challenging also for powerful machines, thus lower-fidelity models may be used}. To keep these aspects and the experience gained on single-physics code over the years, a novel approach can be proposed. Figure \ref{fig: rom-mp} shows the {common practice} for Reduced Order Methods in the MP context of nuclear reactors, considering two different physics involved: a fully coupled FOM is trained to generate the snapshots and then a representation in the reduced coordinate system is defined for quick and efficient evaluations \cite{lassila_model_2014}{, eventually integrate with real measures \cite{german_gen-romopenfoam-based_2022, cammi_indirect_2023, introini_advanced_2021}}. On the other hand, Figure \ref{fig: rom-mp}b shows the approach proposed in this paper: assuming to have at disposal two single physics codes which are not able to directly communicate, some training snapshots are generated introducing the coupling in a weaker/approximated way, then the reduced representation is derived from each set of snapshots so that during the online phase it is enriched by the information of the data, which is intrinsically MP, sharing additional information about the coupling.
+
+It is crucial to enforce some information of the coupling to the training snapshots, to have a proper reduced representation which is aware of the coupling effects and hence can incorporate the coupling information of the data\footnote{If the FOMs were completely de-coupled, the ROM cannot be used to extrapolate the coupling from the data unless a lot of data are used, namely a lot of measurements with $\vec{y}\in\mathbb{R}^M$ of high dimension. This is unfeasible because the number of sensors is typically limited \cite{riva_hybrid_2023}.}. 
+
+The possibility of correcting the prediction of the offline phase will be investigated in two contexts:
+\begin{enumerate}
+    \item the single-physics codes cannot directly communicate and the snapshots are generated in an approximated way using a weak Picard iteration (Section ???);
+    \item the single-physics code can directly communicate, however, the coupling function may not be known and hence, it is approximated with a linear function (Section ???).
+\end{enumerate}
+In the end, the FOM considered as the \textit{truth} from which data are generated will be described in Section ???.
+
+\subsubsection{Theoretical \textit{a-priori} error analysis}\label{sec: model-bias-theory-errors}
+
+Two important results from the \textit{a priori} error analysis of \cite{maday_adaptive_2019} will be discussed to show that the error of the PBDW estimate is controlled. In the first place, the case with perfect measures, i.e., without noise, will be presented, and then the results will be extended to the case of noisy data.
+
+\begin{theo}{PBDW \textit{a priori} error estimates for perfect measurements}{}
+    Let $\{y_m = v_m\left(u^{\text{true}}\right)\}_{m=1}^M$, let $\beta_{N,M}>0$ and let $U_M$ satisfy the unsolvency condition
+    \begin{equation*}
+        \{v_m(\psi)=0\Longleftrightarrow \psi=0\}_{m=1}^M\qquad \psi\in U_M
+    \end{equation*}
+    The following estimates hold
+    \begin{equation*}
+        \begin{aligned}
+            \norma{ u^{\text{true}}-u^{\text{opt}}_{\xi=0}}
+            & \leq \frac{1}{\beta_{N,M}} \inf\limits_{z\in Z_N} \inf\limits_{\eta\in{U}_M\cap Z_M^\perp}\norma{u^{\text{true}}-z-\eta}\\
+            \norma{ u^{\text{true}}-u^{\text{opt}}_{\xi=0}}
+            & \leq \frac{\sqrt{4+6\norma{\mathcal{I}_M}^2_{\mathcal{L}(\mathcal{U})}}}{\beta_{N,M}} \inf\limits_{z\in Z_N} \inf\limits_{\eta\in{U}_M\cap Z_M^\perp}\norma{u^{\text{true}}-z-\eta}
+        \end{aligned}
+    \end{equation*}
+    given $\mathcal{U}$ an Hilbert space, $\norma{\mathcal{I}_M}^2_{\mathcal{L}(\mathcal{U})}$ as the Lebesgue Constant in the $\mathcal{U}-$norm (it can be related to the inf-sup constant as in \cite{maday_generalized_2015,maday_adaptive_2019}) and $u^{\text{opt}}_{\xi=0}$ the solution to the PBDW statement with interpolation condition \cite{maday_parameterized-background_2014}.
+\end{theo}\label{theo: PBDWerror}
+
+This result is referred to the case $\xi =0$ in which the reconstruction $u^\star$ interpolates the data, in particular as the \textit{inf-sup} constant increases (the update space $U_M$ becomes richer and richer) and the error decreases. However, it is important to retrieve a notion of convergence when $\xi >0$, i.e., for imperfect measures. By assuming the experimental data to be polluted by random noise (independent and distributed as a normal $\epsilon_m \sim \mathcal{N}(0,\sigma^2)$) and by defining the matrix $\mathbb{P}(\xi)$ as
+\begin{equation}
+    \mathbb{P} = \mathbb{P}(\xi) = \left[ 
+	\begin{array}{cc}
+		\mathbb{A}+\xi M\mathbb{I}& \mathbb{K}  \\ 
+		\mathbb{K}^T & 0
+	\end{array}
+	\right]
+\end{equation}
+
+Let $\vec{u}^\star_\xi = [\boldsymbol{\alpha}_\xi, \boldsymbol{\theta}_\xi]^T$ and $\vec{u}^{\text{opt}}_{\xi=0}=[\boldsymbol{\alpha}^{\text{opt}}_{\xi=0}, \boldsymbol{\theta}^{\text{opt}}_{\xi=0}]^T$ be the coefficients of the linear expansion \eqref{eqn: PBDW-estimate} obtained from the solution of the algebraic problem \eqref{eqn: sec2-pbdw-online}, the following theorem hold:
+\begin{theo}{PBDW \textit{a priori} error estimates for imperfect measurements}{}
+Supposing $\epsilon_m\sim\mathcal{N}(0,\sigma^2)$, the following hold
+\begin{equation*}
+    \begin{aligned}
+        \norma{\mathbb{E}[\vec{u}^\star_\xi] - \vec{u}^{\text{opt}}_{\xi=0}}_2&\leq \frac{\xi \,M}{s_{min}(\mathbb{P})}\norma{\boldsymbol{\theta}_{\xi=0}^{\text{opt}}}_2\\
+        \mathbb{E}\left[\norma{\vec{u}^\star_\xi - \vec{u}^{\text{opt}}_{\xi=0}}_2^2\right]&\leq\left( \frac{\xi \,M}{s_{min}(\mathbb{P})}\norma{\boldsymbol{\theta}_{\xi=0}^{\text{opt}}}_2\right)^2+\sigma^2\cdot Tr\left(\mathbb{P}^{-1}\tilde{\mathbb{I}}\mathbb{P}^{-T}\right)
+    \end{aligned}
+\end{equation*}
+given $\mathbb{E}[\cdot]$ the expected value operator,    $\tilde{\mathbb{I}} = \left[ \begin{array}{cc}
+\mathbb{I} & {0} \\ {0} & {0}
+\end{array}\right]$, $Tr(\cdot)$ indicating the trace of a matrix and $s_{min}(\cdot)$ the minimum singular value of a matrix.
+\end{theo}
+
+Thus, the error estimate is the sum of two contributions: the former involves the accuracy of the background space, measured and is monotonically increasing with $\xi$; the latter involves the accuracy of the measurements and is monotonically decreasing with $\xi$ according to \cite{maday_adaptive_2019}. This implies that there exists an optimal value of $\xi$ depending on the ratio between “measurement inaccuracy” and “model inaccuracy”. The more the model is accurate, the higher $\xi$ will be; on the other hand, the higher the accuracy of the measurements, the lower $\xi$ is. Since the selection of this parameter is a critical part of the online stage, proper adaptive strategies should be used exploiting cross-validation \cite{maday_yvon_pbdw_2015, maday_adaptive_2019}. {These theorems show the convergence properties of the PBDW formulation as the number of sensors increases, thus as more information is introduced through the measures; therefore, this underlines why the aforementioned methods as solid choices to tackle the issue of model bias correction \cite{taddei_model_2016}.}
+
+
+\section{Results}
+
+\subsection{ANL11-A2}
+
+\subsection{TWIGL-2D}
+\cite{riva_multi-physics_2024}
+
+
+
+
+\clearpage
+
+\renewcommand\bibname{Chapter Bibliography}
+\putbib

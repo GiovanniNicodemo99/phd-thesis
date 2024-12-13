@@ -49,6 +49,8 @@
 \usepackage[nottoc]{tocbibind}
 \input{structure} % Insert the commands.tex file which contains the majority of the structure behind the template
 
+\usepackage{overpic}
+\usepackage{subcaption}
 \usepackage[linesnumbered, ruled,vlined]{algorithm2e}
 \usepackage{cancel}
 \usepackage{parskip}
@@ -72,9 +74,9 @@
 \newcommand{\virgolette}[1]{$''${#1}$''$}
 \newcommand{\dpart}[2]{\frac{\partial {#1}}{\partial {#2}}}
 \newcommand{\der}[2]{\frac{d {#1}}{d {#2}}}
-
+\newcommand{\tens}[1]{\underline{\underline{#1}}}
 \newcommand{\projection}[2]{ \frac{\left({#1}, \, {#2}\right)}{\left({#2}, {#2}\right)} {#2}}
-\newcommand{\flight}{\hat{\bm{\Omega}}}
+\newcommand{\flight}{\hat{\boldsymbol{\Omega}}}
 
 \begin{document}
 \bibliographyunit[\chapter]
@@ -104,8 +106,8 @@
 		\\
 		\vspace{2.5cm}
 		\\
-		{{\color{bluePolimi} \huge \bfseries Data-Driven Reduced Order Modelling \\
-		for Improved State Estimation \\in Nuclear Reactors \par}}	
+		{{\color{bluePolimi} \huge %\bfseries Data-Driven Reduced Order Modelling \\	for Improved State Estimation \\in Nuclear Reactors \par}}	
+        \bfseries Advanced Data-Driven Techniques \\ for State Estimation in Nuclear Reactors \par}}	
 		\vspace{1.5cm}
 		{\color{bluePolimi} \bfseries \large{\textsc{Doctoral Dissertation in\\ Energy and Nuclear Science and Technology}}\par}
 		\vspace{1.5 cm}
@@ -116,7 +118,7 @@
 		\\
 		Tutor: {Prof. Francesca Giacobbo}
 		\\
-		Co-advisors: {Dr. Carolina Introini}
+		Co-advisor: {Dr. Carolina Introini}
 		\vspace{1cm}
 		\\ 
 		Year {2024-2025} - Cycle XXXVII
@@ -132,7 +134,7 @@
 ~\vfill
 \thispagestyle{empty}
 
-\noindent Copyright \copyright\ 20yy Stefano Riva\\ % Copyright notice
+\noindent Copyright \copyright\ 2025 Stefano Riva\\ % Copyright notice
 
 \noindent \textsc{PhD Thesis, Politecnico di Milano}\\
 
@@ -158,22 +160,62 @@
 %	THESIS MAIN TEXT
 %-------------------------------------------------------------------------
 
-\addtocontents{toc}{\vspace{1.5em}} % Add a gap in the Contents, for aesthetics
+%\addtocontents{toc}{\vspace{1.cm}} % Add a gap in the Contents, for aesthetics
 \mainmatter % Begin numeric (1,2,3...) page numbering
-\pagestyle{fancy} % Print headers again
 
-
-\chapterimage{head1.png}
+\chapterimage{ChapterImages/digital_twin.pdf}
 \input{Chapters/00_introduction.tex}
-\chapterimage{MOR.png}
-\input{Chapters/01_MORmethods}
 
+
+%-------------------------------------------------------------------------
+%	THESIS Part 1: classical DDROM methods
+%-------------------------------------------------------------------------
+
+\partimage{Memes/SamePicture}
+\part{Classical Methods for State Reconstruction}{This research aims to...}
+
+%\chapterimage{rom_meme.png}
+\chapterimage{ChapterImages/rom_dragons.pdf}
+\input{Chapters/01_DDROMmethods}
+
+\begin{comment}
+\chapterimage{ChapterImages/direct_stateEstimation}
+\input{Chapters/02_direct_state_estimation}
+
+\chapterimage{ChapterImages/indirect_recon.pdf}
+\input{Chapters/03_indirect_state_estimation}
+
+\chapterimage{ChapterImages/modelCorrection.pdf}
+\input{Chapters/04_model_correction}
+
+%-------------------------------------------------------------------------
+%	THESIS Part 2: SHRED framework
+%-------------------------------------------------------------------------
+
+\partimage{Memes/Pool}
+\part{Shallow Recurrent Decoder networks}{This research aims ...}
+
+\chapterimage{Memes/Pool}
+\input{Chapters/05_shred_uq}
+\end{comment}
+
+%-------------------------------------------------------------------------
+%	Conclusions and appendix
+%-------------------------------------------------------------------------
+
+\addtocontents{toc}{\vspace{1.5cm}} % Add a gap in the Contents, for aesthetics
+
+\chapterimage{ChapterImages/github}
+\input{Chapters/conclusions}
+
+\begin{comment}
 \appendix
 
-\chapterimage{head1.png}
 \input{Chapters/appendix.tex}
 
-\addtocontents{toc}{\vspace{1.5em}} % Add a gap in the Contents, for aesthetics
+\end{comment}
+
+\addtocontents{toc}{\vspace{1cm}} % Add a gap in the Contents, for aesthetics
 
 %\chapterimage{library}
 \bibliographyunit
