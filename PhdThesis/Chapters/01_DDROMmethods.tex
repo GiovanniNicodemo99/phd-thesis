@@ -395,6 +395,30 @@ In the end, it can be demonstrated that the space spanned by the POD basis is op
 \end{equation}
 In the end, the decrease of the POD eigenvalues can be used to assess the reducibility of a certain problem, linking them to the concept of Kolmogorov $n-$width as already discussed for the SVD.
 
+\subsection{POD with Interpolation}
+
+\subsubsection{Gaussian Process Regression}
+
+Supervised Learning (SL) methods can help retrieve the missing information about the measurement of the malfunctioning sensor with the help of auxiliary sensors. In nuclear reactor applications, these sensors should be located outside the core, where the environment is less hostile and, thus, the probability of failure is lower. This work {proposes} a possible strategy for this step. Let $\vec{y}_{ext}^T(t)$ be the vector of measurements of an observable field $T$ from external sensors as a function of time $t$ and let $y_k^T(t)$ be the measurement for the sensor $k$ that is known to have entered a failure state. SL methods such as Gaussian Process Regression \cite{rasmussen_gaussian_2006} can learn the input-output relationship $y_k^T(t)=\mathcal{F}(\vec{y}_{ext}^T)$ and, thus, represent a possible recovery strategy for the missing information of the failed sensors. Instead of relying on the output of the sensor, the output of an aptly-trained surrogate model based on GPR replaces the missing information when the system detects a malfunctioning sensor. Figure \ref{fig: gpr-aided-sens} shows this idea.
+ 
+More precisely, let $\mathcal{X}=\left\{(\vec{x}_i, y_i): \, i=1, 2, \dots, N_s\right\}$ be the training set of $N_s$ observations, $\vec{x}_i\in\mathbb{R}^d$ {being} the input with $d$ entries and $y_i$ the corresponding output. SL algorithms aim to find a model $f$ that can infer the relationship between $\vec{x}$ and $y$. The Gaussian Process Regression (GPR) method \cite{rasmussen_gaussian_2006} infers a probabilistic distribution over functions from the observed data, which can be used for predictions with unknown input values $\vec{x}$. Given a mean value $\mu(\vec{x})$ and a covariance function (kernel) $\mathcal{K}(\vec{x},\,\vec{x}')$, the prior distribution of $f$ is a GP that can be expressed as $f(\vec{x})\sim \text{GP}\left(\mu(\vec{x}), \mathcal{K}(\vec{x},\,\vec{x}')\right)$, where $\mu(\vec{x})$ is usually assumed to be a constant function found based on the training data. Several kernels {can be used}, each with some hyper-parameters that need to be tuned to improve the predictive performance of the GPR, such as the Radial Basis Function (RBF) or the exponential sinusoidal kernel; this work uses the former.
+
+GPR models embed knowledge {contained in the training data} $\mathcal{X}$ into the prior distribution to obtain a posterior {distribution}. Hence, given a set of training input vectors $\mathbb{X}=\left[\vec{x}_1| \vec{x}_2| \dots \vec{x}_{N_s}\right]\in\mathbb{R}^{d\times N_s}$ with correspondent output $\vec{y}=[y_1, y_2, \dots y_{N_s}]^T\in\mathbb{R}^{N_s}$ and a set of new test input data $\mathbb{X}^*\in\mathbb{R}^{d\times M}$, predictions $\vec{y}^*\in\mathbb{R}^M$ can be made by exploiting the theorem of conditional Gaussian, {whereby} the conditional distribution of the predicted GP is given by $\vec{y}^* = f(\mathbb{X}^*| \vec{y}, \mathbb{X}, \mathbb{X}^*) \sim \text{GP}\left(\hat{\mu}(\mathbb{X}^*), \hat{\kappa}(\mathbb{X},\,\mathbb{X}^{*'})\right)$ in which the knowledge of the mean and covariance functions update as follows \cite{rasmussen_gaussian_2006}:
+\begin{equation}
+    \begin{aligned}
+        \hat{\mu}(\mathbb{X}^*) &= \mu(\mathbb{X}^*)+ \mathbb{K}_*\mathbb{K}^{-1}\,(\vec{y} - \mu(\mathbb{X})) \,,\, \qquad 
+        \hat{\mathcal{K}}(\mathbb{X},\,\mathbb{X}^{*'}) &=
+        \mathbb{K}_{**} - \mathbb{K}_*\mathbb{K}^{-1}\mathbb{K}_*^T
+    \end{aligned}
+\end{equation}
+given $\mathbb{K} = \mathcal{K}(\mathbb{X}, \mathbb{X}'), \mathbb{K}_* = \mathcal{K}(\mathbb{X}^*, \mathbb{X}'), \mathbb{K}_*^T = \mathcal{K}(\mathbb{X}, \mathbb{X}^{*'}), \mathbb{K}_{**} = \mathcal{K}(\mathbb{X}^*, \mathbb{X}^{*'})$. The kernel functions depend on the hyper-parameters $\boldsymbol{\vartheta}$, {whose values must be tuned by maximising the log-marginal likelihood loss function} as in \cite{rasmussen_gaussian_2006}:
+
+\begin{equation}
+    \boldsymbol{\vartheta}_{\text{opt}} = \argmax\limits_{\boldsymbol{\vartheta}} \log p(\vec{y}|\mathbb{X}) = \argmax\limits_{\boldsymbol{\vartheta}}\left[
+        -\frac{1}{2}\vec{y}^T\mathbb{K}^{-1}(\boldsymbol{\vartheta})\vec{y}-\frac{1}{2}\log |\mathbb{K}(\boldsymbol{\vartheta})|-\frac{N_s}{2}\log(2\pi)
+    \right]
+\end{equation}
+where $p(\vec{y}|\mathbb{X})$ is the conditional density function of $\vec{y}$ given $\mathbb{X}$ known also as marginal likelihood. This work adopts the GPR implementation of the Python package GPy (\url{http://github.com/SheffieldML/GPy}), in which the optimisation is incorporated.
 
 \section{Generalised Empirical Interpolation Method}\label{sec-geim}
 
@@ -451,9 +475,7 @@ Then, the $m$-th tuple of magic sensor and function can be generated in a simila
     \end{align}
 \end{subequations}
 
-To briefly summarised the underlying idea of the GEIM main loop: at each time step $m$, the procedure enriches the reduced space by adding the worst reconstructed snapshot $u^{(m)}$, labelled by a 'magic' parameter $\boldsymbol{\mu}^{(m)}$; then, retrieving the magic functions forming this space. Moreover, the interpolant $\mathcal{I}_M$ must satisfy an interpolation condition with the selected snapshots $\{u^{(k)} = u(\vec{x}, \boldsymbol{\mu}_k)\}_{k=1}^{M}$ with respect to each magic sensor.
-
-Algorithm \ref{Algo: GEIM-Offline} summarises the greedy procedure.
+To briefly summarised the underlying idea of the GEIM main loop: at each time step $m$, the procedure enriches the reduced space by adding the worst reconstructed snapshot $u^{(m)}$, labelled by a 'magic' parameter $\boldsymbol{\mu}^{(m)}$; then, retrieving the magic functions forming this space. Moreover, the interpolant $\mathcal{I}_M$ must satisfy an interpolation condition with the selected snapshots $\{u^{(k)} = u(\vec{x}, \boldsymbol{\mu}_k)\}_{k=1}^{M}$ with respect to each magic sensor. Algorithm \ref{Algo: GEIM-Offline} summarises the greedy procedure.
 
 \begin{algorithm}[htbp] 
 	\textbf{Input}\\
@@ -478,6 +500,53 @@ Algorithm \ref{Algo: GEIM-Offline} summarises the greedy procedure.
 	\label{Algo: GEIM-Offline}
 \end{algorithm} 
 
+This greedy procedure embeds important properties of uniqueness and well-posedness: in fact, each matrix $\mathbb{B}^{(m-1)}$, or simply $\mathbb{B}$, is lower triangular with unit diagonal which assures it to be invertible; hence, the interpolation procedure is unique \cite{maday_generalized_2013, maday_convergence_2016}. Moreover, the interpolation error is proved to be bounded by the Lebesgue constant due to the following theorem \cite{maday_convergence_2016}.
+
+\begin{theo}{GEIM \textit{a-priori} Error Bounds}{}
+For any $u\in\mathcal{U}$, the interpolation error satisfies
+\begin{equation*}
+    \norma{u-\mathcal{I}_{M}[u]}_{L^\infty(\Omega)}\leq \left(1+\Lambda_M\right) \inf\limits_{\psi_M\in X_M}\norma{u-\psi_M}_{L^\infty(\Omega)}
+\end{equation*}
+where the last term is known as the best fit of $u$ by $M$ elements in $X_M$ and $\Lambda_M$ represents the Lebesgue constant
+\begin{equation*}
+ \Lambda_M = \sup\limits_{\varphi\in\mathcal{U}} \frac{\norma{\mathcal{I}_M[\varphi]}_{L^2(\Omega)}}{\norma{\varphi}_{L^2(\Omega)}}
+\end{equation*}
+which can be bounded with a very pessimistic bound $\Lambda_M \leq 2^{M-1}\,\max\limits_{i\in[1,M]}\norma{q_i}_{L^2(\Omega)}$.
+\end{theo}
+
+These results hold for $\mathcal{U}$ as Banach space, hence they are more general; however, since Hilbert spaces are the ones considered (recall that $\mathcal{U}\subset L^2$), a better estimation of $\Lambda_M$ can be introduced. Let $g_j$ be the Riesz representation in $L^2(\Omega)$ of the magic sensors $v_j$: by construction, the sensors are linearly independent and so are their Riesz representations. In this context, the GEIM algorithm can be seen as an oblique projection on $X_M$ \cite{maday_generalized_2015} and subsequently the Lebesgue constant can be computed as the solution of an \textit{inf-sup} problem
+\begin{equation}
+    \frac{1}{\Lambda_M} = \inf\limits_{\psi\in X_M}\sup\limits_{g\in U_M} \frac{\scalarprod{g}{\psi}_{L^2(\Omega)}}{\norma{g}_{L^2(\Omega)}\cdot \norma{\psi}_{L^2(\Omega)}}
+\end{equation}
+where the spaces $X_M$ and $U_M$ are spanned by the magic functions and the Riesz representation of the magic sensors respectively. Orthonormal basis for these spaces can be defined
+\begin{equation}
+\begin{split}
+    X_M &= span\left\{q_1, \dots, q_M\right\}= span\left\{\tilde{q}_1, \dots, \tilde{q}_M\right\}\\
+    \mathcal{U}_M&=span\left\{g_1, \dots, g_M\right\}= span\left\{\tilde{g}_1, \dots, \tilde{g}_M\right\}
+\end{split}
+\end{equation}
+and it can be proved \cite{maday_generalized_2015} that $\Lambda_M$ is linked to the minimum singular value of matrix $A$, whose entries are $\mathbb{A}_{ij} = \scalarprod{\tilde{q}_j}{\tilde{g}_i}_{L^2(\Omega)}$, namely
+\begin{equation}
+    \Lambda_M = \sqrt{\lambda_{min}(\mathbb{A}^T\mathbb{A})}
+\end{equation}
+The details can be found in Algorithm \ref{Algo: Lebesgue-Costant}.
+\begin{algorithm}[ht]
+\textbf{Input}\\
+    $\quad$ Basis functions $\{q_{1}(\mathbf{x}),...,q_{M}(\mathbf{x})\}$\;
+    $\quad$ Riesz representation of the linear functionals $\{g_{1},...,g_{M}\}$\;
+\textbf{Output}\\
+    $\quad$ Lebesgue Constant $\{\Lambda_m\}_{m=1}^M$\; $ $\\
+\textbf{Find Orthonormal Basis}\\
+    $\quad$ $\left\{ \tilde{q}_m(\vec{x})\right\}_{m=1}^M = $Gram–Schmidt$(q_1(\vec{x}),\dots, q_M(\vec{x})) $\;
+    $\quad$ $\left\{ \tilde{g}_m(\vec{x})\right\}_{m=1}^M = $Gram–Schmidt$(g_1(\vec{x}),\dots, g_M(\vec{x})) $\;
+\While{($m < M $)}{
+    $\quad \mathbb{A}_{ij} = \scalarprod{\tilde{q}_j}{\tilde{g}_i}_{L^2(\Omega)} \quad i,j = 1, \dots, m$\;
+    $\quad \Lambda_m = \sqrt{\lambda_{min}(\mathbb{A}^T\mathbb{A})}$\;
+ }
+ \caption{Calculation of the Lebesgue Constant}
+ \label{Algo: Lebesgue-Costant}
+\end{algorithm}
+
 \subsection{Online Estimation}
 
 In the ROM framework, the online phase in the ROM framework needs to return quickly and efficiently the full-order state estimation of the quantity of interest \cite{quarteroni_reduced_2015}; thus, it must have a small computational cost. For the GEIM, the full-order state estimation is retrieved given some evaluations of the physical system:
@@ -485,7 +554,7 @@ In the ROM framework, the online phase in the ROM framework needs to return quic
     y_m = v_m (u^{\text{true}})+\epsilon_m \qquad m = 1, \dots, M,
     \label{eqn: sec2-online-measure}
 \end{equation}
-with $\epsilon_m$ representing external disturbances (such as noise). Then, the coefficients $\boldsymbol{\beta}\in\mathbb{R}^M$ are obtained as the solution of the interpolation condition:
+with $\epsilon_m$ representing external disturbances (such as noise), which can is usually supposed to be a stochastic quantity with zero-mean Gaussian distribution $\$\epsilon_m\sim \mathcal{N}(0, \sigma^2$, being $\sigma$ its standard deviation. Then, the coefficients $\boldsymbol{\beta}\in\mathbb{R}^M$ are obtained as the solution of the interpolation condition:
 \begin{equation}
     \sum_{m'=1}^{M}\mathbb{B}_{mm'}\cdot \beta_{m'} = y_m\qquad \forall m=1, \dots, M.
     \label{eqn: sec2-geim-online}
@@ -509,10 +578,6 @@ where $\lambda\in\mathbb{R}^+$ is a regularisation parameter to be suitably cali
 \end{equation}
 with $\sigma_{\beta_i}$ as the sample standard-deviation of the training coefficients. This version of the method is hereafter called TR-GEIM. Algorithm \ref{Algo: GEIM-Online} summarises the overall online procedure.
 
-Both the offline and online phases are implemented in the Python package \href{https://github.com/ERMETE-Lab/ROSE-pyforce}{pyforce}, built upon the \href{https://fenicsproject.org}{FEniCSx} library \cite{baratta_dolfinx_2023, scroggs_basix_2022, scroggs_construction_2022, alnaes_unified_2014}.
-
-
-
 \begin{algorithm}[htbp] 
 	\textbf{Input}\\
 	$\quad$ Magic functions $\{q_{1}(\mathbf{x}),...,q_{M}(\mathbf{x})\}$\;
@@ -534,9 +599,7 @@ Both the offline and online phases are implemented in the Python package \href{h
 	\label{Algo: GEIM-Online}
 \end{algorithm} 
 
-
-
-\section{Parameterised-Background Data-Weak formulation}
+\section{Parameterized-Background Data-Weak formulation}
 
 The state estimation resulting from the combination of the knowledge of the \textbf{background} mathematical model and experimental data from the system can be written in a variational data assimilation framework \eqref{eqn: DA-variational}, where $u^{bk}$ is the solution of the \textit{background} model and {$\xi\in[0,+\infty)$} is called the regularising parameter, which weights the relative importance of the background (mathematical model) compared to the experimental data: in particular, its optimal value depends on the model error and the noise level. For a perfect model, high values of $\xi$ are suggested; for perfect measurements, $\xi\rightarrow 0^+$ \cite{maday_adaptive_2019}. Moreover, this optimal value increases with noise and decreases as the best-fit error increases \cite{taddei_model_2016}. The optimisation problem \eqref{eqn: DA-variational} looks for an estimation close enough to the mathematical model and enriched with the novel information of the data.
 
@@ -649,7 +712,11 @@ The offline and online phases of PBDW are implemented within the Python package 
 	\label{Algo: PBDW-Online}
 \end{algorithm}
 
-\section{Numerical Example: Multi-Group Neutron Diffusion}
+\section{\textit{pyforce}: open-source Python package}
+
+Within this work the \textit{pyforce} package has been developed \cite{pyforce2024}
+
+\subsection{Numerical Example: Multi-Group Neutron Diffusion}
 pyforce tutorial 2
 
 \clearpage
