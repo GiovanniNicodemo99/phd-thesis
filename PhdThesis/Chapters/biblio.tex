@@ -1,0 +1,13 @@
+% biblatex
+%\printbibliography[title={Bibliography}, heading=bibintoc] 
+
+% bibtex
+\bibliographyunit
+\renewcommand\bibname{$\,$}
+\chapter*{Bibliography}\addcontentsline{toc}{chapter}{Bibliography}
+
+\let\oldaddcontentsline\addcontentsline% Store \addcontentsline
+\renewcommand{\addcontentsline}[3]{}% Make \addcontentsline a no-op
+\bibliographystyle{mybibstyle}
+\bibliography{bibliography_phd}
+\let\addcontentsline\oldaddcontentsline% Restore \addcontentsline

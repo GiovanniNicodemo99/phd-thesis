@@ -6,20 +6,22 @@
 \vfill
 
 {\footnotesize
-The main results of this chapter have been or will be published in:
+The main results of this chapter have been published in:
 \begin{itemize}
     \item  \textbf{\underline{Stefano Riva}}, C. Introini, and A. Cammi, \textit{Multi-Physics Model Correction with Data-Driven Reduced Order Modelling}, in 32nd International Conference Nuclear Energy for New Europe (NENE2023), Portoroz, Slovenia, September 2023.
     \item  \textbf{\underline{Stefano Riva}}, C. Introini, and A. Cammi, \textit{Multi-physics model bias correction with data-driven reduced order techniques: Application to nuclear case studies}, Applied Mathematical Modelling, 135 (2024), pp. 243–268
 \end{itemize}
 }
 \clearpage
-\section{Improvements of Models with Data}
+\section{Improvements of Models with Measurements}
 
-\subsection{Integration of ROM into Model Bias Correction problems}
-The Unavoidable underlying approximations, how to correct online these missing physics?
+Data-Driven Reduced Order Modelling approaches have been presented as methodologies able to merge background models and sparse measurements (Figure \ref{fig: chap02-tie-fighter}) and, in the previous chapters, they have been presented as promising tools to monitor in real-time nuclear reactors. In particular, the use of out-core sensors to monitor both observable and unobservable quantities has been discussed, showing that accurate prediction of the full state vector can be obtained in a reasonably low computational time. Two important techniques have been discussed: the Generalised Empirical Interpolation Method (GEIM) {\cite{maday_generalized_2015, maday_convergence_2016}} and the Parameterised-Background Data-Weak (PBDW) {\cite{maday_parameterized-background_2014, maday_adaptive_2019}}; in particular, the latter comes with a complete theoretical description of the logic behind DDROM for integrating un-modelled physics using measurements and model bias correction. This chapter focuses on applying these techniques in the context of Multi-Physics (MP) modelling of nuclear reactors \cite{demaziere_6_2020}, which presents several coupling effects between different physical phenomena which play a central role in the design and control of the system itself: the most significant example of such coupling is the one between neutron physics and {thermal hydraulics} \cite{duderstadt_nuclear_1976} (see Section \ref{sec: chap01-mp-modelling}). As already discussed, MP models can achieve coupling between physics in two ways: either through the development of interfaces between single-physics codes \cite{SerpentOpenFOAM_Godiva, Castagna_Pin_SerpentOpenFOAM, loi_ofelia_2024} or by gathering all the information inside a single new environment \cite{fiorina_gen-foam_2015, aufiero_development_2014}. The latter path is to become state-of-the-art in the nuclear field, but using this approach means losing most knowledge and validation studies performed on SP codes; in addition, the computational cost for such complex models remains high. 
 
-\subsection{Data-Driven Model Bias Correction}
-The PBDW has been designed to provide as estimated based on the \textit{projection-by-data}, introducing the update term $\eta_M$ to correct model bias \cite{haik_real-time_2023}, whereas the GEIM algorithm can introduce information through the interpolation condition and is more suitable when the number of sensors is limited \cite{riva_hybrid_2023-1}. Nevertheless, the latter can be seen as a special case of the latter \cite{taddei_model_2016} with perfect data ($\xi=0$), if the reduced space and the update one are generated with the GEIM greedy procedure and the number of measurements is equal to the dimension of the reduced space. \textcolor{black}{Some theoretical results on the \textit{a-priori} error estimate of these methods have been derived in \cite{maday_adaptive_2019} and have been reported in \ref{sec: model-bias-theory-errors} to strengthen the logic behind their application in the context of MP model bias correction.}
+In this context, DDROM methods can introduce un-modelled physics and unanticipated uncertainty in the existing and already validated SP codes through data \cite{maday_parameterized-background_2014, haik_real-time_2023} through the data: in particular, validated SP codes generate the training snapshots to obtain an SP representation in a reduced coordinate system \cite{quarteroni_reduced_2015, brunton_data-driven_2022}, introducing the coupling information through 'boundary conditions'; then, some MP data (which can come either from experiments or some simpler MP model) update and correct the model bias. In the literature, other approaches can combine different levels of fidelity (for example, the SP and the MP) based on Gaussian Process Regression \cite{kast_non-intrusive_2020} and Long short-term memory networks \cite{conti_multi-fidelity_2023-1}, however, in this paper it has been assumed that the knowledge of the MP model is accessible only through data in the form of measurements, making GEIM and PBDW more suited. This chapter aims at assessing whether SP codes can feed DDROM approaches to be later corrected/updated using measures from the system in an online learning framework. This idea would allow maintaining all the experience and validation of the SP codes for nuclear reactor analysis whilst enhancing their performances for control, safety and monitoring of the physical plant\footnote{{The nuclear industry is conservative from this point of view, and new codes must undergo extensive verification and validation processes before being licensed for use on physical plants.}}; moreover, relying on the SP codes to generate the training data significantly reduces its computation costs, as the solution of SP is much cheaper than a fully coupled MP model \cite{demaziere_6_2020}. Therefore, this chapter follows this concept and aims at assessing their capabilities for online model bias correction for some benchmark MP cases, such as the IAEA 2D PWR \cite{argonne_benchmark_1977, mathematics_argonne_1977, Milonga_code} and TWIGL2D \cite{hageman_comparison_1969, yasinsky_twigl_1968}; both of which are fission thermal nuclear reactor concepts, coupling neutronics and thermal feedbacks. Before diving into the discussion of the case studies and the numerical results, the next sections present why the GEIM and the PBDW are suited for this task and can be interesting tools to introduce un-modelled physics to the background reduced space.
+
+\subsection{Data-Driven Model Bias Correction}\label{cha05: sec-model-corr}
+
+The PBDW has been designed to provide as estimated based on the \textit{projection-by-data}, introducing the update term $\eta_M$ to correct model bias \cite{haik_real-time_2023}, whereas the GEIM algorithm can introduce information through the interpolation condition and is more suitable when the number of sensors is limited \cite{riva_hybrid_2023-1, riva_hybrid_2023-2}. Nevertheless, the latter can be seen as a special case of the latter \cite{taddei_model_2016} with perfect data ($\xi=0$), if the reduced space and the update one are generated with the GEIM greedy procedure and the number of measurements is equal to the dimension of the reduced space. Some theoretical results on the \textit{a-priori} error estimate of these methods have been derived in \cite{maday_adaptive_2019} and have been reported in \ref{sec: model-bias-theory-errors} to strengthen the logic behind their application in the context of MP model bias correction.
 
 \begin{figure}[htbp]
     \centering
@@ -37,21 +39,20 @@ The PBDW has been designed to provide as estimated based on the \textit{projecti
     \label{fig: rom-mp}
 \end{figure}
 
+As said, recently the MP framework has become more and more common in nuclear reactors modelling, due to increasing computational capabilities; however, in this way, all the previous validation of single-physics code is getting lost and solving several times complex MP models can be challenging also for powerful machines, thus lower-fidelity models may be used. To keep these aspects and the experience gained on single-physics code over the years, a novel approach can be proposed. Figure \ref{fig: rom-mp} shows the common practice for Reduced Order Methods in the MP context of nuclear reactors, considering two different physics involved: a fully coupled FOM is trained to generate the snapshots and then a representation in the reduced coordinate system is defined for quick and efficient evaluations \cite{lassila_model_2014}, eventually integrate with real measures \cite{german_gen-romopenfoam-based_2022, cammi_indirect_2023, introini_advanced_2021, cammi_data-driven_2024}. On the other hand, Figure \ref{fig: rom-mp}b shows the approach proposed in this paper: assuming to have at disposal two single physics codes which are not able to directly communicate, some training snapshots are generated introducing the coupling in a weaker/approximated way, then the reduced representation is derived from each set of snapshots so that during the online phase it is enriched by the information of the data, which is intrinsically MP, sharing additional information about the coupling.
 
-Focusing on the applications of these methods to the nuclear field: in the last few years, nuclear reactor modelling has been shifted from very accurate single physics codes to MP framework by gathering all the governing equations inside the same environment \cite{fiorina_gen-foam_2015, demaziere_6_2020}. The latter possibility has become possible due to increasing computational capabilities; however, in this way, all the previous validation of single-physics code is getting lost {and solving several times complex MP models can be challenging also for powerful machines, thus lower-fidelity models may be used}. To keep these aspects and the experience gained on single-physics code over the years, a novel approach can be proposed. Figure \ref{fig: rom-mp} shows the {common practice} for Reduced Order Methods in the MP context of nuclear reactors, considering two different physics involved: a fully coupled FOM is trained to generate the snapshots and then a representation in the reduced coordinate system is defined for quick and efficient evaluations \cite{lassila_model_2014}{, eventually integrate with real measures \cite{german_gen-romopenfoam-based_2022, cammi_indirect_2023, introini_advanced_2021}}. On the other hand, Figure \ref{fig: rom-mp}b shows the approach proposed in this paper: assuming to have at disposal two single physics codes which are not able to directly communicate, some training snapshots are generated introducing the coupling in a weaker/approximated way, then the reduced representation is derived from each set of snapshots so that during the online phase it is enriched by the information of the data, which is intrinsically MP, sharing additional information about the coupling.
-
-It is crucial to enforce some information of the coupling to the training snapshots, to have a proper reduced representation which is aware of the coupling effects and hence can incorporate the coupling information of the data\footnote{If the FOMs were completely de-coupled, the ROM cannot be used to extrapolate the coupling from the data unless a lot of data are used, namely a lot of measurements with $\vec{y}\in\mathbb{R}^M$ of high dimension. This is unfeasible because the number of sensors is typically limited \cite{riva_hybrid_2023}.}. 
+It is crucial to enforce some information of the coupling to the training snapshots, to have a proper reduced representation which is aware of the coupling effects and hence can incorporate the coupling information of the data\footnote{If the FOMs were completely de-coupled, the ROM cannot be used to extrapolate the coupling from the data unless a lot of data are used, namely a lot of measurements with $\vec{y}\in\mathbb{R}^M$ of high dimension. This is unfeasible because the number of sensors is typically limited \cite{riva_hybrid_2023-2}.}. 
 
 The possibility of correcting the prediction of the offline phase will be investigated in two contexts:
 \begin{enumerate}
-    \item the single-physics codes cannot directly communicate and the snapshots are generated in an approximated way using a weak Picard iteration (Section ???);
-    \item the single-physics code can directly communicate, however, the coupling function may not be known and hence, it is approximated with a linear function (Section ???).
+    \item the single-physics codes cannot directly communicate and the snapshots are generated in an approximated way using a weak Picard iteration (Section \ref{sec: chap05-weak-coupling});
+    \item the single-physics code can directly communicate, however, the coupling function may not be known and hence, it is approximated with a linear function (Section \ref{sec: chap05-wrong-coupling}).
 \end{enumerate}
-In the end, the FOM considered as the \textit{truth} from which data are generated will be described in Section ???.
+In the end, the FOM considered as the \textit{truth} from which data are generated will be described in Section \ref{sec: chap05-MP-case-study}.
 
-\subsubsection{Theoretical \textit{a-priori} error analysis}\label{sec: model-bias-theory-errors}
+\subsection{Theoretical \textit{a-priori} error analysis}\label{sec: model-bias-theory-errors}
 
-Two important results from the \textit{a priori} error analysis of \cite{maday_adaptive_2019} will be discussed to show that the error of the PBDW estimate is controlled. In the first place, the case with perfect measures, i.e., without noise, will be presented, and then the results will be extended to the case of noisy data.
+Two important results from the \textit{a priori} error analysis of \cite{taddei_model_2016, maday_adaptive_2019, maday_yvon_pbdw_2015} will be discussed to show that the error of the PBDW estimate is controlled. In the first place, the case with perfect measures, i.e., without noise, will be presented, and then the results will be extended to the case of noisy data.
 
 \begin{theo}{PBDW \textit{a priori} error estimates for perfect measurements}{}
     Let $\{y_m = v_m\left(u^{\text{true}}\right)\}_{m=1}^M$, let $\beta_{N,M}>0$ and let $U_M$ satisfy the unsolvency condition
@@ -97,7 +98,7 @@ given $\mathbb{E}[\cdot]$ the expected value operator,    $\tilde{\mathbb{I}} = 
 Thus, the error estimate is the sum of two contributions: the former involves the accuracy of the background space, measured and is monotonically increasing with $\xi$; the latter involves the accuracy of the measurements and is monotonically decreasing with $\xi$ according to \cite{maday_adaptive_2019}. This implies that there exists an optimal value of $\xi$ depending on the ratio between “measurement inaccuracy” and “model inaccuracy”. The more the model is accurate, the higher $\xi$ will be; on the other hand, the higher the accuracy of the measurements, the lower $\xi$ is. Since the selection of this parameter is a critical part of the online stage, proper adaptive strategies should be used exploiting cross-validation \cite{maday_yvon_pbdw_2015, maday_adaptive_2019}. {These theorems show the convergence properties of the PBDW formulation as the number of sensors increases, thus as more information is introduced through the measures; therefore, this underlines why the aforementioned methods as solid choices to tackle the issue of model bias correction \cite{taddei_model_2016}.}
 
 
-\section{Multi-Physics Case Studies}\label{sec: MP-case-study}
+\section{Multi-Physics Case Studies}\label{sec: chap05-MP-case-study}
 
 In nuclear reactors, the most significant coupling is the one between Neutronics and Thermal-Hydraulics (N-TH) \cite{demaziere_6_2020} as they influence each other through feedback effects: the power generated by the fission event induces a temperature profile, which changes the material properties in terms of densities and microscopic cross sections \cite{duderstadt_nuclear_1976}. The modelling of this temperature feedback is typically done through correlations as in \cite{aufiero_development_2014} or with a more advanced coupling exploiting nuclear libraries as in \cite{CastagnaIntroini_2022}. 
 
@@ -161,7 +162,7 @@ in which $\rho$ is the density, $c_p$ the specific heat capacity at constant pre
 \end{equation}
 given $P_0$ a normalisation constant and $f_D$ and $f_a$ suitable functions of the temperature dependent on some coupling parameters $\boldsymbol{\gamma}_D$ and $\boldsymbol{\gamma}_a$.
 
-The governing equations have been discretised in space using the Finite Element Method \cite{quarteroni_numerical_2016}, exploiting the FEniCSx library for Python \cite{baratta_dolfinx_2023, scroggs_basix_2022, scroggs_construction_2022, alnaes_unified_2014}, whereas implicit Euler schemes are used to advance in time; for further details about the theory of finite elements applied to neutron transport refer to \cite{ackroyd_finite_1997} and for this specific problem see \ref{app: FE-MG-diffusion}. In the following subsections, three different ways of coupling the equations will be presented.
+The governing equations have been discretised in space using the Finite Element Method \cite{quarteroni_numerical_2016}, exploiting the FEniCSx library for Python \cite{baratta_dolfinx_2023, scroggs_basix_2022, scroggs_construction_2022, alnaes_unified_2014}, whereas implicit Euler schemes are used to advance in time; for further details about the theory of finite elements applied to neutron transport refer to \cite{ackroyd_finite_1997} and for this specific problem see \cite{loi_ofelia_2024,riva_multi-physics_2024}. In the following subsections, three different ways of coupling the equations will be presented.
 
 \subsubsection{High-Fidelity Full Order Model}\label{sec: FOMcoupling}
 
@@ -230,7 +231,7 @@ given ${H}(t)$ the Heaviside step function. {The coefficient 0.9 serves as a red
         \Sigma_{a,g}(\vec{x},t)& = \Sigma_{a,g}^{\text{ref}}(\vec{x},t) + \gamma_{a,g}\cdot \ln \frac{T(\vec{x},t)}{T^{\text{ref}}}
     \end{split}
 \end{equation}
-given $T^{\text{ref}}=600\,$K, $\gamma_{D,1}=\gamma_{D,2} = 3\cdot 10^{-3}\,$cm and $\gamma_{a,1} = \gamma_{a,2} = 2.034\cdot 10^{-3}\,$cm$^{-1}$. All the other physical parameters of this problem are reported in \ref{app: pwr2d-params}.
+given $T^{\text{ref}}=600\,$K, $\gamma_{D,1}=\gamma_{D,2} = 3\cdot 10^{-3}\,$cm and $\gamma_{a,1} = \gamma_{a,2} = 2.034\cdot 10^{-3}\,$cm$^{-1}$. All the other physical parameters of this problem are reported in \cite{riva_multi-physics_2024}.
 
 \subsection{TWIGL2D benchmark}\label{sec-TWIGL2D-case-study}
 
@@ -261,145 +262,21 @@ given $\gamma_{a,1}\in[10^{-3}, 10^{-2}]\;\left(\text{K}^{-1/2}\right)$ be one o
     \end{split}
     \label{eqn: TWIGL-B-feedback}
 \end{equation}
-given $T^{\text{ref}}=600\,$K, $\gamma_{D_1} = \gamma_{D_2} = 2\cdot 10^{-2}$ and $\gamma_{\Sigma_{a,1}} = \gamma_{\Sigma_{a,2}} = 4\cdot 10^{-2}$. The linearisation for them searches for the best linear fit in the temperature range $[600, 1200]$ using the \textit{scikit-learn} package \cite{scikit-learn}. This case will be labelled as TWIGL2D-B. All the physical parameters of this problem are reported in \ref{app: twigl-params}.
-
-\section{Parameters of the case studies}
-
-\subsection{IAEA 2D PWR benchmark}\label{app: pwr2d-params}
-The values of the thermal heat capacity $c_p$ are not entirely physical, they have been chosen in order to have simple modelling of the system able to observe the feedback effects of the temperature on the neutronics in relatively slow time periods. The methods developed in this work are general and not bound by the specific model adopted.
-
-\begin{table}[htbp]
-    \centering
-    \begin{tabular}{c|cccc|c}
-        \toprule
-        Variable & Region 1 & Region 2 & Region 3 & Region 4 & Units\\ \midrule
-        $D_1^{\text{ref}}\equiv D_1^{0}$ & $1.50 \cdot 10^{0}$ & $1.50 \cdot 10^{0}$ & $1.50 \cdot 10^{0}$ & $2.00 \cdot 10^{0}$ & (cm)\\
-        $D_2^{\text{ref}}\equiv D_2^{0}$ & $4.00 \cdot 10^{-1}$ & $4.00 \cdot 10^{-1}$ & $4.00 \cdot 10^{-1}$ & $3.00 \cdot 10^{-1}$ & (cm)\\
-        $\Sigma_{a,1}^{0}$ & $1.00 \cdot 10^{-2}$ & $1.00 \cdot 10^{-2}$ & $1.00 \cdot 10^{-2}$ & $0.00 \cdot 10^{0}$ & (cm) \\
-        $\Sigma_{a,2}^{0}$ & $8.50 \cdot 10^{-2}$ & $8.00 \cdot 10^{-2}$ & $1.30 \cdot 10^{-1}$ & $1.00 \cdot 10^{-2}$ & (cm) \\
-        $\Sigma_{s,1\rightarrow 2}$ & $2.00 \cdot 10^{-2}$ & $2.00 \cdot 10^{-2}$ & $2.00 \cdot 10^{-2}$ & $4.00 \cdot 10^{-2}$ & (cm)\\
-        $\nu\Sigma_{f,1}$ & $0.00 \cdot 10^{0}$ & $0.00 \cdot 10^{0}$ & $0.00 \cdot 10^{0}$ & $0.00 \cdot 10^{0}$ & (n$\cdot$cm) \\
-        $\nu\Sigma_{f,2}$ & $1.35 \cdot 10^{-1}$ & $1.35 \cdot 10^{-1}$ & $1.35 \cdot 10^{-1}$ & $0.00 \cdot 10^{0}$ & (n$\cdot$cm) \\
-        $B_{z,1}^2$ & $8.00 \cdot 10^{-5}$& $8.00 \cdot 10^{-5}$& $8.00 \cdot 10^{-5}$& $8.00 \cdot 10^{-5}$ & (cm$^{-2}$)\\
-        $B_{z,2}^2$ & $8.00 \cdot 10^{-5}$& $8.00 \cdot 10^{-5}$& $8.00 \cdot 10^{-5}$& $8.00 \cdot 10^{-5}$ & (cm$^{-2}$)\\
-        $\chi_1$ & $1.00 \cdot 10^{0}$ & $1.00 \cdot 10^{0}$ & $1.00 \cdot 10^{0}$ & $0.00 \cdot 10^{0}$ & (-) \\
-        $\chi_2$ & $0.00 \cdot 10^{0}$ & $0.00 \cdot 10^{0}$ & $0.00 \cdot 10^{0}$ & $0.00 \cdot 10^{0}$ & (-) \\
-        $v_1$ & $1.00 \cdot 10^{7}$ & $1.00 \cdot 10^{7}$ & $1.00 \cdot 10^{7}$ & $1.00 \cdot 10^{7}$ & (cm$/$s)\\
-        $v_2$ & $1.00 \cdot 10^{5}$ & $1.00 \cdot 10^{5}$ & $1.00 \cdot 10^{5}$ & $1.00 \cdot 10^{5}$ & (cm$/$s)\\
-        \midrule
-        $k$ & $1.02 \cdot 10^{1}$ & $9.00 \cdot 10^{0}$ & $5.00 \cdot 10^{-1}$ & $1.40 \cdot 10^{0}$ & $\left(\frac{\text{W}}{\text{cm K}}\right)$\\
-        $\rho$ & $1.05 \cdot 10^{1}$ & $1.05 \cdot 10^{1}$ & $5.00 \cdot 10^{0}$ & $2.27 \cdot 10^{0}$ & $\left(\frac{\text{g}}{\text{cm}^3}\right)$\\
-        $c_p$ & $2.35 \cdot 10^{-4}$ & $2.35 \cdot 10^{-4}$ & $1.00 \cdot 10^{-4}$ & $1.40 \cdot 10^{-6}$ & $\left(\frac{\text{J}}{\text{g K}}\right)$\\
-        \bottomrule
-    \end{tabular}\label{tab: anl-params-value}
-    \caption{Neutronic and thermal parameters for the IAEA 2D PWR problem.}
-\end{table}
-
-\begin{table}[htbp]
-    \centering
-    \begin{tabular}{c|cc}
-        \toprule
-        Group $j$ & $\beta_j$ & $\lambda_j \;(\text{s}^{-1})$ \\ \midrule
-        $1$ & $2.4700 \cdot 10^{-4}$ & $1.2700 \cdot 10^{-2}$ \\
-        $2$ & $1.3845 \cdot 10^{-3}$ & $3.1700 \cdot 10^{-2}$ \\
-        $3$ & $1.2220 \cdot 10^{-3}$ & $1.1500 \cdot 10^{-1}$ \\
-        $4$ & $2.6455 \cdot 10^{-3}$ & $3.1100 \cdot 10^{-1}$ \\
-        $5$ & $8.3200 \cdot 10^{-4}$ & $1.4000 \cdot 10^{0}$ \\
-        $6$ & $1.6900 \cdot 10^{-4}$ & $3.8700 \cdot 10^{0}$ \\
-        \bottomrule
-    \end{tabular}
-    \caption{Neutronic kinetics parameters for the IAEA 2D PWR problem.}
-    \label{tab: anl-kin-params-value}
-\end{table}
-
-
-
-\subsection{TWIGL2D benchmark}\label{app: twigl-params}
-The values of the thermal heat capacity $c_p$ are not entirely physical, they have been chosen in order to have simple modelling of the system able to observe the feedback effects of the temperature on the neutronics in relatively slow time periods. The methods developed in this work are general and not bound by the specific model adopted.
-
-\begin{table}[htbp]
-    \centering
-    \begin{tabular}{c|ccc|c}
-        \toprule
-        Variable & Region 1 & Region 2 & Region 3 & Units\\ \midrule
-        $D_1^{\text{ref}}\equiv D_1^{0}$ & $1.400 \cdot 10^{0}$ & $1.400 \cdot 10^{0}$ & $1.300 \cdot 10^{0}$ & (cm)\\
-        $D_2^{\text{ref}}\equiv D_2^{0}$ & $4.000 \cdot 10^{-1}$ & $4.000 \cdot 10^{-1}$ & $5.000 \cdot 10^{-1}$ & (cm)\\
-        $\Sigma_{a,1}^{\text{ref}}\equiv \Sigma_{a,1}^{0}$ & $1.000 \cdot 10^{-2}$ & $1.000 \cdot 10^{-2}$ & $8.000 \cdot 10^{-3}$ & (cm) \\
-        $\Sigma_{a,2}^{\text{ref}}$ & $1.500 \cdot 10^{-1}$ & $1.500 \cdot 10^{-1}$ & $5.000 \cdot 10^{-2}$ & (cm) \\
-        $\Sigma_{s,1\rightarrow 2}$ & $1.000 \cdot 10^{-2}$ & $1.000 \cdot 10^{-2}$ & $1.000 \cdot 10^{-2}$ & (cm)\\
-        $\nu\Sigma_{f,1}$ & $7.000 \cdot 10^{-3}$ & $7.000 \cdot 10^{-3}$ & $3.000 \cdot 10^{-3}$ & (n$\cdot$cm) \\
-        $\nu\Sigma_{f,2}$ & $2.000 \cdot 10^{-1}$ & $2.000 \cdot 10^{-1}$ & $6.000 \cdot 10^{-2}$ & (n$\cdot$cm) \\
-        $\chi_1$ & $1.000 \cdot 10^{0}$ & $1.000 \cdot 10^{0}$ & $1.000 \cdot 10^{0}$ & (-) \\
-        $\chi_2$ & $0.000 \cdot 10^{0}$ & $0.000 \cdot 10^{0}$ & $0.000 \cdot 10^{0}$ & (-) \\
-        $\beta$  & $7.500 \cdot 10^{-3}$ & $7.500 \cdot 10^{-3}$ & $7.500 \cdot 10^{-3}$ & (-)\\
-        $\lambda$ & $8.000 \cdot 10^{-2}$ & $8.000 \cdot 10^{-2}$ & $8.000 \cdot 10^{-2}$ & (s$^{-1}$)\\
-        $v_1$ & $1.000 \cdot 10^{7}$ & $1.000 \cdot 10^{7}$ & $1.000 \cdot 10^{7}$ & (cm$/$s)\\
-        $v_2$ & $1.000 \cdot 10^{5}$ & $1.000 \cdot 10^{5}$ & $1.000 \cdot 10^{5}$ & (cm$/$s)\\
-        \midrule
-        $k$ & $8.000 \cdot 10^{0}$ & $1.000 \cdot 10^{0}$ & $5.000 \cdot 10^{0}$ & $\left(\frac{\text{W}}{\text{cm K}}\right)$\\
-        $\rho$ & $1.045 \cdot 10^{1}$ & $1.045 \cdot 10^{1}$ & $1.045 \cdot 10^{1}$ & $\left(\frac{\text{g}}{\text{cm}^3}\right)$\\
-        $c_p$ & $2.350 \cdot 10^{-4}$ & $2.350 \cdot 10^{-4}$ & $2.350 \cdot 10^{-4}$ & $\left(\frac{\text{J}}{\text{g K}}\right)$\\
-        \bottomrule
-    \end{tabular}
-    \caption{Neutronic and thermal parameters for the TWIGL2D problem.}
-    \label{tab: twigl2d-params-value}
-\end{table}
-
-
-\section{Weak formulations and Finite Element for Multi-Group Neutron Diffusion}\label{app: FE-MG-diffusion}
-
-The multi-group diffusion equations \eqref{eqn: mg-neutron-diffusion}, presented previously, are reported in the \textit{strong form}, meaning that the functions $\{\phi_g\}_{g=1}^G, \{c_j\}_{j=1}^J$ should be sufficiently regular, namely their second derivatives must exist and be continuous. Since it is not easy to prove that a solution of such regularity exists and is unique \cite{ferrero_elements_2015}, the solution is searched in a broader functional space which imposes less regularity. Therefore, the \textit{strong} problem is rewritten in \textit{weak form}, so that the solution can be less regular: {this procedure is consistent since, if there exists a solution to the strong problem, it satisfies the weak problem as well.}
-
-Before entering into the details of the \textit{weak} formulations, some basic tools are presented: at first, let $L^2(\Omega)$ be a Hilbert space s.t.
-\begin{equation}
-u\in L^2(\Omega) \Longleftrightarrow \int_\Omega \module{u}^2\,d\Omega <\infty;
-\end{equation}
-endowed with a scalar product
-\begin{equation}
-\scalarprod{u}{v}_{L^2} = \int_\Omega v\cdot u\,d\Omega \qquad\qquad \forall u,v\in L^2(\Omega).
-\end{equation}
-The \textit{weak} solutions are usually searched in the Sobolev functional spaces $\mathcal{H}^p(\Omega)$ \cite{ferrero_elements_2015}, s.t.
-\begin{equation}
-\mathcal{H}^p(\Omega) = \left\{u\in L^2(\Omega)\,:\,\int_\Omega \module{D^{\boldsymbol{\alpha}}u}^2\,d\Omega <\infty \right\},
-\end{equation}
-given $D^{\boldsymbol{\alpha}}$ the multi-index derivative\footnote{Given $\boldsymbol{\alpha}\in\mathbb{N}^n$ of order $p=\sum_{i=1}^n \alpha_i$, the multi-index derivative of a function is defined as
-\begin{equation*}
-D^{\boldsymbol{\alpha}}u = \frac{\partial^pu}{\partial x_1^{\alpha_1} \dots \partial x_n^{\alpha_n}},
-\end{equation*}
-in which $n$ is usually 2 or 3. Moreover, it should be pointed out that the derivatives entering in the \textit{weak} formulation are meant to be \textit{weak} derivatives \cite{ferrero_elements_2015}.} of order $p$. Once this mathematical framework has been briefly presented, the \textit{weak} formulation can be obtained by testing the \textit{strong} form against a \textit{test function}, living in a suitable Sobolev space.
-
-Let $\Gamma_D$ be the boundary onto which Dirichlet boundary conditions are imposed and let $\Gamma_N$ be the boundary onto which Neumann boundary conditions are imposed {(both homogeneous for the sake of simplicity)} so that $\Gamma_D\cup \Gamma_N = \partial \Omega$; the neutron flux $\phi_g\in\mathcal{H}^1(\Omega)$ with $\left.\phi_g\right|_{\Gamma_D}=0$ satisfies the weak diffusion equation, given $\psi_g\in\mathcal{H}^1(\Omega)$ with $\left.\psi_g\right|_{\Gamma_D}=0$ as the test function
-\begin{equation}
-    \begin{split}
-        \frac{1}{v_g}\int_\Omega\dpart{\phi_g}{t}\cdot \psi_g\,d\mathbf{x} &+ \int_\Omega D_g \nabla \phi_g\cdot \nabla \psi_g\,d\mathbf{x}\\
-        &+\int_\Omega \left(\Sigma_{a,g}
-        +\sum_{g'\neq g}\Sigma_{s,g\rightarrow g'}+D_gB_{z,g}^2\right)\phi_g\cdot \psi_g\,d\mathbf{x}\\
-        &-\sum_{g'\neq g}\int_\Omega \Sigma_{s,g'\rightarrow g}\phi_{g'}\cdot \psi_g\,d\mathbf{x}\\
-        &-\chi_g^p\frac{1-\beta}{k_{\text{eff}}}\sum_{g'}\int_\Omega \nu_{g'}\Sigma_{f,g'}\phi_{g'}\cdot \psi_g\,d\mathbf{x}\\
-        &-\sum_{j=1}^J\chi_g^{d_j}\int_\Omega \lambda_jc_j\cdot \psi_g\,d\mathbf{x}=0
-    \end{split}
-    \label{eqn: weak-trans-diff}
-\end{equation}
-whereas the precursors $c_j\in L^2(V)$ satisfy the weak precursors equation given $\eta_j\in L^2(V)$ as the test function 
-\begin{equation}
-    \int_\Omega\dpart{c_j}{t}\cdot \eta_j\,d\mathbf{x} -
-    \frac{\beta_j}{k_{\text{eff}}}\sum_{g}\int_\Omega\nu_g\Sigma_{f,g}\phi_{g}\cdot \eta_j\,d\mathbf{x} + \int_\Omega \lambda_jc_j\cdot \eta_j\,d\mathbf{x}=0
-\end{equation}
-
+given $T^{\text{ref}}=600\,$K, $\gamma_{D_1} = \gamma_{D_2} = 2\cdot 10^{-2}$ and $\gamma_{\Sigma_{a,1}} = \gamma_{\Sigma_{a,2}} = 4\cdot 10^{-2}$. The linearisation for them searches for the best linear fit in the temperature range $[600, 1200]$ using the \textit{scikit-learn} package \cite{scikit-learn}. This case will be labelled as TWIGL2D-B. All the physical parameters of this problem are reported in \cite{riva_multi-physics_2024}.
 
 \section{Numerical Results}\label{sec: num-res}
 
-This section discusses the main numerical results of this work regarding the application of the TR-GEIM and PBDW to MP case studies presented in the previous section. These model correction algorithms combine the knowledge of mathematical modelling and evaluations on the system (i.e., data or measures), and the improvement depends strongly on the available data and on how they are collected; in particular, the uncertainty in the measurement procedure can be quite important, especially in hostile environments such as that of nuclear reactors \cite{cammi_data-driven_2024, cammi_indirect_2023}. This work considers only synthetic data\footnote{This expression is used to identify a measurement vector coming from snapshots of a \textit{high-fidelity} simulation.} polluted by random noise, assumed to be distributed as a normal with null mean and standard deviation $\sigma = \left\{0.5\,\text{K} 0.01\,\frac{\text{n}}{cm^2\,s}, 0.01\,\frac{\text{n}}{cm^2\,s}\right\}$ for temperature $T$, fast flux $\phi_1$ and thermal flux $\phi_2$ respectively. Before entering the analysis of the main results, the available libraries of sensors must be specified: the general shape of the sensor has been given in Equation \eqref{eqn: sens-def}, and the kernel function $\mathcal{K}\left(\|\vec{x}-\vec{x}_m\|_2, s\right)$ is a normalised Gaussian
+This section discusses the main numerical results of this work regarding the application of the TR-GEIM and PBDW to MP case studies presented in the previous section. These model correction algorithms combine the knowledge of mathematical modelling and evaluations on the system (i.e., data or measures), and the improvement depends strongly on the available data and on how they are collected; in particular, the uncertainty in the measurement procedure can be quite important, especially in hostile environments such as that of nuclear reactors \cite{cammi_data-driven_2024, cammi_indirect_2023}. This work considers only synthetic data\footnote{This expression is used to identify a measurement vector coming from snapshots of a \textit{high-fidelity} simulation.} polluted by random noise, assumed to be distributed as a normal with null mean and standard deviation $\sigma = \left\{0.5\,\text{K} 0.01\,\frac{\text{n}}{cm^2\,s}, 0.01\,\frac{\text{n}}{cm^2\,s}\right\}$ for temperature $T$, fast flux $\phi_1$ and thermal flux $\phi_2$ respectively. Before entering the analysis of the main results, the available libraries of sensors must be specified: the general shape of the sensor has been given in Equation \eqref{eqn: chap02-sens-def}, and the kernel function $\mathcal{K}\left(\|\vec{x}-\vec{x}_m\|_2, s\right)$ is a normalised Gaussian
 
 \begin{equation}
     \mathcal{K}\left(\|\vec{x}-\vec{x}_m\|_2, s\right) =
     \frac{e^{\frac{-\|\vec{x}-\vec{x}_m\|_2^2}{2s^2}}}{\displaystyle\int_\Omega e^{\frac{-\|\vec{x}-\vec{x}_m\|_2^2}{2s^2}}\,d\Omega}
 \end{equation}
-in which the available positions $\vec{x}_m$ are the nodes of the numerical mesh and $s$ is the point spread taken as 1, given the following property $\norma{\mathcal{K}}_{L^1(\Omega)}=1$. {If the numerical mesh is composed of many elements, the computational costs related to the selection of the positions of the sensors can become very high \cite{riva_hybrid_2023}. Thus, in this work, it has been chosen to sample every five cells in the numerical mesh: this choice is coherent with the real world, as some positions can be unavailable if they are too close to other sensors}. These kernel functions are common for all the fields $(T, \phi_1,\phi_2)$.
+in which the available positions $\vec{x}_m$ are the nodes of the numerical mesh and $s$ is the point spread taken as 1, given the following property $\norma{\mathcal{K}}_{L^1(\Omega)}=1$. {If the numerical mesh is composed of many elements, the computational costs related to the selection of the positions of the sensors can become very high \cite{riva_hybrid_2023-1, riva_hybrid_2023-2}. Thus, in this work, it has been chosen to sample every five cells in the numerical mesh: this choice is coherent with the real world, as some positions can be unavailable if they are too close to other sensors}. These kernel functions are common for all the fields $(T, \phi_1,\phi_2)$.
 
-As stated in Section ???, ROM techniques are characterised by an offline and online phase. The former is devoted to assessing the reducibility of the problem \cite{lassila_model_2014, quarteroni_reduced_2015}, to the generation of the reduced space by defining the basis functions and to the generation of the basis sensors and hence to the search for their optimal location to maximise the amount of information extracted from the system. The latter phase consists of a quick state estimation, thus the model correction phase is inserted in this step; since the focus of this work is on the correction of MP models using data during the online phase, only the results of the latter phase will be presented. 
+As stated in Chapter \ref{cha: rom-theory}, ROM techniques are characterised by an offline and online phase. The former is devoted to assessing the reducibility of the problem \cite{lassila_model_2014, quarteroni_reduced_2015}, to the generation of the reduced space by defining the basis functions and to the generation of the basis sensors and hence to the search for their optimal location to maximise the amount of information extracted from the system. The latter phase consists of a quick state estimation, thus the model correction phase is inserted in this step; since the focus of this work is on the correction of MP models using data during the online phase, only the results of the latter phase will be presented. 
 
-\subsection{Model Correction from Weakly Coupled FOM}
+\subsection{Model Correction from Weakly Coupled FOM}\label{sec: chap05-weak-coupling}
 
 In this section, the numerical results related to the case in which the codes cannot directly communicate with one another are analysed, namely the model bias correction of aFOM using data coming from FOM. Before entering in the details of the results, some definitions that will be used in this section will be provided. Let $\mathcal{P}_M\left[u(\cdot;\boldsymbol{\mu})\right]$ the reconstruction operator, either for (TR-)GEIM or PBDW, with $M$ measurements for the generic field $u(\cdot;\boldsymbol{\mu})$ and let $r\left[u(\cdot;\boldsymbol{\mu})\right](\vec{x}) = \left| u(\cdot;\boldsymbol{\mu}) - \mathcal{P}_M\left[u(\cdot;\boldsymbol{\mu})\right]\right|$ be the residual field. Moreover, the average absolute $E_M$ and relative $\varepsilon_M$ error measured in $\norma{\cdot}_{L^2(\Omega)}$ are defined as
 \begin{equation}
@@ -504,7 +381,7 @@ Figure \ref{fig: aFOM-TWIGL-A-OnlineTestError} shows how the average absolute an
 
 In the end, the error of the training model aFOM is compared with the one given by the TR-GEIM and PBDW using the maximum number of sensors available, i.e. $M_{max} = 25$. There is a significant improvement especially for the neutron fluxes, in which the error is reduced by more than two orders of magnitude. 
 
-\subsection{Model Correction from Linearised Coupling FOM}
+\subsection{Model Correction from Linearised Coupling FOM}\label{sec: chap05-wrong-coupling}
 
 Lastly, in this section, the TWIGL2D problem, described in Section \ref{sec-TWIGL2D-case-study}, is analysed from a different point of view: previously, the main focus was on the possibility of correcting the prediction of weakly coupled models, in which the single-physic codes were not able to directly communicate; in this last part the models are coupled together but the coupling functions are not known and hence they are approximated by linear relations, based on some training data-points. This case study will be referred to as TWIGL2D-B. In particular, the \textit{ground-truth} snapshots are generated using the coupling functions in Equation \eqref{eqn: TWIGL-B-feedback}, whereas, the snapshots of LcFOM are generated using a linear approximation of $f_D$ and $f_a$, as in Eq. \eqref{eqn: lin-coupling-fd-fa}, depicted in Figure \ref{fig:lin-coupling-LcFOM}: the one for the diffusion coefficients misses the real behaviour of the temperature dependence, the possibility of updating this information using data is investigated during the online phase.
 
@@ -553,10 +430,14 @@ The numerical convergence of the methods can be observed in terms of the average
 
 In the end, the error of TR-GEIM and PBDW is compared with the one performed by LcFOM considering 25 sensors and measurements per each test snapshot {in Figure \ref{fig: LcFOM-TWIGL-B-BarPlot}.}. The improvement is visible, showing that even a bad knowledge of the coupling function can be later corrected during the online phase.
 
+
+\section{Concluding Remarks}
+
 \clearpage
 
-
-\clearpage
-
+% bibtex
 \renewcommand\bibname{Chapter Bibliography}
 \putbib
+
+% biblatex
+%\printbibliography[title={Chapter References}, heading=subbibintoc]

@@ -1,17 +1,3 @@
-
-@article{fiorina_gen-foam_2015,
-	title = {{GeN}-{Foam}: a novel {OpenFOAM}® based multi-physics solver for {2D}/{3D} transient analysis of nuclear reactors},
-	volume = {294},
-	issn = {0029-5493},
-	url = {https://www.sciencedirect.com/science/article/pii/S0029549315003829},
-	doi = {https://doi.org/10.1016/j.nucengdes.2015.05.035},
-	abstract = {The FAST group at the Paul Scherrer Institut has been developing a code system for reactor analysis for many years. For transient analysis, this code system is currently based on a state-of-the-art coupled TRACE-PARCS routine. This work presents an attempt to supplement the FAST code system with a novel solver characterized by tight coupling between the different equations, parallel computing capabilities, adaptive time-stepping and more accurate treatment of some of the phenomena involved in a reactor transient. The new solver is based on OpenFOAM®, an open-source C++ library for the solution of partial differential equations using finite-volume discretization. It couples together a multi-scale fine/coarse mesh sub-solver for thermal-hydraulics, a multi-group diffusion sub-solver for neutronics, a displacement-based sub-solver for thermal-mechanics and a finite-difference model for the temperature field in the fuel. It is targeted toward the analysis of pin-based reactors (e.g., liquid metal fast reactors or light water reactors) or homogeneous reactors (e.g., fast-spectrum molten salt reactors). This paper presents each “single-physics” sub-solver and the overall coupling strategy, using the sodium-cooled fast reactor as a test case, and essential code verification tests are described.},
-	journal = {Nuclear Engineering and Design},
-	author = {Fiorina, Carlo and Clifford, Ivor and Aufiero, Manuele and Mikityuk, Konstantin},
-	year = {2015},
-	pages = {24--37},
-}
-
 @inproceedings{cammi_indirect_2023,
 	address = {Gyeongju, Korea},
 	title = {Indirect {Field} {Reconstruction} and {Sensor} {Positioning} in {Circulating} {Fuel} {Reactors} using {Data}-{Driven} {Model} {Order} {Reduction}},
@@ -23,6 +9,37 @@
 	year = {2023},
 	pages = {1--12},
 }
+
+
+@article{Storn:1997aa,
+	abstract = {A new heuristic approach for minimizing possiblynonlinear and non-differentiable continuous spacefunctions is presented. By means of an extensivetestbed it is demonstrated that the new methodconverges faster and with more certainty than manyother acclaimed global optimization methods. The newmethod requires few control variables, is robust, easyto use, and lends itself very well to parallelcomputation.},
+	author = {Storn, Rainer and Price, Kenneth},
+	date = {1997/12/01},
+	date-added = {2025-02-18 10:20:17 -0800},
+	date-modified = {2025-02-18 10:20:17 -0800},
+	doi = {10.1023/A:1008202821328},
+	id = {Storn1997},
+	isbn = {1573-2916},
+	journal = {Journal of Global Optimization},
+	number = {4},
+	pages = {341--359},
+	title = {Differential Evolution --A Simple and Efficient Heuristic for global Optimization over Continuous Spaces},
+	url = {https://doi.org/10.1023/A:1008202821328},
+	volume = {11},
+	year = {1997},
+	bdsk-url-1 = {https://doi.org/10.1023/A:1008202821328}}
+
+
+@misc{zhang2025operatorlearningreconstructingflow,
+      title={Operator Learning for Reconstructing Flow Fields from Sparse Measurements: an Energy Transformer Approach}, 
+      author={Qian Zhang and Dmitry Krotov and George Em Karniadakis},
+      year={2025},
+      eprint={2501.08339},
+      archivePrefix={arXiv},
+      primaryClass={physics.flu-dyn},
+      url={https://arxiv.org/abs/2501.08339}, 
+}
+
 
 @inproceedings{he_use_2011,
 	title = {Use of {Reduced}-order {Models} for {Improved} {Data} {Assimilation} within an {EnKF} {Context}},
@@ -47,6 +64,7 @@
 	year = {2022},
 	pages = {505--518},
 }
+
 
 @inproceedings{riva_inviscid_2022,
 	address = {Portoroz, Slovenia},
@@ -278,7 +296,7 @@
 	file = {ScienceDirect Full Text PDF:/Users/stefanoriva/Zotero/storage/5AL7F8Z6/Serp et al. - 2014 - The molten salt reactor (MSR) in generation IV Ov.pdf:application/pdf;ScienceDirect Snapshot:/Users/stefanoriva/Zotero/storage/IPP7M27I/S0149197014000456.html:text/html},
 }
 
-@article{riva_hybrid_2023,
+@article{riva_hybrid_2023-2,
 	title = {Hybrid {Data} {Assimilation} methods, {Part} {II}: {Application} to the {DYNASTY} experimental facility},
 	volume = {190},
 	copyright = {All rights reserved},
@@ -443,6 +461,23 @@ Publisher: Springer Milan},
 \_eprint: https://doi.org/10.1080/13873954.2011.547670},
 	pages = {395--422},
 }
+@book{bergman2011fundamentals,
+  title={Fundamentals of heat and mass transfer},
+  author={Bergman, Theodore L},
+  year={2011},
+  publisher={John Wiley \& Sons}
+}
+@article{idelchik1987handbook,
+  title={Handbook of hydraulic resistance},
+  author={Idelchik, IE},
+  journal={Journal of Pressure Vessel Technology},
+  volume={109},
+  number={2},
+  pages={260--261},
+  year={1987},
+  publisher={ASME International}
+}
+
 
 @article{billaud-friess_dynamical_2017,
 	title = {Dynamical {Model} {Reduction} {Method} for {Solving} {Parameter}-{Dependent} {Dynamical} {Systems}},
@@ -709,18 +744,7 @@ from introductory to state of the art.},
 	keywords = {Big data, Compression, Empirical Interpolation Method, Homogenized cross-sections, Neutronics, Surrogate models},
 }
 
-@article{wu_inverse_2018,
-	title = {Inverse uncertainty quantification using the modular {Bayesian} approach based on {Gaussian} process, {Part} 1: {Theory}},
-	volume = {335},
-	url = {https://www.sciencedirect.com/science/article/pii/S0029549318306423},
-	doi = {10.1016/j.nucengdes.2018.06.004},
-	abstract = {In nuclear reactor system design and safety analysis, the Best Estimate plus Uncertainty (BEPU) methodology requires that computer model output uncertainties must be quantified in order to prove that the investigated design stays within acceptance criteria. “Expert opinion” and “user self-evaluation” have been widely used to specify computer model input uncertainties in previous uncertainty, sensitivity and validation studies. Inverse Uncertainty Quantification (UQ) is the process to inversely quantify input uncertainties based on experimental data in order to more precisely quantify such ad-hoc specifications of the input uncertainty information. In this paper, we used Bayesian analysis to establish the inverse UQ formulation, with systematic and rigorously derived metamodels constructed by Gaussian Process (GP). Due to incomplete or inaccurate underlying physics, as well as numerical approximation errors, computer models always have discrepancy/bias in representing the realities, which can cause over-fitting if neglected in the inverse UQ process. The model discrepancy term is accounted for in our formulation through the “model updating equation”. We provided a detailed introduction and comparison of the full and modular Bayesian approaches for inverse UQ, as well as pointed out their limitations when extrapolated to the validation/prediction domain. Finally, we proposed an improved modular Bayesian approach that can avoid extrapolating the model discrepancy that is learnt from the inverse UQ domain to the validation/prediction domain.},
-	journal = {Nuclear Engineering and Design},
-	author = {Wu, Xu and Kozlowski, Tomasz and Meidani, Hadi and Shirvan, Koroush},
-	year = {2018},
-	keywords = {Bayesian calibration, Gaussian process, Inverse uncertainty quantification, Model discrepancy, Modular Bayesian},
-	pages = {339--355},
-}
+
 
 @article{diez_nonlinear_2021,
 	title = {Nonlinear dimensionality reduction for parametric problems: {A} kernel proper orthogonal decomposition},
@@ -761,6 +785,79 @@ from introductory to state of the art.},
 	year = {2004},
 	pages = {47--47},
 	file = {Ham et al. - 2004 - A Kernel View of the Dimensionality Reduction of M.pdf:/Users/stefanoriva/Zotero/storage/GJXRR8JH/Ham et al. - 2004 - A Kernel View of the Dimensionality Reduction of M.pdf:application/pdf},
+}
+
+@article{OPENFOAM,
+author = {Weller, H G and Tabor, G and Jasak, H and Fureby, C},
+doi = {10.1063/1.168744},
+journal = {Comput. Phys.},
+keywords = {c,openfoam 76m12-finite-volume-methods-in-fluid-mec},
+number = {6},
+pages = {620--631},
+publisher = {AIP},
+title = {{A Tensorial Approach to Computational Continuum Mechanics using Object-Oriented Techniques}},
+volume = {12},
+year = {1998}
+}
+
+@article{Serpent,
+title = {{The Serpent Monte Carlo code: Status, development and applications in 2013}},
+journal = {Ann. Nucl. Energy},
+volume = {82},
+pages = {142-150},
+year = {2015},
+note = {{Joint International Conference on Supercomputing in Nuclear Applications and Monte Carlo 2013, SNA + MC 2013. Pluri- and Trans-disciplinarity, Towards New Modeling and Numerical Simulation Paradigms}},
+issn = {0306-4549},
+doi = {https://doi.org/10.1016/j.anucene.2014.08.024},
+url = {https://www.sciencedirect.com/science/article/pii/S0306454914004095},
+author = {Jaakko Leppänen and Maria Pusa and Tuomas Viitanen and Ville Valtavirta and Toni Kaltiaisenaho},
+keywords = {Serpent, Monte Carlo, Reactor physics, Homogenization, Burnup calculation},
+abstract = {The Serpent Monte Carlo reactor physics burnup calculation code has been developed at VTT Technical Research Centre of Finland since 2004, and is currently used in over 100 universities and research organizations around the world. This paper presents the brief history of the project, together with the currently available methods and capabilities and plans for future work. Typical user applications are introduced in the form of a summary review on Serpent-related publications over the past few years.}
+}
+
+@inproceedings{SerpentOpenFOAM_Godiva,
+author = {Aufiero, Manuele and Fiorina, Carlo and Laureau, Axel and Rubiolo, Pablo and Valtavirta, Ville},
+year = {2015},
+month = {04},
+pages = {1-12},
+booktitle={Joint International Conference on Mathematics and Computation, Supercomputing in Nuclear Applications and the Monte Carlo Method},
+title = {{Serpent-OpenFOAM coupling in transient mode: simulation of a Godiva prompt critical burst}}
+}
+
+
+@article{Castagna_Pin_SerpentOpenFOAM,
+	author = {Castagna, Christian and Cervi, Eric and Lorenzi, Stefano and Cammi, Antonio and Chiesa, Davide and Sisti, Monica and Nastasi, Massimiliano and Previtali, Ezio},
+	title = {{A Serpent/OpenFOAM coupling for 3D burnup analysis}},
+	DOI= "10.1140/epjp/s13360-020-00427-3",
+	url= "https://doi.org/10.1140/epjp/s13360-020-00427-3",
+	journal = {Eur. Phys. J.  Plus},
+	year = 2020,
+	volume = 135,
+	number = 5,
+	pages = "433",
+}
+
+
+@inproceedings{SerpentOpenFOAM_PB,
+author = {Aufiero, Manuele and Fratoni, Massimiliano},
+year = {2016},
+month = {05},
+pages = {1-12},
+booktitle = {International Conference on Physics of Reactors (PHYSOR)},
+title = {{Development of Multiphysics Tools for Fluoride-Cooled High Temperature Reactors}}
+}
+
+@article{fiorina_gen-foam_2015,
+	title = {{GeN}-{Foam}: a novel {OpenFOAM}® based multi-physics solver for {2D}/{3D} transient analysis of nuclear reactors},
+	volume = {294},
+	issn = {0029-5493},
+	url = {https://www.sciencedirect.com/science/article/pii/S0029549315003829},
+	doi = {https://doi.org/10.1016/j.nucengdes.2015.05.035},
+	abstract = {The FAST group at the Paul Scherrer Institut has been developing a code system for reactor analysis for many years. For transient analysis, this code system is currently based on a state-of-the-art coupled TRACE-PARCS routine. This work presents an attempt to supplement the FAST code system with a novel solver characterized by tight coupling between the different equations, parallel computing capabilities, adaptive time-stepping and more accurate treatment of some of the phenomena involved in a reactor transient. The new solver is based on OpenFOAM®, an open-source C++ library for the solution of partial differential equations using finite-volume discretization. It couples together a multi-scale fine/coarse mesh sub-solver for thermal-hydraulics, a multi-group diffusion sub-solver for neutronics, a displacement-based sub-solver for thermal-mechanics and a finite-difference model for the temperature field in the fuel. It is targeted toward the analysis of pin-based reactors (e.g., liquid metal fast reactors or light water reactors) or homogeneous reactors (e.g., fast-spectrum molten salt reactors). This paper presents each “single-physics” sub-solver and the overall coupling strategy, using the sodium-cooled fast reactor as a test case, and essential code verification tests are described.},
+	journal = {Nucl. Eng. Des.},
+	author = {Fiorina, Carlo and Clifford, Ivor and Aufiero, Manuele and Mikityuk, Konstantin},
+	year = {2015},
+	pages = {24--37},
 }
 
 @inproceedings{scholkopf_bernhard_and_smola_kernel_1997,
@@ -1104,10 +1201,19 @@ from introductory to state of the art.},
   title = {Variational data assimilation theory and overview},
   year = {2003},
   journal = {ECMWF Annual Seminar 2003},
-  month = {2003},
   language = {eng},
 }
 
+@misc{hoffman_oss2024,
+  author = {Hoffmann, Manuel and Nagle, Frank and Zhou, Yanuo},
+  title = {The Value of Open Source Software},
+  year = {2024},
+  month = {01},
+  language = {eng},
+note = {{Harvard Business School Strategy Unit Working Paper No. 24-038}},
+doi = {10.2139/ssrn.4693148},
+url = {https://dx.doi.org/10.2139/ssrn.4693148}
+}
 
 @article{lorenc_analysis_1986,
 	title = {Analysis methods for numerical weather prediction},
@@ -1184,6 +1290,17 @@ from introductory to state of the art.},
 	year = {2019},
 }
 
+
+@mastersthesis{Tesi-Deanesi,
+author = {Deanesi, Sophie},
+pages = {100},
+school = {Politecnico di Milano},
+title = {{Multiphysics analysis of accidental
+transients for a Molten Salt Fast
+Reactor}},
+year = {2023}
+}
+
 @article{nadge_high_2014,
 	title = {High {Reynolds} number flow over a backward-facing step: structure of the mean separation bubble},
 	volume = {55},
@@ -1243,7 +1360,7 @@ from introductory to state of the art.},
 }
 
 @book{ferziger_computational_2002,
-	edition = {iii},
+	edition = {3},
 	title = {Computational {Methods} for {Fluid} {Dynamics}},
 	isbn = {978-3-642-56026-2},
 	publisher = {Springer-Verlag Berlin Heidelberg},
@@ -1548,7 +1665,7 @@ school={MIT}
 }
 
 @book{quarteroni_numerical_2016,
-	edition = {iii},
+	edition = {3},
 	title = {Numerical {Models} for {Differential} {Problems}},
 	publisher = {Springer, Cham},
 	author = {Quarteroni, Alfio},
@@ -1566,15 +1683,15 @@ school={MIT}
 	keywords = {Data assimilation, Generalized, State estimation},
 }
 
-@article{cavalleri_non-intrusive_2018,
-	title = {Non-intrusive reduced order methods for measurement selection and state estimation in presence of noise},
-	author = {Cavalleri, Simone},
-	year = {2018},
-	pages = {161--161},
+@mastersthesis{cavalleri_non-intrusive_2018,
+    author = {Cavalleri, Simone},
+    title = {Non-intrusive reduced order methods for measurement selection and state estimation in presence of noise},
+    school = {{Politecnico di Milano}},
+    year = {2018},
 }
 
 @book{incropera_fundamentals_2011,
-	edition = {vii},
+	edition = {7},
 	title = {Fundamentals of {Heat} and {Mass} {Transfer}},
 	publisher = {John Wiley \& Sons, Ltd},
 	author = {Incropera, Frank P and Bergman, Theodore L and Lavine, Adrienne S and Dewitt, David P},
@@ -1594,15 +1711,35 @@ school={MIT}
 	note = {Place: Houston (USA)},
 }
 
-@article{benzoni_natural_2020,
-	title = {Natural {Circulation} modeling and experimental validation of the {DYNASTY} facility},
-	author = {Benzoni, Gabriele},
-	year = {2020},
-	note = {Place: Italy},
+@incollection{Bui2003,
+author = {T. Bui-Thanh and Murali Damodaran and Karen Willcox},
+title = {Proper Orthogonal Decomposition Extensions for Parametric Applications in Compressible Aerodynamics},
+booktitle = {21st AIAA Applied Aerodynamics Conference},
+chapter = {},
+year={2003},
+pages = {},
+publisher={AIAA},
+doi = {10.2514/6.2003-4213}
+}
+
+@incollection{Garotta2018,
+author="Garotta, Fabrizio
+and Demo, Nicola
+and Tezzele, Marco
+and Carraturo, Massimo
+and Reali, Alessandro
+and Rozza, Gianluigi",
+title="Reduced Order Isogeometric Analysis Approach for PDEs in Parametrized Domains",
+bookTitle="Quantification of Uncertainty: Improving Efficiency and Technology: QUIET selected contributions",
+year="2020",
+publisher="Springer International Publishing",
+address="Cham",
+pages="153--170",
+doi="10.1007/978-3-030-48721-8_7",
 }
 
 @book{ferrero_elements_2015,
-	edition = {iii},
+	edition = {3},
 	title = {Elements of {Advanced} {Mathematical} {Analysis} for {Physics} and {Engineering}},
 	isbn = {978-88-7488-895-5},
 	publisher = {Società Editrice Esculapio},
@@ -1612,7 +1749,7 @@ school={MIT}
 }
 
 @book{salsa_partial_2016,
-	edition = {iii},
+	edition = {3},
 	title = {Partial {Differential} {Equations} in {Action}: {From} {Modelling} to {Theory}},
 	isbn = {978-3-319-31238-5},
 	publisher = {Springer International Publishing},
@@ -1701,7 +1838,19 @@ school={MIT}
 	keywords = {Molten salt, OpenFOAM, CFD, Natural circulation, LES, Thermal–hydraulics},
 	pages = {116520--116520},
 }
-
+@article{NORGETT197550,
+title = {A proposed method of calculating displacement dose rates},
+journal = {Nuclear Engineering and Design},
+volume = {33},
+number = {1},
+pages = {50-54},
+year = {1975},
+issn = {0029-5493},
+doi = {https://doi.org/10.1016/0029-5493(75)90035-7},
+url = {https://www.sciencedirect.com/science/article/pii/0029549375900357},
+author = {M.J. Norgett and M.T. Robinson and I.M. Torrens},
+abstract = {A simple procedure is proposed for calculating the number of atomic displacements produced in a damage cascade by a primary knock-on atom of known energy. The formulae have been chosen to give results in close accord with recent computer simulations of radiation damage phenomena. The proposed new standard is compared with other empirical formulae for estimating the number of atomic displacements in a cascade.}
+}
 @article{weller_tensorial_1998,
 	title = {A {Tensorial} {Approach} to {Computational} {Continuum} {Mechanics} using {Object}-{Oriented} {Techniques}},
 	volume = {12},
@@ -2229,6 +2378,7 @@ school={MIT}
 	doi = {10.2172/1478744},
 	pages = {1478744},
 	file = {Baker et al. - 2019 - Workshop Report on Basic Research Needs for Scient.pdf:/Users/stefanoriva/Zotero/storage/JGB5UCMG/Baker et al. - 2019 - Workshop Report on Basic Research Needs for Scient.pdf:application/pdf},
+    institution = {USDOE Office of Science}
 }
 
 @article{kast_non-intrusive_2020,
@@ -2299,20 +2449,6 @@ school={MIT}
 	file = {Alvarez et al. - 2012 - Kernels for Vector-Valued Functions a Review.pdf:/Users/stefanoriva/Zotero/storage/QQIGPZMS/Alvarez et al. - 2012 - Kernels for Vector-Valued Functions a Review.pdf:application/pdf},
 }
 
-@misc{conti_multi-fidelity_2023,
-	title = {Multi-fidelity reduced-order surrogate modeling},
-	url = {http://arxiv.org/abs/2309.00325},
-	abstract = {High-fidelity numerical simulations of partial differential equations (PDEs) given a restricted computational budget can significantly limit the number of parameter configurations considered and/or time window evaluated for modeling a given system. Multi-fidelity surrogate modeling aims to leverage less accurate, lowerfidelity models that are computationally inexpensive in order to enhance predictive accuracy when highfidelity data are limited or scarce. However, low-fidelity models, while often displaying important qualitative spatio-temporal features, fail to accurately capture the onset of instability and critical transients observed in the high-fidelity models, making them impractical as surrogate models. To address this shortcoming, we present a new data-driven strategy that combines dimensionality reduction with multi-fidelity neural network surrogates. The key idea is to generate a spatial basis by applying the classical proper orthogonal decomposition (POD) to high-fidelity solution snapshots, and approximate the dynamics of the reduced states —time-parameter-dependent expansion coefficients of the POD basis – using a multi-fidelity long-short term memory (LSTM) network. By mapping low-fidelity reduced states to their high-fidelity counterpart, the proposed reduced-order surrogate model enables the efficient recovery of full solution fields over time and parameter variations in a non-intrusive manner. The generality and robustness of this method is demonstrated by a collection of parametrized, time-dependent PDE problems where the low-fidelity model can be defined by coarser meshes and/or time stepping, as well as by misspecified physical features. Importantly, the onset of instabilities and transients are well captured by this surrogate modeling technique.},
-	language = {en},
-	urldate = {2023-12-01},
-	publisher = {arXiv},
-	author = {Conti, Paolo and Guo, Mengwu and Manzoni, Andrea and Frangi, Attilio and Brunton, Steven L. and Kutz, J. Nathan},
-	month = sep,
-	year = {2023},
-	note = {arXiv:2309.00325 [cs, math]},
-	keywords = {Computer Science - Machine Learning, Mathematics - Numerical Analysis},
-	file = {Conti et al. - 2023 - Multi-fidelity reduced-order surrogate modeling.pdf:/Users/stefanoriva/Zotero/storage/J2U9GCAT/Conti et al. - 2023 - Multi-fidelity reduced-order surrogate modeling.pdf:application/pdf},
-}
 
 @article{peherstorfer_survey_2018,
 	title = {Survey of {Multifidelity} {Methods} in {Uncertainty} {Propagation}, {Inference}, and {Optimization}},
@@ -2331,6 +2467,19 @@ school={MIT}
 	pages = {550--591},
 	file = {Peherstorfer et al. - 2018 - Survey of Multifidelity Methods in Uncertainty Pro.pdf:/Users/stefanoriva/Zotero/storage/MCSZMJQP/Peherstorfer et al. - 2018 - Survey of Multifidelity Methods in Uncertainty Pro.pdf:application/pdf},
 }
+
+@INPROCEEDINGS{Gers1999,
+  author={Gers, F.A. and Schmidhuber, J. and Cummins, F.},
+  booktitle={1999 Ninth International Conference on Artificial Neural Networks ICANN 99. (Conf. Publ. No. 470)}, 
+  title={Learning to forget: continual prediction with LSTM}, 
+  year={1999},
+  volume={2},
+  number={},
+  pages={850-855 vol.2},
+  keywords={},
+  doi={10.1049/cp:19991218}
+  }
+
 
 @article{conti_multi-fidelity_2023-1,
 	title = {Multi-fidelity surrogate modeling using long short-term memory networks},
@@ -2957,7 +3106,7 @@ school={MIT}
 	abstract = {The standard in the field for computing pipe sizes, pumping power, and pressure drops in ducts and piping. It is of value to all design engineers in chemical, mechanical, civil, petroleum, HVAC, and nuclear industries. The Handbook of Hydraulic Resistance, 3rd Edition, is the updated and expanded new edition of this bestselling reference. New topics considered include the elements of aerodynamics and hydraulics of pressure systems, as well as the physico-mechanical processes in the elements of pipelines. The book also offers recommendations regarding the calculation and selection of the elements of networks and means for decreasing the fluid resistance in shaped parts of pipelines. Hundreds of sketches, diagrams, and graphs are used to illustrate key concepts. The Handbook of Hydraulic Resistance, 3rd Edition, is an invaluable reference for engineers and researchers in the fields of mechanical, nuclear, power, civil, chemical, HVAC, and petroleum engineering.},
 	language = {en},
 	publisher = {Begell House},
-	author = {Idelʹchik, I. E.},
+	author = {Idelchik, I. E.},
 	year = {1996},
 	note = {Google-Books-ID: Fvh6i4TipsgC},
 }
@@ -3154,24 +3303,29 @@ school={MIT}
 }
 
 @inproceedings{riva_stefano_neutron_2024,
-	address = {San Francisco, USA},
-	title = {Neutron {Flux} {Reconstruction} from {Out}-{Core} {Sparse} {Measurements} using {Data}-{Driven} {Reduced} {Order} {Modelling}},
-	copyright = {All rights reserved},
-	booktitle = {accepted for presentation at {International} {Conference} on {Physics} of {Reactors} ({PHYSOR24})},
-	author = {{Riva, Stefano} and Deanesi, Sophie and Introini, Carolina and Lorenzi, Stefano and Cammi, Antonio},
-	month = apr,
+	author = {Riva, Stefano and Deanesi, Sophie and Introini, Carolina and Lorenzi, Stefano and Cammi, Antonio},
+	title = {{Neutron Flux Reconstruction from Out-Core Sparse Measurements using Data-Driven Reduced Order Modelling}},
 	year = {2024},
+	booktitle = {Proceedings of the International Conference on Physics of Reactors, PHYSOR 2024},
+	pages = {1632 – 1641},
+	doi = {10.13182/PHYSOR24-43444},
+	url = {https://www.ans.org/pubs/proceedings/article-55632/},
+	type = {Conference paper},
+	publication_stage = {Final},
+	source = {Scopus},
 }
 
-@inproceedings{riva_stefano_impact_2024,
-	address = {Paris, France},
-	title = {Impact of {Malfunctioning} {Sensors} on data-driven {Reduced} {Order} {Modelling}: {Application} to {MSFR} {EVOL} geometry},
-	copyright = {All rights reserved},
-	booktitle = {Joint {International} {Conference} on {Supercomputing} in {Nuclear} {Applications} + {Monte} {Carlo} ({SNA}+{MC})},
-	author = {{Riva, Stefano} and Introini, Carolina and Zio, Enrico and Cammi, Antonio},
-	month = oct,
-	year = {2024},
+@article{ riva_stefano_impact_2024,
+	author = {{Riva, Stefano} and {Introini, Carolina} and {Zio, Enrico} and {Cammi, Antonio}},
+	title = {Impact of Malfunctioning Sensors on Data-Driven Reduced Order Modelling: Application to Molten Salt Reactors},
+	DOI= "10.1051/epjconf/202430217003",
+	url= "https://doi.org/10.1051/epjconf/202430217003",
+	journal = {EPJ Web Conf.},
+	year = 2024,
+	volume = 302,
+	pages = "17003",
 }
+
 
 @incollection{makai_core_2017,
 	address = {Cham},
@@ -3260,14 +3414,13 @@ school={MIT}
 	file = {Gong et al. - 2022 - An efficient digital twin based on machine learnin.pdf:/Users/stefanoriva/Zotero/storage/ZCYPWB44/Gong et al. - 2022 - An efficient digital twin based on machine learnin.pdf:application/pdf},
 }
 
-@article{mohanty_development_2021,
-	title = {Development of {Digital} {Twin} {Predictive} {Model} for {PWR} {Components}: {Updates} on {Multi} {Times} {Series} {Temperature} {Prediction} {Using} {Recurrent} {Neural} {Network}, {DMW} {Fatigue} {Tests}, {System} {Level} {Thermal}-{Mechanical}-{Stress} {Analysis}},
-	url = {https://www.osti.gov/biblio/1822853},
+@techreport{mohanty_development_2021,
+    author = {Mohanty, Subhasish and Listwan, Joseph},
+    title = {Development of {Digital} {Twin} {Predictive} {Model} for {PWR} {Components}: {Updates} on {Multi} {Times} {Series} {Temperature} {Prediction} {Using} {Recurrent} {Neural} {Network}, {DMW} {Fatigue} {Tests}, {System} {Level} {Thermal}-{Mechanical}-{Stress} {Analysis}},
+    institution = {Argonne National Lab. (ANL), Argonne, IL (United States)},
+    year = {2021},
+    url = {https://www.osti.gov/biblio/1822853},
 	doi = {10.2172/1822853},
-	author = {Mohanty, Subhasish and Listwan, Joseph},
-	month = sep,
-	year = {2021},
-	file = {Mohanty e Listwan - 2021 - Development of Digital Twin Predictive Model for P.pdf:/Users/stefanoriva/Zotero/storage/RQDLVLHV/Mohanty e Listwan - 2021 - Development of Digital Twin Predictive Model for P.pdf:application/pdf},
 }
 
 @article{mohanty_physics-infused_2021,
@@ -3515,6 +3668,24 @@ school={MIT}
 	file = {PubMed Central Full Text PDF:/Users/stefanoriva/Zotero/storage/NGHHN889/Brunton et al. - 2016 - Discovering governing equations from data by spars.pdf:application/pdf},
 }
 
+
+@misc{gao_sparse_2025,
+	title = {Sparse identification of nonlinear dynamics and {Koopman} operators with {Shallow} {Recurrent} {Decoder} {Networks}},
+	url = {http://arxiv.org/abs/2501.13329},
+	doi = {10.48550/arXiv.2501.13329},
+	abstract = {Spatiotemporal modeling of real-world data poses a challenging problem due to inherent high dimensionality, measurement noise, and expensive data collection procedures. In this paper, we present Sparse Identification of Nonlinear Dynamics with SHallow REcurrent Decoder networks (SINDy-SHRED), a method to jointly solve the sensing and model identification problems with simple implementation, efficient computation, and robust performance. SINDy-SHRED uses Gated Recurrent Units (GRUs) to model the temporal sequence of sensor measurements along with a shallow decoder network to reconstruct the full spatiotemporal field from the latent state space using only a few available sensors. Our proposed algorithm introduces a SINDy-based regularization; beginning with an arbitrary latent state space, the dynamics of the latent space progressively converges to a SINDy-class functional, provided the projection remains within the set. In restricting SINDy to a linear model, the architecture produces a Koopman-SHRED model which enforces a linear latent space dynamics. We conduct a systematic experimental study including synthetic PDE data, real-world sensor measurements for sea surface temperature, and direct video data. With no explicit encoder, SINDy-SHRED and Koopman-SHRED enable efficient training with minimal hyperparameter tuning and laptop-level computing; further, it demonstrates robust generalization in a variety of applications with minimal to no hyperparameter adjustments. Finally, the interpretable SINDy and Koopman models of latent state dynamics enables accurate long-term video predictions, achieving state-of-the-art performance and outperforming all baseline methods considered, including Convolutional LSTM, PredRNN, ResNet, and SimVP.},
+	language = {en},
+	urldate = {2025-01-27},
+	publisher = {arXiv},
+	author = {Gao, Mars Liyao and Williams, Jan P. and Kutz, J. Nathan},
+	month = jan,
+	year = {2025},
+	note = {arXiv:2501.13329 [cs]},
+	keywords = {Computer Science - Machine Learning, Mathematics - Dynamical Systems, Computer Science - Artificial Intelligence},
+	file = {PDF:/Users/sriva/Zotero/storage/RE9PKWQN/Gao et al. - 2025 - Sparse identification of nonlinear dynamics and Koopman operators with Shallow Recurrent Decoder Net.pdf:application/pdf},
+}
+
+
 @misc{ebers_leveraging_2023,
 	title = {Leveraging arbitrary mobile sensor trajectories with shallow recurrent decoder networks for full-state reconstruction},
 	url = {http://arxiv.org/abs/2307.11793},
@@ -3567,6 +3738,14 @@ school={MIT}
   author={Brovchenko, Mariya and Merle Lucotte, Elsa and Rouch, Herv{\'e} and Alcaro, Fabio and Allibert, M and Aufiero, M and Cammi, Antonio and Dulla, S and Feynberg, O and Frima, L and others},
   year={2013}
 }
+
+@Misc{gpy2014,
+  author =   {{GPy}},
+  title =    {{GPy}: A Gaussian process framework in python},
+  howpublished = {\url{http://github.com/SheffieldML/GPy}},
+  year = {since 2012}
+}
+
 
 @article{cheng_efficient_2024,
 	title = {Efficient deep data assimilation with sparse observations and time-varying sensors},
@@ -3691,25 +3870,7 @@ school={MIT}
 	pages = {243--268},
 }
 
-@article{manohar_data-driven_2018-1,
-	title = {Data-{Driven} {Sparse} {Sensor} {Placement} for {Reconstruction}: {Demonstrating} the {Benefits} of {Exploiting} {Known} {Patterns}},
-	volume = {38},
-	issn = {1941-000X},
-	shorttitle = {Data-{Driven} {Sparse} {Sensor} {Placement} for {Reconstruction}},
-	url = {https://ieeexplore.ieee.org/document/8361090},
-	doi = {10.1109/MCS.2018.2810460},
-	abstract = {Optimal sensor and actuator placement is an important unsolved problem in control theory. Nearly every downstream control decision is affected by these sensor and actuator locations, but determining optimal locations amounts to an intractable brute-force search among the combinatorial possibilities. Indeed, there are (np) = n!/((n-p)!p!) possible choices of p point sensors out of an n-dimensional state x. Determining optimal sensor and actuator placement in general, even for linear feedback control, is an open challenge. Instead, sensor and actuator locations are routinely chosen according to heuristics and intuition. For moderate-sized search spaces, the sensor placement problem has well-known model-based solutions using optimal experiment design [1], [2], and information theoretic and Bayesian criteria [3]-[7]. As discussed in "Summary," this article explores how to design optimal sensor locations for signal reconstruction in a framework that scales to arbitrarily large problems, leveraging modern techniques in machine learning and sparse sampling. Reducing the number of sensors through principled selection may be critically enabling when sensors are costly, and it may also enable faster state estimation for low-latency, high-bandwidth control.},
-	number = {3},
-	urldate = {2024-07-22},
-	journal = {IEEE Control Systems Magazine},
-	author = {Manohar, Krithika and Brunton, Bingni W. and Kutz, J. Nathan and Brunton, Steven L.},
-	month = jun,
-	year = {2018},
-	note = {Conference Name: IEEE Control Systems Magazine},
-	keywords = {Actuators, Compressed sensing, Matrix decomposition, Nonlinear dynamical systems, Optimal control, Sensors, Signal reconstruction},
-	pages = {63--86},
-	file = {IEEE Xplore Full Text PDF:/Users/stefanoriva/Zotero/storage/CBU5YAA6/Manohar et al. - 2018 - Data-Driven Sparse Sensor Placement for Reconstruc.pdf:application/pdf},
-}
+
 
 @article{hong_optimizing_2024,
 	title = {Optimizing near-carbon-free nuclear energy systems: advances in reactor operation digital twin through hybrid machine learning algorithms for parameter identification and state estimation},
@@ -4043,7 +4204,7 @@ and Chen, Yixue},
 title={A Nuclear Reactor Transient Methodology Based on Discrete Ordinates Method},
 journal={Science and Technology of Nuclear Installations},
 year={2014},
-month={Dec},
+month={12},
 day={04},
 publisher={Hindawi Publishing Corporation},
 volume={2014},
@@ -4052,4 +4213,467 @@ abstract={With the rapid development of nuclear power industry, simulating and a
 issn={1687-6075},
 doi={10.1155/2014/491048},
 url={https://doi.org/10.1155/2014/491048}
+}
+
+
+@article{OpenMC_Romano,
+title = {{OpenMC: A state-of-the-art Monte Carlo code for research and development}},
+journal = {Annals of Nuclear Energy},
+volume = {82},
+pages = {90-97},
+year = {2015},
+note = {Joint International Conference on Supercomputing in Nuclear Applications and Monte Carlo 2013, SNA + MC 2013. Pluri- and Trans-disciplinarity, Towards New Modeling and Numerical Simulation Paradigms},
+issn = {0306-4549},
+doi = {https://doi.org/10.1016/j.anucene.2014.07.048},
+author = {Paul K. Romano and Nicholas E. Horelik and Bryan R. Herman and Adam G. Nelson and Benoit Forget and Kord Smith},
+keywords = {Monte Carlo, Neutron transport, OpenMC, Parallel, XML, HDF5}
+}
+
+@article{DRAGON2,
+title = {DRAGON5 and DONJON5, the contribution of École Polytechnique de Montréal to the SALOME platform},
+journal = {Annals of Nuclear Energy},
+volume = {87},
+pages = {12-20},
+year = {2016},
+note = {Special Issue of The 3rd International Conference on Physics and Technology of Reactors and Application},
+issn = {0306-4549},
+doi = {https://doi.org/10.1016/j.anucene.2015.02.033},
+url = {https://www.sciencedirect.com/science/article/pii/S0306454915001103},
+author = {Alain Hébert},
+keywords = {Lattice code, Neutron transport, Deterministic solution, Computational scheme, Computer-aided design}
+}
+
+@article{DRAGON1,
+  title={{A user guide for DRAGON Version 4}},
+  author={Marleau, Guy and H{\'e}bert, Alain and Roy, Robert},
+  journal={Institute of Genius Nuclear, Department of Genius Mechanical, School Polytechnic of Montreal},
+  year={2011}
+}
+
+@techreport{cobra,
+  author       = {Stewart, C W and Wheeler, C L and Cena, R J and McMonagle, C A and Cuta, J M and Trent, D S},
+  title        = {COBRA-IV: the model and the method},
+  institution  = {Pacific Northwest National Lab. (PNNL), Richland, WA (United States)},
+  annote       = {The objective of this report is to present the mathematical basis of the COBRA-IV computer program (Wheeler et al., 1976) being developed by Battelle, Pacific Northwest Laboratory. The COBRA-IV code is an extended version of the COBRA-IIIC subchannel analysis code that computes the flow and enthalpy distributions in nuclear fuel rod bundles and cores for both steady state and transient conditions (Rowe, 1973).},
+  doi          = {10.2172/5358588},
+  url          = {https://www.osti.gov/biblio/5358588},
+  place        = {United States},
+  year         = {1977},
+  month        = {07}}
+
+
+@article{NekRS,
+title = {NekRS, a GPU-accelerated spectral element Navier–Stokes solver},
+journal = {Parallel Computing},
+volume = {114},
+pages = {102982},
+year = {2022},
+issn = {0167-8191},
+doi = {https://doi.org/10.1016/j.parco.2022.102982},
+url = {https://www.sciencedirect.com/science/article/pii/S0167819122000710},
+author = {Paul Fischer and Stefan Kerkemeier and Misun Min and Yu-Hsiang Lan and Malachi Phillips and Thilina Rathnayake and Elia Merzari and Ananias Tomboulides and Ali Karakus and Noel Chalmers and Tim Warburton},
+keywords = {NekRS, Nek5000, LibParanumal, OCCA, GPU, Scalability, Performance, Spectral element method, Incompressible Navier–Stokes, Exascale applications},
+abstract = {The development of NekRS, a GPU-oriented thermal-fluids simulation code based on the spectral element method (SEM) is described. For performance portability, the code is based on the open concurrent compute abstraction and leverages scalable developments in the SEM code Nek5000 and in libParanumal, which is a library of high-performance kernels for high-order discretizations and PDE-based miniapps. Critical performance sections of the Navier–Stokes time advancement are addressed. Performance results on several platforms are presented, including scaling to 27,648 V100s on OLCF Summit, for calculations of up to 60B grid points (240B degrees-of-freedom).}
+}
+
+@book{OpenMC_OpenFOAM,
+  title={{A Multiphysics Coupling Scheme Between OpenMC and OpenFOAM for High-Fidelity, Flexible Multi-Physics Analysis of Nuclear Reactors}},
+  author={Bullerwell, Lance Edward},
+  year={2020},
+  publisher={North Carolina State University}
+}
+
+@article{Review_accoppiamenti_N_TH,
+title = {Review on neutronic/thermal-hydraulic coupling simulation methods for nuclear reactor analysis},
+journal = {Annals of Nuclear Energy},
+volume = {137},
+pages = {107165},
+year = {2020},
+issn = {0306-4549},
+doi = {https://doi.org/10.1016/j.anucene.2019.107165},
+url = {https://www.sciencedirect.com/science/article/pii/S0306454919306759},
+author = {Jincheng Wang and Qin Wang and Ming Ding},
+keywords = {N/TH coupling method, Loose coupling method, Tight coupling method, Operator splitting method, Picard iteration method, JFNK method}}
+
+@inproceedings{OPENMC_COBRA,
+author = {Mylonakis, Antonios G. and Varvayanni, M. and Catsaros, N.},
+year = {2015},
+month = {09},
+pages = {1-10},
+booktitle = {24th International Conference Nuclear Energy for New Europe (NENE2015)},
+title = {Investigating a Matrix-free, Newton-based, Neutronic-Monte Carlo/Thermal-Hydraulic Coupling Scheme}
+}
+
+@article{giudicelli2024moose,
+   title = {3.0 - {MOOSE}: Enabling massively parallel multiphysics simulations},
+   author = {Guillaume Giudicelli and Alexander Lindsay and Logan Harbour and Casey Icenhour and
+             Mengnan Li and Joshua E. Hansel and Peter German and Patrick Behne and Oana Marin and
+             Roy H. Stogner and Jason M. Miller and Daniel Schwen and Yaqi Wang and Lynn Munday and
+             Sebastian Schunert and Benjamin W. Spencer and Dewen Yushu and Antonio Recuero and
+             Zachary M. Prince and Max Nezdyur and Tianchen Hu and Yinbin Miao and
+             Yeon Sang Jung and Christopher Matthews and April Novak and Brandon Langley and
+             Timothy Truster and Nuno Nobre and Brian Alger and David Andr{\v{s}} and
+             Fande Kong and Robert Carlsen and Andrew E. Slaughter and John W. Peterson and
+             Derek Gaston and Cody Permann},
+    year = {2024},
+ journal = {{SoftwareX}},
+  volume = {26},
+   pages = {101690},
+    issn = {2352-7110},
+     doi = {https://doi.org/10.1016/j.softx.2024.101690},
+     url = {https://www.sciencedirect.com/science/article/pii/S235271102400061X},
+keywords = {Framework, Finite-element, Finite-volume, Parallel, Multiphysics, Multiscale},
+}
+
+@book{KutzBook2013,
+	Author = {J. N. Kutz},
+	Date-Added = {2016-03-05 19:45:08 +0000},
+	Date-Modified = {2016-03-05 19:45:08 +0000},
+	Publisher = {Oxford University Press},
+	Read = {0},
+	Title = {Data-Driven Modeling \& Scientific Computation: Methods for Complex Systems \& Big Data},
+	Year = {2013}}
+
+@article{INTROINI2024113477,
+title = {Reactor dynamics analysis using Model Order Reduction: The TRIGA Mark II reactor case study},
+journal = {Nuclear Engineering and Design},
+volume = {428},
+pages = {113477},
+year = {2024},
+issn = {0029-5493},
+doi = {https://doi.org/10.1016/j.nucengdes.2024.113477},
+url = {https://www.sciencedirect.com/science/article/pii/S0029549324005776},
+author = {Carolina Introini and Stefano Lorenzi and Francesca Giacobbo and Andrea Salvini and Xiang Wang and Antonio Cammi},
+keywords = {Model Order Reduction, Data Assimilation, TRIGA, Computational Fluid Dynamics, Dynamic Mode Decomposition, Proper Orthogonal Decomposition, Kalman filter, Generalised Empirical Interpolation Method},
+abstract = {Compared to conventional engineering systems, nuclear reactors present unique physical and safety features that make their high-fidelity modelling both necessary and complex. Indeed, modelling nuclear reactors is intrinsically a multi-scale and multi-physics task. Up to recent years, the modelling approach for nuclear reactors saw the use of highly performing computer codes and hardware to retrieve a model as close as possible to reality; whereas this remains true, especially from the point of view of regulators and safety assessments, an alternative modelling approach has appeared in the nuclear reactor world. Indeed, whereas high-fidelity models are invaluable for providing in-depth insights into the system, especially when experimental data are not available, their computational cost is such that they are not suited for all applications that involve multiple simulations over a parametric domain (such as in the design and optimisation phase, known as multi-query scenarios). Thus, this novel approach aims at reducing the computational complexity of high-fidelity models whilst preserving high enough accuracy to satisfy the regulatory requirements of the nuclear world, and modelling techniques with this scope fall into the broad category of Model Order Reduction (MOR) techniques. MOR methodologies offer a trade-off between computational cost and solution accuracy; they can also jointly work with Data Assimilation techniques, which deal with the dynamic integration of experimental data and numerical estimates, thus surpassing the logic of using experimental data only as a posteriori validation tool. As the use of MOR and Data Assimilation (DA) for nuclear reactor analysis and for the development of integrated tools and digital twins for the system is still in the first stages, this work overviews some MOR and DA methodologies developed by the authors applied to an existing nuclear system, the TRIGA Mark II research reactor at the University of Pavia, which represents a benchmark test case of a complete nuclear reactor with experimental data available. The choice of using different MOR techniques to tackle various problems follows the logic of developing specific algorithms for specific issues and then merging them into a single MOR and DA-based digital twin, thus reducing the complexity and the cost of the single algorithm modules compared to a single general one: the three MOR techniques considered in this work (Dynamic Mode Decomposition, Proper Orthogonal Decomposition with Kalman Filtering and Generalised Empirical Interpolation Method) follows this logic. Indeed, the results show the potentiality of this approach for complex engineering problems, showing how these techniques can offer significant insights into the system without the computational cost associated with high-fidelity models.}
+}
+
+@article{Wu_IUQPart1,
+title = {Inverse uncertainty quantification using the modular Bayesian approach based on Gaussian process, Part 1: Theory},
+journal = {Nuclear Engineering and Design},
+volume = {335},
+pages = {339-355},
+year = {2018},
+issn = {0029-5493},
+doi = {https://doi.org/10.1016/j.nucengdes.2018.06.004},
+url = {https://www.sciencedirect.com/science/article/pii/S0029549318306423},
+author = {Xu Wu and Tomasz Kozlowski and Hadi Meidani and Koroush Shirvan},
+keywords = {Inverse uncertainty quantification, Bayesian calibration, Gaussian process, Modular Bayesian, Model discrepancy},
+abstract = {In nuclear reactor system design and safety analysis, the Best Estimate plus Uncertainty (BEPU) methodology requires that computer model output uncertainties must be quantified in order to prove that the investigated design stays within acceptance criteria. “Expert opinion” and “user self-evaluation” have been widely used to specify computer model input uncertainties in previous uncertainty, sensitivity and validation studies. Inverse Uncertainty Quantification (UQ) is the process to inversely quantify input uncertainties based on experimental data in order to more precisely quantify such ad-hoc specifications of the input uncertainty information. In this paper, we used Bayesian analysis to establish the inverse UQ formulation, with systematic and rigorously derived metamodels constructed by Gaussian Process (GP). Due to incomplete or inaccurate underlying physics, as well as numerical approximation errors, computer models always have discrepancy/bias in representing the realities, which can cause over-fitting if neglected in the inverse UQ process. The model discrepancy term is accounted for in our formulation through the “model updating equation”. We provided a detailed introduction and comparison of the full and modular Bayesian approaches for inverse UQ, as well as pointed out their limitations when extrapolated to the validation/prediction domain. Finally, we proposed an improved modular Bayesian approach that can avoid extrapolating the model discrepancy that is learnt from the inverse UQ domain to the validation/prediction domain.}
+}
+
+@Article{	  takens1981lnm,
+  author	= {F Takens},
+  journal	= {Lecture Notes in Mathematics},
+  title		= {Detecting strange attractors in turbulence},
+  year		= {1981},
+  pages		= {366--381},
+  volume	= {898}
+}
+@article{erichson2020shallow,
+  title={Shallow neural networks for fluid flow reconstruction with limited sensors},
+  author={Erichson, N Benjamin and Mathelin, Lionel and Yao, Zhewei and Brunton, Steven L and Mahoney, Michael W and Kutz, J Nathan},
+  journal={Proceedings of the Royal Society A},
+  volume={476},
+  number={2238},
+  pages={20200097},
+  year={2020},
+  publisher={The Royal Society Publishing}
+}
+
+@article{hochreiter1997long,
+  title={Long short-term memory},
+  author={Hochreiter, Sepp and Schmidhuber, J{\"u}rgen},
+  journal={Neural computation},
+  volume={9},
+  number={8},
+  pages={1735--1780},
+  year={1997},
+  publisher={MIT press}
+}
+@article{Wu_IUQPart2,
+title = {Inverse uncertainty quantification using the modular Bayesian approach based on Gaussian Process, Part 2: Application to TRACE},
+journal = {Nuclear Engineering and Design},
+volume = {335},
+pages = {417-431},
+year = {2018},
+issn = {0029-5493},
+doi = {https://doi.org/10.1016/j.nucengdes.2018.06.003},
+url = {https://www.sciencedirect.com/science/article/pii/S0029549318306411},
+author = {Xu Wu and Tomasz Kozlowski and Hadi Meidani and Koroush Shirvan},
+keywords = {Inverse uncertainty quantification, Bayesian calibration, Gaussian Process, Modular Bayesian, Model discrepancy},
+abstract = {Inverse Uncertainty Quantification (UQ) is a process to quantify the uncertainties in random input parameters while achieving consistency between code simulations and physical observations. In this paper, we performed inverse UQ using an improved modular Bayesian approach based on Gaussian Process (GP) for TRACE physical model parameters using the BWR Full-size Fine-Mesh Bundle Tests (BFBT) benchmark steady-state void fraction data. The model discrepancy is described with a GP emulator. Numerical tests have demonstrated that such treatment of model discrepancy can avoid over-fitting. Furthermore, we constructed a fast-running and accurate GP emulator to replace TRACE full model during Markov Chain Monte Carlo (MCMC) sampling. The computational cost was demonstrated to be reduced by several orders of magnitude. A sequential approach was also developed for efficient test source allocation (TSA) for inverse UQ and validation. This sequential TSA methodology first selects experimental tests for validation that has a full coverage of the test domain to avoid extrapolation of model discrepancy term when evaluated at input setting of tests for inverse UQ. Then it selects tests that tend to reside in the unfilled zones of the test domain for inverse UQ, so that one can extract the most information for posterior probability distributions of calibration parameters using only a relatively small number of tests. This research addresses the “lack of input uncertainty information” issue for TRACE physical input parameters, which was usually ignored or described using expert opinion or user self-assessment in previous work. The resulting posterior probability distributions of TRACE parameters can be used in future uncertainty, sensitivity and validation studies of TRACE code for nuclear reactor system design and safety analysis.}
+}
+
+
+@article{Wang_IUQ_Trace,
+author = {Chen Wang and Xu Wu and Tomasz Kozlowski},
+title = {Gaussian Process–Based Inverse Uncertainty Quantification for TRACE Physical Model Parameters Using Steady-State PSBT Benchmark},
+journal = {Nuclear Science and Engineering},
+volume = {193},
+number = {1-2},
+pages = {100-114},
+year  = {2019},
+publisher = {Taylor & Francis},
+doi = {10.1080/00295639.2018.1499279},
+}
+
+@article{LU2022114778,
+title = {A comprehensive and fair comparison of two neural operators (with practical extensions) based on FAIR data},
+journal = {Computer Methods in Applied Mechanics and Engineering},
+volume = {393},
+pages = {114778},
+year = {2022},
+issn = {0045-7825},
+doi = {https://doi.org/10.1016/j.cma.2022.114778},
+url = {https://www.sciencedirect.com/science/article/pii/S0045782522001207},
+author = {Lu Lu and Xuhui Meng and Shengze Cai and Zhiping Mao and Somdatta Goswami and Zhongqiang Zhang and George Em Karniadakis},
+keywords = {Nonlinear mappings, Operator regression, Deep learning, DeepONet, FNO, Scientific machine learning},
+abstract = {Neural operators can learn nonlinear mappings between function spaces and offer a new simulation paradigm for real-time prediction of complex dynamics for realistic diverse applications as well as for system identification in science and engineering. Herein, we investigate the performance of two neural operators, which have shown promising results so far, and we develop new practical extensions that will make them more accurate and robust and importantly more suitable for industrial-complexity applications. The first neural operator, DeepONet, was published in 2019 (Lu et al., 2019), and its original architecture was based on the universal approximation theorem of Chen & Chen (1995). The second one, named Fourier Neural Operator or FNO, was published in 2020 (Li et al., 2020), and it is based on parameterizing the integral kernel in the Fourier space. DeepONet is represented by a summation of products of neural networks (NNs), corresponding to the branch NN for the input function and the trunk NN for the output function; both NNs are general architectures, e.g., the branch NN can be replaced with a CNN or a ResNet. According to Kovachki et al. (2021), FNO in its continuous form can be viewed conceptually as a DeepONet with a specific architecture of the branch NN and a trunk NN represented by a trigonometric basis. In order to compare FNO with DeepONet computationally for realistic setups, we develop several extensions of FNO that can deal with complex geometric domains as well as mappings where the input and output function spaces are of different dimensions. We also develop an extended DeepONet with special features that provide inductive bias and accelerate training, and we present a faster implementation of DeepONet with cost comparable to the computational cost of FNO, which is based on the Fast Fourier Transform. We consider 16 different benchmarks to demonstrate the relative performance of the two neural operators, including instability wave analysis in hypersonic boundary layers, prediction of the vorticity field of a flapping airfoil, porous media simulations in complex-geometry domains, etc. We follow the guiding principles of FAIR (Findability, Accessibility, Interoperability, and Reusability) for scientific data management and stewardship. The performance of DeepONet and FNO is comparable for relatively simple settings, but for complex geometries the performance of FNO deteriorates greatly. We also compare theoretically the two neural operators and obtain similar error estimates for DeepONet and FNO under the same regularity assumptions.}
+}
+
+@misc{riva2024robuststateestimationpartial,
+      title={Robust State Estimation from Partial Out-Core Measurements with Shallow Recurrent Decoder for Nuclear Reactors}, 
+      author={Stefano Riva and Carolina Introini and Antonio Cammi and J. Nathan Kutz},
+      year={2024},
+      eprint={2409.12550},
+      archivePrefix={arXiv},
+      primaryClass={physics.ins-det},
+      url={https://arxiv.org/abs/2409.12550}, 
+}
+
+@misc{riva2025_parametricMSFR,
+      title={Towards Efficient Parametric State Estimation in Circulating Fuel Reactors with Shallow Recurrent Decoder Networks}, 
+      author={Stefano Riva and Carolina Introini and Antonio Cammi and J. Nathan Kutz},
+      year={2025},
+      eprint={...},
+      archivePrefix={arXiv},
+      primaryClass={...},
+      url={https://arxiv.org/abs/...}, 
+}
+
+@misc{pyshred,
+      title={pyshred}, 
+      author={Nathan Kutz and et al.},
+      year={2024},
+      archivePrefix={arXiv},
+}
+
+@article{moose2020,
+   title = {{MOOSE}: Enabling massively parallel multiphysics simulation},
+  author = {C.J. Permann and D.R. Gaston and D. Andr{\v{s}} and R.W. Carlsen and F.
+            Kong and A.D. Lindsay and J.M. Miller and J.W. Peterson and A.
+            E. Slaughter and R.H. Stogner and R.C. Martineau},
+    year = {2020},
+ journal = {{SoftwareX}},
+  volume = {11},
+   pages = {100430},
+    issn = {2352-7110},
+     doi = {https://doi.org/10.1016/j.softx.2020.100430},
+keywords = {Framework, Finite-element, Parallel, Multiphysics, Multiscale}
+}
+
+@article{iwen_distributed_2016,
+	title = {A {Distributed} and {Incremental} {SVD} {Algorithm} for {Agglomerative} {Data} {Analysis} on {Large} {Networks}},
+	volume = {37},
+	issn = {0895-4798, 1095-7162},
+	url = {http://epubs.siam.org/doi/10.1137/16M1058467},
+	doi = {10.1137/16M1058467},
+	abstract = {In this paper it is shown that the SVD of a matrix can be constructed eﬃciently in a hierarchical approach. The proposed algorithm is proven to recover the singular values and left singular vectors of the input matrix A if its rank is known. Further, the hierarchical algorithm can be used to recover the d largest singular values and left singular vectors with bounded error. It is also shown that the proposed method is stable with respect to roundoﬀ errors or corruption of the original matrix entries. Numerical experiments validate the proposed algorithms and parallel cost analysis.},
+	language = {en},
+	number = {4},
+	urldate = {2024-11-08},
+	journal = {SIAM Journal on Matrix Analysis and Applications},
+	author = {Iwen, M. A. and Ong, B. W.},
+	month = jan,
+	year = {2016},
+	pages = {1699--1718},
+	file = {Iwen e Ong - 2016 - A Distributed and Incremental SVD Algorithm for Ag.pdf:/Users/sriva/Zotero/storage/M7J87M2M/Iwen e Ong - 2016 - A Distributed and Incremental SVD Algorithm for Ag.pdf:application/pdf},
+}
+
+
+
+@article{novak2022_cardinal,
+   author = {A.J. Novak and D. Andrs and P. Shriwise and J. Fang and H. Yuan and D. Shaver and E. Merzari and P.K. Romano and R.C. Martineau},
+    title = {{Coupled {Monte} {Carlo} and Thermal-Fluid Modeling of High Temperature Gas Reactors Using {Cardinal}}},
+  journal = {Annals of Nuclear Energy},
+     year = 2022,
+   volume = 177,
+    pages = {109310},
+      DOI = {10.1016/j.anucene.2022.109310},
+      url = {https://www.sciencedirect.com/science/article/pii/S0306454922003450}
+}
+
+@misc{shredrom,	
+title = {Reduced {Order} {Modeling} with {Shallow} {Recurrent} {Decoder} {Networks}},
+	url = {http://arxiv.org/abs/2502.10930},
+	doi = {10.48550/arXiv.2502.10930},
+	abstract = {Reduced Order Modeling is of paramount importance for efficiently inferring high-dimensional spatio-temporal fields in parametric contexts, enabling computationally tractable parametric analyses, uncertainty quantification and control. However, conventional dimensionality reduction techniques are typically limited to known and constant parameters, inefficient for nonlinear and chaotic dynamics, and uninformed to the actual system behavior. In this work, we propose sensor-driven SHallow REcurrent Decoder networks for Reduced Order Modeling (SHRED-ROM). Specifically, we consider the composition of a long short-term memory network, which encodes the temporal dynamics of limited sensor data in multiple scenarios, and a shallow decoder, which reconstructs the corresponding high-dimensional states. SHRED-ROM is a robust decoding-only strategy that circumvents the numerically unstable approximation of an inverse which is required by encoding-decoding schemes. To enhance computational efficiency and memory usage, the full-order state snapshots are reduced by, e.g., proper orthogonal decomposition, allowing for compressive training of the networks with minimal hyperparameter tuning. Through applications on chaotic and nonlinear fluid dynamics, we show that SHRED-ROM (i) accurately reconstructs the state dynamics for new parameter values starting from limited fixed or mobile sensors, independently on sensor placement, (ii) can cope with both physical, geometrical and time-dependent parametric dependencies, while being agnostic to their actual values, (iii) can accurately estimate unknown parameters, and (iv) can deal with different data sources, such as high-fidelity simulations, coupled fields and videos.},
+	language = {en},
+	urldate = {2025-02-18},
+	publisher = {arXiv},
+	author = {Tomasetto, Matteo and Williams, Jan P. and Braghin, Francesco and Manzoni, Andrea and Kutz, J. Nathan},
+	month = feb,
+	year = {2025},
+	note = {arXiv:2502.10930 [cs]},
+	keywords = {Computer Science - Machine Learning, Mathematics - Dynamical Systems},
+	file = {PDF:/Users/sriva/Zotero/storage/5XEVBAST/Tomasetto et al. - 2025 - Reduced Order Modeling with Shallow Recurrent Decoder Networks.pdf:application/pdf},
+}
+
+
+@misc{halko_finding_2010,
+	title = {Finding structure with randomness: {Probabilistic} algorithms for constructing approximate matrix decompositions},
+	shorttitle = {Finding structure with randomness},
+	url = {http://arxiv.org/abs/0909.4061},
+	doi = {10.48550/arXiv.0909.4061},
+	abstract = {Low-rank matrix approximations, such as the truncated singular value decomposition and the rank-revealing QR decomposition, play a central role in data analysis and scientiﬁc computing. This work surveys and extends recent research which demonstrates that randomization oﬀers a powerful tool for performing low-rank matrix approximation. These techniques exploit modern computational architectures more fully than classical methods and open the possibility of dealing with truly massive data sets.},
+	language = {en},
+	urldate = {2025-03-06},
+	publisher = {arXiv},
+	author = {Halko, Nathan and Martinsson, Per-Gunnar and Tropp, Joel A.},
+	month = dec,
+	year = {2010},
+	note = {arXiv:0909.4061 [math]},
+	keywords = {Mathematics - Numerical Analysis, Mathematics - Probability},
+	file = {PDF:/Users/sriva/Zotero/storage/3TNC6MPR/Halko et al. - 2010 - Finding structure with randomness Probabilistic algorithms for constructing approximate matrix deco.pdf:application/pdf},
+}
+
+
+
+
+@article{karnik_constrained_2024,
+	title = {Constrained {Optimization} of {Sensor} {Placement} for {Nuclear} {Digital} {Twins}},
+	volume = {24},
+	copyright = {https://creativecommons.org/licenses/by/4.0/legalcode},
+	issn = {1530-437X, 1558-1748, 2379-9153},
+	url = {https://ieeexplore.ieee.org/document/10453459/},
+	doi = {10.1109/JSEN.2024.3368875},
+	abstract = {The deployment of extensive sensor arrays in nuclear reactors is infeasible due to challenging operating conditions and inherent spatial limitations. Strategically placing sensors within defined spatial constraints is essential for the reconstruction of reactor flow fields and the creation of nuclear digital twins. We develop a data-driven technique that incorporates constraints into an optimization framework for sensor placement, with the primary objective of minimizing reconstruction errors under noisy sensor measurements. The proposed greedy algorithm optimizes sensor locations over high-dimensional grids, adhering to user-specified constraints. We demonstrate the efficacy of optimized sensors by exhaustively computing all feasible configurations for a low-dimensional dynamical system. To validate our methodology, we apply the algorithm to the Out-of-Pile Testing and Instrumentation Transient Water Irradiation System (OPTI-TWIST) prototype capsule. This capsule is electrically heated to emulate the neutronics effect of the nuclear fuel. The TWIST prototype that will eventually be inserted in the Transient Reactor Test facility (TREAT) at the Idaho National Laboratory (INL), serves as a practical demonstration. The resulting sensor-based temperature reconstruction within OPTI-TWIST demonstrates minimized error, provides probabilistic bounds for noise-induced uncertainty, and establishes a foundation for communication between the digital twin and the experimental facility.},
+	language = {en},
+	number = {9},
+	urldate = {2024-10-15},
+	journal = {IEEE Sensors Journal},
+	author = {Karnik, Niharika and Abdo, Mohammad G. and Estrada-Perez, Carlos E. and Yoo, Jun Soo and Cogliati, Joshua J. and Skifton, Richard S. and Calderoni, Pattrick and Brunton, Steven L. and Manohar, Krithika},
+	month = may,
+	year = {2024},
+	pages = {15501--15516},
+	file = {Karnik et al. - 2024 - Constrained Optimization of Sensor Placement for N.pdf:/Users/sriva/Zotero/storage/936TCNDT/Karnik et al. - 2024 - Constrained Optimization of Sensor Placement for N.pdf:application/pdf},
+}
+
+
+@article{LoVerso2024,
+    author = {Lo Verso, M. and Riva, S. and Introini, C. and Cervi, E. and Giacobbo, F. and Savoldi, L. and Di Prinzio, M. and Caramello, M. and Barucca, L. and Cammi, A.},
+    title = "{Application of a non-intrusive reduced order modeling approach to magnetohydrodynamics}",
+    journal = {Physics of Fluids},
+    volume = {36},
+    number = {10},
+    pages = {107167},
+    year = {2024},
+    month = {10},
+    abstract = "{Magnetohydrodynamics (MHD) investigates the intricate relationship between electromagnetism and fluid dynamics, offering a complete insight into the behavior of conducting fluids under the influence of magnetic fields. This theory plays a pivotal role in the framework of magnetic confinement fusion, where it can be applied to describe both thermonuclear plasmas confined inside the vacuum vessel and operating fluids, such as liquid metals and molten salts, flowing within the blanket of future tokamaks. Currently, the state-of-the-art numerical modeling of MHD scenarios employs a multi-physics framework to examine the interplay between magnetic fields and thermal hydraulics; however, due to the complexity of the involved physics, detailed models are required, resulting in a significant computational burden. In this regard, reduced order modeling (ROM) techniques may represent a promising solution, as they enable approximating complex systems with lower-dimensional models. Indeed, ROM methodologies can significantly reduce the required computational time while maintaining accuracy in capturing the convoluted physics involved in fusion reactors, especially in the contexts of sensitivity analysis, uncertainty quantification, and control. Despite their potential, ROM methods are relatively under-explored within the MHD framework; this study applies ROM techniques to MHD scenarios, focusing on their capabilities and possible limitations. To this aim, the backward-facing step, which is well suited for exploring the effects of different magnetic fields on turbulent dynamics, is adopted as case study. In particular, this work evaluates the potentialities of the ROM approach in enhancing computational efficiency within the MHD domain. Each of the methods evaluated was effective in precisely reconstructing flow dynamics at any given time and across the full range of magnetic field values tested while significantly reducing computational costs compared to full-order simulations. Practically, this study demonstrates the feasibility to create simplified models that accurately represent the magnetohydrodynamic flows of fluids within the blanket.}",
+    issn = {1070-6631},
+    doi = {10.1063/5.0230708},
+    url = {https://doi.org/10.1063/5.0230708},
+    eprint = {https://pubs.aip.org/aip/pof/article-pdf/doi/10.1063/5.0230708/20227612/107167\_1\_5.0230708.pdf},
+}
+
+
+@article{BARALDI20119211,
+title = {A randomized model ensemble approach for reconstructing signals from faulty sensors},
+journal = {Expert Systems with Applications},
+volume = {38},
+number = {8},
+pages = {9211-9224},
+year = {2011},
+issn = {0957-4174},
+doi = {https://doi.org/10.1016/j.eswa.2011.01.121},
+url = {https://www.sciencedirect.com/science/article/pii/S0957417411001412},
+author = {P. Baraldi and G. Gola and E. Zio and D. Roverso and M. Hoffmann},
+keywords = {Sensor monitoring, Signal reconstruction, Ensemble, Diversity, Random feature selection, Bagging},
+abstract = {On-line sensor monitoring aims at detecting anomalies in sensors and reconstructing their correct signals during operation. The techniques used for signal reconstruction are commonly based on auto-associative regression models. In full scale implementations however, the number of sensors to be monitored is often too large to be handled effectively by a single reconstruction model. In this paper we propose to tackle the problem by resorting to a pool (ensemble) of reconstruction models, each one handling an individual group of signals. This approach involves two main technical steps: firstly, a procedure for constructing signal groups, and secondly a procedure for combining the outputs of the reconstruction models associated to the groups. For the signal grouping step, a wrapper optimization search is proposed to identify the optimal number of groups in the ensemble and the size of the groups. For the model output aggregation step, a simple arithmetic average is adopted. Ensemble accuracy and robustness is achieved by promoting diversity between the signal groups through the use of the Random Feature Selection Ensemble (RFSE) technique in combination with the Bootstrapping AGGregatING (BAGGING) technique for training data selection. The individual reconstruction models are based on Principal Components Analysis (PCA). The proposed approach has been applied to a real case study concerning 215 signals monitored at a Finnish nuclear pressurized water reactor. The results obtained have been compared with those achieved by an equivalent ensemble of models based on a grouping directly optimized by a Multi-Objective Genetic Algorithm (MOGA).}
+}
+
+@article{Luo2023_PODAE,
+    author = {Luo, Zhaohui and Wang, Longyan and Xu, Jian and Chen, Meng and Yuan, Jianping and Tan, Andy C. C.},
+    title = {Flow reconstruction from sparse sensors based on reduced-order autoencoder state estimation},
+    journal = {Physics of Fluids},
+    volume = {35},
+    number = {7},
+    pages = {075127},
+    year = {2023},
+    month = {07},
+    abstract = {The reconstruction of accurate and robust unsteady flow fields from sparse and noisy data in real-life engineering tasks is challenging, particularly when sensors are randomly placed. To address this challenge, a novel Autoencoder State Estimation (AE-SE) framework is introduced in this paper. The framework integrates sensor measurements into a machine learning-based reduced-order model (ROM) by leveraging the low-dimensional representation of flow fields. The proposed approach is tested on two direct numerical simulation benchmark examples, namely, circular and square cylinders and wake flow fields at Re=100. The results demonstrate satisfactory performance in terms of accuracy and reconstruction efficiency. It achieves the same accuracy as traditional methods while improving reconstruction efficiency by 70\%. Moreover, it preserves essential physical properties and flow characteristics even in the noisy data, indicating its practical applicability and robustness. Experimental data validation confirms a relative error below 5\% even at a noise level of 12\%. The flexibility of the model is further evaluated by testing it with a trained ROM under varying Reynolds numbers and benchmark cases, demonstrating its ability to accurately estimate and recognize previously unseen flow fields with appropriate training datasets. Overall, the proposed AE-SE flow reconstruction method efficiently and flexibly leverages ROM for the low-dimensional representation of complex flow fields from sparse measurements. This approach contributes significantly to the development of downstream applications such as design optimization and optimal control.},
+    issn = {1070-6631},
+    doi = {10.1063/5.0155039},
+    url = {https://doi.org/10.1063/5.0155039},
+    eprint = {https://pubs.aip.org/aip/pof/article-pdf/doi/10.1063/5.0155039/18041114/075127\_1\_5.0155039.pdf},
+}
+
+@misc{vaswani2023attentionneed,
+      title={Attention Is All You Need}, 
+      author={Ashish Vaswani and Noam Shazeer and Niki Parmar and Jakob Uszkoreit and Llion Jones and Aidan N. Gomez and Lukasz Kaiser and Illia Polosukhin},
+      year={2023},
+      eprint={1706.03762},
+      archivePrefix={arXiv},
+      primaryClass={cs.CL},
+      url={https://arxiv.org/abs/1706.03762}, 
+}
+
+@article{LeCun2015aa,
+	abstract = {Deep learning allows computational models that are composed of multiple processing layers to learn representations of data with multiple levels of abstraction. These methods have dramatically improved the state-of-the-art in speech recognition, visual object recognition, object detection and many other domains such as drug discovery and genomics. Deep learning discovers intricate structure in large data sets by using the backpropagation algorithm to indicate how a machine should change its internal parameters that are used to compute the representation in each layer from the representation in the previous layer. Deep convolutional nets have brought about breakthroughs in processing images, video, speech and audio, whereas recurrent nets have shone light on sequential data such as text and speech.},
+	author = {LeCun, Yann and Bengio, Yoshua and Hinton, Geoffrey},
+	date = {2015/05/01},
+	date-added = {2025-02-28 18:13:36 -0800},
+	date-modified = {2025-02-28 18:13:36 -0800},
+	doi = {10.1038/nature14539},
+	id = {LeCun2015},
+	isbn = {1476-4687},
+	journal = {Nature},
+	number = {7553},
+	pages = {436--444},
+	title = {Deep learning},
+	url = {https://doi.org/10.1038/nature14539},
+	volume = {521},
+	year = {2015},
+	bdsk-url-1 = {https://doi.org/10.1038/nature14539}}
+
+@misc{chung2014empiricalevaluationgatedrecurrent,
+      title={Empirical Evaluation of Gated Recurrent Neural Networks on Sequence Modeling}, 
+      author={Junyoung Chung and Caglar Gulcehre and KyungHyun Cho and Yoshua Bengio},
+      year={2014},
+      eprint={1412.3555},
+      archivePrefix={arXiv},
+      primaryClass={cs.NE},
+      url={https://arxiv.org/abs/1412.3555}, 
+}
+
+@article{VAE_intro2019,
+url = {http://dx.doi.org/10.1561/2200000056},
+year = {2019},
+volume = {12},
+journal = {Foundations and Trends® in Machine Learning},
+title = {An Introduction to Variational Autoencoders},
+doi = {10.1561/2200000056},
+issn = {1935-8237},
+number = {4},
+pages = {307-392},
+author = {Diederik P. Kingma and Max Welling}
+}
+
+@article{Nair_Goza_2020, title={Leveraging reduced-order models for state estimation using deep learning}, volume={897}, DOI={10.1017/jfm.2020.409}, journal={Journal of Fluid Mechanics}, author={Nair, Nirmal J. and Goza, Andres}, year={2020}, pages={R1}} <div></div>
+
+@misc{dai_efficient_2017,
+	title = {Efficient {Modeling} of {Latent} {Information} in {Supervised} {Learning} using {Gaussian} {Processes}},
+	url = {http://arxiv.org/abs/1705.09862},
+	doi = {10.48550/arXiv.1705.09862},
+	abstract = {Often in machine learning, data are collected as a combination of multiple conditions, e.g., the voice recordings of multiple persons, each labeled with an ID. How could we build a model that captures the latent information related to these conditions and generalize to a new one with few data? We present a new model called Latent Variable Multiple Output Gaussian Processes (LVMOGP) and that allows to jointly model multiple conditions for regression and generalize to a new condition with a few data points at test time. LVMOGP infers the posteriors of Gaussian processes together with a latent space representing the information about different conditions. We derive an efﬁcient variational inference method for LVMOGP, of which the computational complexity is as low as sparse Gaussian processes. We show that LVMOGP signiﬁcantly outperforms related Gaussian process methods on various tasks with both synthetic and real data.},
+	language = {en},
+	urldate = {2025-02-18},
+	publisher = {arXiv},
+	author = {Dai, Zhenwen and Álvarez, Mauricio A. and Lawrence, Neil D.},
+	month = may,
+	year = {2017},
+	note = {arXiv:1705.09862 [stat]},
+	keywords = {Computer Science - Machine Learning, Statistics - Machine Learning},
+	file = {PDF:/Users/sriva/Zotero/storage/CZA5763A/Dai et al. - 2017 - Efficient Modeling of Latent Information in Supervised Learning using Gaussian Processes.pdf:application/pdf},
 }

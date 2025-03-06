@@ -307,25 +307,23 @@
   \stepcounter{part}
   \thispagestyle{empty} % Removes header and footer on the part page
   
-  % Add part to table of contents
-  \addcontentsline{toc}{part}{Part \thepart: #1} 
+  % Hyperref anchor for navigation
+  \phantomsection
+  \addcontentsline{toc}{part}{\protect\numberline{}Part \thepart: #1} 
 
   {\centering \normalfont
     \begin{tikzpicture}[remember picture,overlay]
       % Background image with rounded corners
       \node[anchor=north,inner sep=0pt, fill opacity = 0.8] (img) at (current page.north) 
-        {\includegraphics[height = 0.4\paperheight,
-        %width=0.6\paperwidth
-        ]{\thepartimage}};
+        {\includegraphics[height = 0.4\paperheight]{\thepartimage}};
       % Title box below the image
       \node[rounded corners=20pt,fill=bluePolimi!10,text opacity=0.85,draw=bluePolimi,
             draw opacity=1,line width=1.5pt,fill opacity=.6,inner sep=12pt] 
-        at ([yshift=-3cm]img.south) % Adjust yshift to control the vertical position
+        at ([yshift=-3cm]img.south) 
         {\huge\bfseries\textcolor{black}{Part \thepart: #1}};
       % Quote or abstract below the title
     \end{tikzpicture}
     \vspace{14cm} 
     \quotation{\partquote{#2}}
   }
-  \cleardoublepage % Ensures the part starts on a new page
 }

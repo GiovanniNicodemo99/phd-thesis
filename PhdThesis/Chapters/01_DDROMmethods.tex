@@ -1,10 +1,11 @@
 \chapter{Reduced Order Modelling methods} \label{cha: rom-theory}
-\chapabstract{ Lorem Ipsum }
+
+\chapabstract{ This chapter lays the theoretical foundation for the Reduced Order Modelling (ROM) techniques employed throughout this thesis. ROM methods are essential for efficiently approximating complex multi-physics problems while preserving key dynamical features. The chapter begins by introducing the necessary mathematical background, including function spaces and projection-based model reduction techniques, with a focus on Proper Orthogonal Decomposition, the Generalized Empirical Interpolation Method and the Parameterised-Background Data-Weak formulation. Particular attention is given to the stabilization of GEIM in the presence of noise, where Tikhonov regularization is explored as an effective strategy. Additionally, this chapter presents PyForce, a Python framework developed to facilitate data-driven reduced order modelling for multi-physics problems. The methodologies discussed here serve as the basis for the advanced ROM techniques applied in later chapters. }
 
 \mbox{}
 \vfill
 {\footnotesize
-The main results of this chapter have been or will be published in:
+The main contributions to this chapter have been or will be published in:
 
 \begin{itemize}
     \item C. Introini, S. Cavalleri, S. Lorenzi, \textbf{\underline{Stefano Riva}}, and A. Cammi, “Stabilization of Generalized Empirical Interpolation Method (GEIM) in presence of noise: A novel approach based on Tikhonov regularization,” Computer Methods in Applied Mechanics and Engineering, vol. 404, p. 115773, 2023.
@@ -12,12 +13,10 @@ The main results of this chapter have been or will be published in:
 \end{itemize}
 }
 \clearpage
-\section{Introduction to Reduced Order Modelling Techniques}
-Extensive literature review to standard ROM-DA for nuclear applications
 
 \section{General mathematical background}
 
-By the way of preliminaries, the notation that will be used throughout the thesis is going to be introduced. Let $\Omega\subset \mathbb{R}^d$, with $d=\{1,2,3\}$, be the spatial domain onto which the functional space $L^2(\Omega)$ is defined. This is a Hilbert Space endowed with an inner product and the induced norm
+By the way of preliminaries, some notation that will be used throughout the thesis is going to be introduced. Let $\Omega\subset \mathbb{R}^d$, with $d=\{1,2,3\}$, be the spatial domain onto which the functional space $L^2(\Omega)$ is defined. This is a Hilbert Space endowed with an inner product and the induced norm
 \begin{equation}
 	\scalarprod{u_1}{u_2}_{L^2(\Omega)} = \int_\Omega u_1\cdot u_2\,d\Omega \qquad\qquad \norma{u}_{L^2(\Omega)} = \sqrt{ \scalarprod{u}{u}_{L^2(\Omega)}}
 \end{equation}
@@ -133,6 +132,11 @@ The former describes point-wise measurements, whereas the latter\footnote{It's w
 \begin{equation}
     \norma{\mathcal{K}\left(\|\vec{x}-\vec{x}_m\|_2, s\right)}_{L^1(\Omega)}=\int_\Omega \mathcal{K}\left(\|\vec{x}-\vec{x}_m\|_2, s\right)\,d\Omega =1.
 \end{equation}
+This is the mathematical representation of the measurements procedure: let $y_m$ be the measure of field $u$ associated to the functional $v_m(\cdot; \vec{x}_m, s)$ such that
+\begin{equation}
+    y_m=v(u; \vec{x}_m, s)
+    \label{eqn: measure-def}
+\end{equation}
 
 Two significant cases to analyse are the ones where $\mathcal{U}\subset L^2$ or $\mathcal{U}\subset H^1$, since they describes a wide range of functional spaces in which the solution of parametric PDEs lives.
 
@@ -200,7 +204,7 @@ As an example, Figure \ref{fig: chap02-riesz-repr} provides some plots of what R
 
 \subsection{Application to Data Assimilation}
 
-The Data Assimilation (DA) {\cite{rabier_variational_2003, lorenc_analysis_1986, rabier_variational_2003, carrassi_data_2018} is a general mathematical framework providing the theoretical background behind the integration of background models and real data. A general variational formulation can be given, also known as the DA statement: the aim consists in obtaining the optimal state estimation $u^\star$ able to minimize the distance with the background model $u^{bk}$ and the real observations $\vec{y}^{obs}$, i.e. 
+The Data Assimilation (DA) {\cite{lorenc_analysis_1986, rabier_variational_2003, carrassi_data_2018} is a general mathematical framework providing the theoretical background behind the integration of background models and real data. A general variational formulation can be given, also known as the DA statement: the aim consists in obtaining the optimal state estimation $u^\star$ able to minimize the distance with the background model $u^{bk}$ and the real observations $\vec{y}^{obs}$, i.e. 
 
 \begin{equation}
 	u^\star = \argmin\limits_{u\in\mathcal{U}}\xi \norma{u-u^{bk}}_{L^2}^2+\frac{1}{M}\sum_{m=1}^M\left(v_m(u)-y_m^{obs}\right)^2,
@@ -371,6 +375,7 @@ where $\boldsymbol{\eta}_k\in\mathbb{C}^{N_s}$ is the corresponding eigenvector 
     \scalarprod{\varphi_n}{\varphi_m}_{L^2}=\delta_{nm}\qquad\qquad n,m = 1,\dots, r
 \end{equation*}
 
+\begin{comment}
 \begin{FancyProof}{}
  IIn order to prove this, the definition of the POD modes is needed; by writing the inner product between two basis functions
 \begin{equation*}
@@ -387,6 +392,7 @@ Then, the bilinearity of the scalar product can be used
 \end{equation*}
 in which the definition of $\mathbb{C}$ and the property of the eigenvalues has been used.
 \end{FancyProof}
+\end{comment}
 
 The reduced basis functions incorporate most of the energy of the original solution \cite{berkooz_proper_1993, cordier_proper_2008}.
 In the end, it can be demonstrated that the space spanned by the POD basis is optimal in $L^2-$sense, because it minimizes the energy norm $\norma{\cdot}_{L^2(\Omega)}$ of the error \cite{quarteroni_reduced_2015, volkwein2012}
@@ -395,13 +401,17 @@ In the end, it can be demonstrated that the space spanned by the POD basis is op
 \end{equation}
 In the end, the decrease of the POD eigenvalues can be used to assess the reducibility of a certain problem, linking them to the concept of Kolmogorov $n-$width as already discussed for the SVD.
 
-\subsection{POD with Interpolation}
+\subsection{POD with Interpolation}\label{sec: chap02-gpr}
+
+This technique is a \textit{non-intrusive} data-driven ROM method, which provide online and efficient approximations of parametric PDEs solutions without requiring the knowledge of the governing  equations of the problem \cite{tezzele_integrated_2022, demo_complete_2019, Garotta2018, Bui2003}. The POD is performed to obtain a set of basis functions, able to represent the solution manifold in a new coordinate system: let $\{u(\vec{x}; \boldsymbol{\mu}_p\}_{p=1}^{N_p}$ be the training set of snapshots, the POD basis $\{\varphi_k\}_{n=1}^N$ can be used to express each element as
+\begin{equation}
+    u(\vec{x}; \boldsymbol{\mu}_p) \simeq \sum_{n=1}^N\alpha_n(\boldsymbol{\mu}_p)\cdot \varphi_n(\vec{x})\qquad \qquad \alpha_n = (u, \varphi_n)_{L^2}
+\end{equation}
+The latent dynamics encoded in the coefficients $\alpha_n$ is only dependent on the parameters $\boldsymbol{\mu}$ and a suitable forward model is required to obtain a quick estimation of the full state. Intrusive ROM approaches aim at deriving a model by projecting in $L^2-$sense the governing equations for field $u$, however a non-intrusive approach is sought and hence a surrogate model to be built on data is necessary. Different approaches can be adopted, ranging from model discovery with DMD \cite{schmid_dynamic_2010} or Neural Networks \cite{hesthaven_non-intrusive_2018} to interpolation with linear regression, radial basis functions or Gaussian Processes \cite{rasmussen_gaussian_2006, guo_reduced_2018, guo_data-driven_2019, LoVerso2024}. The POD-I has the merit of relying only on the solutions obtained in the offline phase, without requiring neither any information about the physical system nor the equations describing it. The downside consists in the error introduced by the interpolation of modal coefficients, which depends mostly on the interpolation method selected. In this thesis work, both linear or cubic spline interpolation will be used alongside with Gaussian Process Regression (GPR), which is briefly described here below.
 
 \subsubsection{Gaussian Process Regression}
 
-Supervised Learning (SL) methods can help retrieve the missing information about the measurement of the malfunctioning sensor with the help of auxiliary sensors. In nuclear reactor applications, these sensors should be located outside the core, where the environment is less hostile and, thus, the probability of failure is lower. This work {proposes} a possible strategy for this step. Let $\vec{y}_{ext}^T(t)$ be the vector of measurements of an observable field $T$ from external sensors as a function of time $t$ and let $y_k^T(t)$ be the measurement for the sensor $k$ that is known to have entered a failure state. SL methods such as Gaussian Process Regression \cite{rasmussen_gaussian_2006} can learn the input-output relationship $y_k^T(t)=\mathcal{F}(\vec{y}_{ext}^T)$ and, thus, represent a possible recovery strategy for the missing information of the failed sensors. Instead of relying on the output of the sensor, the output of an aptly-trained surrogate model based on GPR replaces the missing information when the system detects a malfunctioning sensor. Figure \ref{fig: gpr-aided-sens} shows this idea.
- 
-More precisely, let $\mathcal{X}=\left\{(\vec{x}_i, y_i): \, i=1, 2, \dots, N_s\right\}$ be the training set of $N_s$ observations, $\vec{x}_i\in\mathbb{R}^d$ {being} the input with $d$ entries and $y_i$ the corresponding output. SL algorithms aim to find a model $f$ that can infer the relationship between $\vec{x}$ and $y$. The Gaussian Process Regression (GPR) method \cite{rasmussen_gaussian_2006} infers a probabilistic distribution over functions from the observed data, which can be used for predictions with unknown input values $\vec{x}$. Given a mean value $\mu(\vec{x})$ and a covariance function (kernel) $\mathcal{K}(\vec{x},\,\vec{x}')$, the prior distribution of $f$ is a GP that can be expressed as $f(\vec{x})\sim \text{GP}\left(\mu(\vec{x}), \mathcal{K}(\vec{x},\,\vec{x}')\right)$, where $\mu(\vec{x})$ is usually assumed to be a constant function found based on the training data. Several kernels {can be used}, each with some hyper-parameters that need to be tuned to improve the predictive performance of the GPR, such as the Radial Basis Function (RBF) or the exponential sinusoidal kernel; this work uses the former.
+Let $\mathcal{X}=\left\{(\vec{x}_i, y_i): \, i=1, 2, \dots, N_s\right\}$ be the training set of $N_s$ observations, $\vec{x}_i\in\mathbb{R}^d$ {being} the input with $d$ entries and $y_i$ the corresponding output. Supervised Learning algorithms aim to find a model $f$ that can infer the relationship between $\vec{x}$ and $y$. The GPR method \cite{rasmussen_gaussian_2006} infers a probabilistic distribution over functions from the observed data, which can be used for predictions with unknown input values $\vec{x}$. Given a mean value $\mu(\vec{x})$ and a covariance function (kernel) $\mathcal{K}(\vec{x},\,\vec{x}')$, the prior distribution of $f$ is a GP that can be expressed as $f(\vec{x})\sim \text{GP}\left(\mu(\vec{x}), \mathcal{K}(\vec{x},\,\vec{x}')\right)$, where $\mu(\vec{x})$ is usually assumed to be a constant function found based on the training data. Several kernels {can be used}, each with some hyper-parameters that need to be tuned to improve the predictive performance of the GPR, such as the Radial Basis Function (RBF) or the exponential sinusoidal kernel; this work uses the former.
 
 GPR models embed knowledge {contained in the training data} $\mathcal{X}$ into the prior distribution to obtain a posterior {distribution}. Hence, given a set of training input vectors $\mathbb{X}=\left[\vec{x}_1| \vec{x}_2| \dots \vec{x}_{N_s}\right]\in\mathbb{R}^{d\times N_s}$ with correspondent output $\vec{y}=[y_1, y_2, \dots y_{N_s}]^T\in\mathbb{R}^{N_s}$ and a set of new test input data $\mathbb{X}^*\in\mathbb{R}^{d\times M}$, predictions $\vec{y}^*\in\mathbb{R}^M$ can be made by exploiting the theorem of conditional Gaussian, {whereby} the conditional distribution of the predicted GP is given by $\vec{y}^* = f(\mathbb{X}^*| \vec{y}, \mathbb{X}, \mathbb{X}^*) \sim \text{GP}\left(\hat{\mu}(\mathbb{X}^*), \hat{\kappa}(\mathbb{X},\,\mathbb{X}^{*'})\right)$ in which the knowledge of the mean and covariance functions update as follows \cite{rasmussen_gaussian_2006}:
 \begin{equation}
@@ -417,8 +427,12 @@ given $\mathbb{K} = \mathcal{K}(\mathbb{X}, \mathbb{X}'), \mathbb{K}_* = \mathca
     \boldsymbol{\vartheta}_{\text{opt}} = \argmax\limits_{\boldsymbol{\vartheta}} \log p(\vec{y}|\mathbb{X}) = \argmax\limits_{\boldsymbol{\vartheta}}\left[
         -\frac{1}{2}\vec{y}^T\mathbb{K}^{-1}(\boldsymbol{\vartheta})\vec{y}-\frac{1}{2}\log |\mathbb{K}(\boldsymbol{\vartheta})|-\frac{N_s}{2}\log(2\pi)
     \right]
+    \label{eqn: gpr-optimization}
 \end{equation}
 where $p(\vec{y}|\mathbb{X})$ is the conditional density function of $\vec{y}$ given $\mathbb{X}$ known also as marginal likelihood. This work adopts the GPR implementation of the Python package GPy (\url{http://github.com/SheffieldML/GPy}), in which the optimisation is incorporated.
+
+Provided this background theory for GPR, this ML method can be used to build a surrogate model from the parameters $\boldsymbol{\mu}$ to the reduced coefficients $\{\alpha_n\}_{n=1}^N$ or any input-output relationship of interest.
+
 
 \section{Generalised Empirical Interpolation Method}\label{sec-geim}
 
@@ -433,7 +447,7 @@ in which the coefficients $\{\beta_m(\vec{x})\}_{m=1}^M$,  obtained through the 
 
 The particular choice of the magic functions/sensors enables a simple formulation to estimate the coefficients $\boldsymbol{\beta}(\boldsymbol{\mu})$ from the measurements $\vec{y}$, with the solution of a lower-triangular linear system \cite{maday_convergence_2016}.
 
-\subsection{Offline Greedy Algorithm}
+\subsection{Offline Greedy Algorithm}\label{sec: chap02-geim-off}
 
 The greedy algorithm requires as input a set of training snapshots, coming from the \textit{high-fidelity} solution of the parameterised PDEs, $\{u_i = u(\vec{x}, \boldsymbol{\mu}_i)\}_{i=1}^{N_s}$, with $\boldsymbol{\mu}_i\in\Xi_{\text{train}}\subset\mathcal{D}$ and $\text{dim}\left(\Xi_{\text{train}}\right)=N_s$: at each step $m$, the procedure selects the magic function and associated sensor to minimise the interpolation error made by $\mathcal{I}_m$. 
 
@@ -530,7 +544,7 @@ and it can be proved \cite{maday_generalized_2015} that $\Lambda_M$ is linked to
     \Lambda_M = \sqrt{\lambda_{min}(\mathbb{A}^T\mathbb{A})}
 \end{equation}
 The details can be found in Algorithm \ref{Algo: Lebesgue-Costant}.
-\begin{algorithm}[ht]
+\begin{algorithm}[htbp]
 \textbf{Input}\\
     $\quad$ Basis functions $\{q_{1}(\mathbf{x}),...,q_{M}(\mathbf{x})\}$\;
     $\quad$ Riesz representation of the linear functionals $\{g_{1},...,g_{M}\}$\;
@@ -565,7 +579,7 @@ Assuming clean data (i.e., $\epsilon_m = 0$), the matrix $\mathbb{B}$ is lower-t
     \left(\mathbb{B}^T\mathbb{B}+\lambda \mathbb{T}^T\mathbb{T}\right)\boldsymbol{\beta} = \mathbb{B}^T\vec{y}+\lambda \mathbb{T}^T\mathbb{T} \overline{\boldsymbol{\beta}},
     \label{eqn: sec2-trgeim-online}
 \end{equation}
-where $\lambda\in\mathbb{R}^+$ is a regularisation parameter to be suitably calibrated\footnote{If $\epsilon_m$ are uncorrelated Gaussian random variables with variance $\sigma^2$, the optimal value of $\lambda$ is $\sigma$ itself when there are no constraints on the sensors position \cite{introini_stabilization_2023, cammi_indirect_2023}. Otherwise, hyperparameter tuning is required.}, $\overline{\boldsymbol{\beta}}$ is the sample mean of the coefficients of the train set ($\Xi_{\text{train}}$), $\mathbb{T}\in\mathbb{R}^{M\times M}$ is the regularisation matrix, defined as in \cite{tikhonov_solutions_1979, riva_hybrid_2023}:
+where $\lambda\in\mathbb{R}^+$ is a regularisation parameter to be suitably calibrated\footnote{If $\epsilon_m$ are uncorrelated Gaussian random variables with variance $\sigma^2$, the optimal value of $\lambda$ is $\sigma$ itself when there are no constraints on the sensors position \cite{introini_stabilization_2023, cammi_indirect_2023}. Otherwise, hyperparameter tuning is required.}, $\overline{\boldsymbol{\beta}}$ is the sample mean of the coefficients of the train set ($\Xi_{\text{train}}$), $\mathbb{T}\in\mathbb{R}^{M\times M}$ is the regularisation matrix, defined as in \cite{tikhonov_solutions_1979, riva_hybrid_2023-1}:
 \begin{equation}
 \begin{split}
     \mathbb{T}_{ij} =\left\{
@@ -599,11 +613,11 @@ with $\sigma_{\beta_i}$ as the sample standard-deviation of the training coeffic
 	\label{Algo: GEIM-Online}
 \end{algorithm} 
 
-\section{Parameterized-Background Data-Weak formulation}
+\section{Parameterized-Background Data-Weak formulation}\label{sec: pbdw-theory}
 
 The state estimation resulting from the combination of the knowledge of the \textbf{background} mathematical model and experimental data from the system can be written in a variational data assimilation framework \eqref{eqn: DA-variational}, where $u^{bk}$ is the solution of the \textit{background} model and {$\xi\in[0,+\infty)$} is called the regularising parameter, which weights the relative importance of the background (mathematical model) compared to the experimental data: in particular, its optimal value depends on the model error and the noise level. For a perfect model, high values of $\xi$ are suggested; for perfect measurements, $\xi\rightarrow 0^+$ \cite{maday_adaptive_2019}. Moreover, this optimal value increases with noise and decreases as the best-fit error increases \cite{taddei_model_2016}. The optimisation problem \eqref{eqn: DA-variational} looks for an estimation close enough to the mathematical model and enriched with the novel information of the data.
 
-Since solving the optimisation problem directly is not feasible, ROM techniques are crucial to evaluate quickly the background model \cite{aretz-nellesen_3d-var_2019}. The Parameterised-Background Data-Weak formulation, proposed by \cite{maday_parameterized-background_2014} and then extended in \cite{maday_yvon_pbdw_2015, taddei_model_2016, maday_adaptive_2019, haik_real-time_2023}, is a general framework for Hybrid Data Assimilation methods, combining ROM and real data \cite{riva_hybrid_2023}. The solution space of the mathematical model is replaced by a reduced one $Z_N$ spanned by some basis functions $\{\zeta_n\}_{n=1}^N$ so that the state estimation can be decomposed into a background term $z_N$ and an update term $\eta_M$, i.e.
+Since solving the optimisation problem directly is not feasible, ROM techniques are crucial to evaluate quickly the background model \cite{aretz-nellesen_3d-var_2019}. The Parameterised-Background Data-Weak formulation, proposed by \cite{maday_parameterized-background_2014} and then extended in \cite{maday_yvon_pbdw_2015, taddei_model_2016, maday_adaptive_2019, haik_real-time_2023}, is a general framework for Hybrid Data Assimilation and DDROM methods, combining ROM and real data \cite{riva_hybrid_2023-1, riva_multi-physics_2024}. The solution space of the mathematical model is replaced by a reduced one $Z_N$ spanned by some basis functions $\{\zeta_n\}_{n=1}^N$ so that the state estimation can be decomposed into a background term $z_N$ and an update term $\eta_M$, i.e.
 \begin{equation}
 \begin{split}
     u^\star(\vec{x};\,\boldsymbol{\mu}) &= z_N(\vec{x};\,\boldsymbol{\mu})+\eta_M(\vec{x};\,\boldsymbol{\mu}) \\
@@ -618,27 +632,33 @@ The decomposition \eqref{eqn: PBDW-estimate} into two contributions allows for a
 
 \subsection{Offline Phase: Construction of the Spaces}
 
-The aim of the offline phase consists in the generation of a suitable basis for the background $Z_N$ and update $U_M$ space, namely the basis functions $\{\zeta_n\}_{n=1}^N$ and $\{g_m\}_{m=1}^M$ must be defined according to some optimality criteria. Different choices can be adopted for the selection of $\{\zeta_n\}_{n=1}^N$: the Proper Orthogonal Decomposition (POD) \cite{quarteroni_reduced_2015, brunton_data-driven_2022}, the Weak-Greedy \cite{prudhomme_mathematical_2002} or an hybrid version POD-greedy \cite{haasdonk_bernard_convergence_2013}. In this work, the first technique is used because is recognised as the state-of-the-art in dimensionality reduction. Given the training snapshots $\{u^{(i)}=u(\vec{x};\,\boldsymbol{\mu}_i\}_{i=1}^{N_s}\}$, the basis functions {(also referred to as spatial of POD modes)} depend on the eigenvalues-eigenvectors of the correlation matrix $\mathbb{C}\in\mathbb R^{N_s\times N_s}$, defined as
-\begin{equation}
-    \mathbb{C}_{ij} = \left(u^{(i)}, \,u^{(j)}\right)_{\mathcal{U}} \qquad i,j=1, \dots, N_s
-\end{equation}
-from which its eigenvalues $\{\lambda_k\}$ and eigenvectors $\{\eta_k\}$ are extracted. Then, the POD modes $\{\zeta_n\}_{n=1}^N$ can be computed using the following
-\begin{equation}
-    \zeta_n(\vec{x}) = \frac{1}{\sqrt{\lambda_n}}\,\sum_{i=1}^{N_s}\eta_{n,i}\cdot u^{(i)}(\vec{x})
-\end{equation}
-
-The POD modes defined in this way are ortho-normal to the scalar product in $\mathcal{U}$ \cite{quarteroni_reduced_2015}: the most common choice is the $L^2$ scalar product.
-
-The generation of a basis for the update space $U_M$ is directly linked to the search for the optimal positions of sensors, defined as linear functionals as in Section \ref{sec-geim}: in fact, the basis elements $\{g_m\}$ are taken as the Riesz representation\footnote{Let $v\in\mathcal{U}'$ be a linear functional onto the space $\mathcal{U}$, its Riesz representation $\mathcal{R}_\mathcal{U} v$ is defined as an element $g\in\mathcal{U}$ such that
-\begin{equation*}
-    \left(\mathcal{R}_\mathcal{U}v, \varphi\right)_\mathcal{U} = 
-    \left(g, \varphi\right)_\mathcal{U} = v(\varphi) \qquad \forall \varphi \in \mathcal{U} 
-\end{equation*}
-given $(\cdot,\,\cdot)_\mathcal{U}$ as the inner-product in $\mathcal{U}$.} of the functionals $\{v_m\}$, thus it is sufficient to find a suitable procedure for the sensor positioning.
+The aim of the offline phase consists in the generation of a suitable basis for the background $Z_N$ and update $U_M$ space, namely the basis functions $\{\zeta_n\}_{n=1}^N$ and $\{g_m\}_{m=1}^M$ must be defined according to some optimality criteria. Different choices can be adopted for the selection of $\{\zeta_n\}_{n=1}^N$: the POD \cite{quarteroni_reduced_2015, brunton_data-driven_2022}, the Weak-Greedy \cite{prudhomme_mathematical_2002} or an hybrid version POD-greedy \cite{haasdonk_bernard_convergence_2013}. The generation of a basis for the update space $U_M$ is directly linked to the search for the optimal positions of sensors, defined as linear functionals as in Section \ref{sec-geim}: in fact, the basis elements $\{g_m\}$ are taken as the Riesz representation of the functionals $\{v_m\}$, thus it is sufficient to find a suitable procedure for the sensor positioning.
 
 To find an optimal criterion for their placement, the \textit{a priori} PBDW error estimate must be used as driving choice \cite{maday_yvon_pbdw_2015, taddei_model_2016}: to ensure that the sensors are placed where the most important evolution takes place for the spatial modes $Z_N$ and that the update space represents the unknown compared to the \textit{background} model, a stability-approximation balancing algorithm, called \textbf{SGreedy}, is used \cite{maday_yvon_pbdw_2015, maday_adaptive_2019}.
 
-The term $\beta_{N,M}$ is known as the \textit{inf-sup} constant, and it is directly involved in the \textit{a priori} error estimate of the PBDW \cite{taddei_model_2016}. From a practical point of view, its calculation can be related to an eigenvalue problem \cite{maday_parameterized-background_2014}, and this equivalency is used within the SGreedy algorithm \ref{Algo: SGREEDY}.
+The term $\beta_{N,M}$ is known as the \textit{inf-sup} constant, and it is directly involved in the \textit{a priori} error estimate of the PBDW \cite{taddei_model_2016}, defined as
+\begin{equation}
+    \beta_{N,M} = \inf\limits_{z\in Z_N}\sup\limits_{q\in\mathcal{U}_M}\frac{(z,q)_{L^2(\Omega)}}{\norma{z}_{L^2(\Omega)}\cdot \norma{q}_{L^2(\Omega)}}
+    \label{eqn-chap02: inf-sup}
+\end{equation}
+which comes with a very important property: it's a non-decreasing function of $N$ and a non-increasing function of $M$; furthermore $\beta_{N,M} = 0$ if $N>M$ \cite{maday_parameterized-background_2014}.
+
+\begin{theo}{\textit{Inf-Sup} constant calculation}{}
+The inf-sup constant $\beta_{N,M}$ is the square root of the minimum eigenvalue of the following problem
+\begin{equation*}
+    \mathbb{K}^T\mathbb{A}^{-1}\mathbb{K}\vec{z}_n = \lambda_n \mathbb{Z}\vec{z}_n \qquad\qquad n = 1, \dots N
+\end{equation*}
+where the matrices $\mathbb{A} \in\mathbb{R}^{M\times M}, \mathbb{K} \in\mathbb{R}^{M\times N},\mathbb{Z} \in\mathbb{R}^{N\times N}$ are defined as 
+\begin{equation*}
+    \begin{split}
+      \mathbb{A}_{mm'}&=\left(g_m,\,g_{m'}\right)_{\mathcal{U}} \\
+      \mathbb{K}_{mn}&=\left(g_m,\,\zeta_{n}\right)_{\mathcal{U}}\\
+      \mathbb{Z}_{nn'} &= \left(\zeta_n,\zeta_{n'}\right)_{\mathcal{U}}
+    \end{split}
+\end{equation*}
+\end{theo}
+
+This constant is directly used within the SGreedy algorithm \ref{Algo: SGREEDY}.
 
 \subsection{Online Estimation}
 
@@ -668,9 +688,7 @@ Similarly to GEIM, the data are collected from the system \eqref{eqn: sec2-onlin
  \right.
  \label{eqn: sec2-pbdw-online}
 \end{equation}
-with $m,m'=1,\dots M$ and $n=1,\dots, N$. The overall online procedure is summarised in Algorithm \ref{Algo: PBDW-Online}.
-The offline and online phases of PBDW are implemented within the Python package \href{https://github.com/ERMETE-Lab/ROSE-pyforce}{pyforce}.
-
+with $m,m'=1,\dots M$ and $n=1,\dots, N$. The overall online procedure is summarised in Algorithm \ref{Algo: PBDW-Online}. The hyper-parameter $\xi$ has to be properly tuned to weight the importance of the background model with respect to the experimental measures, more details about its role will be given in Section \ref{cha05: sec-model-corr}.
 
 \begin{algorithm}[htbp]
     \textbf{Input}\\
@@ -714,12 +732,19 @@ The offline and online phases of PBDW are implemented within the Python package 
 
 \section{\textit{pyforce}: open-source Python package}
 
-Within this work the \textit{pyforce} package has been developed \cite{pyforce2024}
+Within this thesis work, the \textit{pyforce} package has been developed \cite{pyforce2024}, standing for Python Framework for data-driven model Order Reduction of multi-physiCs problEms. The techniques described before have been implemented upon the dolfinx package (currently v0.6.0) \cite{baratta_dolfinx_2023, alnaes_unified_2014, scroggs_basix_2022, scroggs_construction_2022}, part of the \href{https://fenicsproject.org/}{FEniCSx project}, to handle mesh generation, integral calculation and functions storage.  This package is aimed to be a valuable tool for other researchers, engineers, and data scientists working in various fields, not only restricted to the nuclear engineering world. The package is openly available on \href{https://github.com/ERMETE-Lab/ROSE-pyforce}{ROSE-pyforce} under the MIT license, including supporting tutorials explaing how the package can be use within this framework.
 
-\subsection{Numerical Example: Multi-Group Neutron Diffusion}
-pyforce tutorial 2
+The package pyforce comprises 3 subpackages: \textit{offline}, \textit{online} and \textit{tools}. The first two collect the main functionalities, in particular the different DDROM techniques; whereas, the last includes importing and storing functions (from dolfinx directly or mapping from OpenFOAM), some back-end classes for the snapshots and the calculation of integrals/norms.
+
+Open-source software plays a crucial role in advancing scientific research by fostering transparency, and reproducibility. By making computational tools publicly available, researchers can validate results, build upon existing work, and accelerate innovation across disciplines \cite{hoffman_oss2024}. In particular, the open-source nature of \textit{pyforce} aligns with the principles of open science, enabling a broader scientific community to access, modify, and contribute to its development.
+
+... aggiungere esempietto sulla cavity?
 
 \clearpage
 
+% bibtex
 \renewcommand\bibname{Chapter Bibliography}
 \putbib
+
+% biblatex
+%\printbibliography[title={Chapter References}, heading=subbibintoc]

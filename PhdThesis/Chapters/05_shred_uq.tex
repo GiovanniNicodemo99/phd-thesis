@@ -1,4 +1,4 @@
-\chapter{SHRED method for state reconstruction} \label{cha: shred-uq}
+\chapter{SHRED architecture for state estimation} \label{cha: shred-uq}
 
 \chapabstract{ Lorem Ipsum }
 
@@ -14,17 +14,208 @@ The main results of this chapter have been or will be published in:
 \end{itemize}
 }
 \clearpage
-\section{Why SciML or physics-aware ML can enhance DDROM?}
-\section{Description of the SHRED architecture, including LSTM and Shallow Decoder Networks}
 
-\section{Results}
+.... add some intro ....
 
-\subsection{Paper 2: TRIGA}
-\subsection{Paper 1: MSFR + parametric}
-\subsection{Paper 2: DYNASTY}
-\cite{riva_multi-physics_2024}
+.... with the advancements in Machine Learning (ML) and Artificial Intelligence (AI) methods, the combination of SVD/POD with ML approaches has become a very promising pathway to obtain a fully data-driven reliable and efficient framework for state estimations in engineering systems. In particular, the data compression provided by the SVD allows for a much lower training cost of the ML models, hereby requiring fewer data compared to the high-dimensional training \cite{gong_data-enabled_2022,kutz_shallow_2024}. Furthermore, this paradigm opens new ways to the integration of measurements directly collected on the physical system with the background knowledge provided by models \cite{argaud_sensor_2018,riva_multi-physics_2024} compared to standard data assimilation algorithms, which are plagued by long computational times. 
+
+Operating within a reduced space makes online monitoring and control of complex systems, such as nuclear reactors, more feasible \cite{gong_data-enabled_2022}; nuclear reactors are typically characterised by complex physics like turbulent flows and feedback effects between thermal-hydraulics and neutronics, making the associated mathematical models computationally expensive to solve \cite{duderstadt_nuclear_1976,demaziere_6_2020}. Innovative reactor concepts \cite{generation_iv_international_forum_technology_2014} pose even additional challenges related to sensor positioning: concepts like the Molten Salt Fast Reactor, characterised by liquid fuel, make in-core sensing impossible, whereas concepts operating in the fast neutron spectrum are characterised by a harsher environment and higher fluences compared to thermal reactors, not to mention the presence of non-conventional cooling fluids such as liquid metals \cite{cammi_data-driven_2024,riva2024robuststateestimationpartial}. 
+
+....
+
+intro to NN? \cite{goodfellow_deep_2016, LeCun2015aa}
+
+\section{Shallow Decoder Networks for state estimation}
+SHallow REcurrent Decoder (SHRED) networks has been firstly proposed by \cite{williams_sensing_2023} as a promising sensing strategy with outstanding reconstruction capabilitites in the limit of low-data. SHRED has been further studied in \cite{ebers_leveraging_2023, kutz_shallow_2024} and an in-depth discussion its applicability to build Reduced Order Models has been presented in \cite{shredrom, gao_sparse_2025}. This architecture is particularly suitable for state estimation in nuclear reactors, where the number of sensors is limited and the physical system is characterised by a high-dimensional state space \cite{riva2024robuststateestimationpartial}. SHRED networks represent a novel set of architectures, which are used to map the trajectories of measures of a given observable quantity to the full state space, represented, in the nuclear reactor framework, by all the neutronic and thermal-hydraulic fields (neutron fluxes, precursor concentration groups, temperature, pressure and velocity). The SHRED architecture comes with important advantages compared to other ML techniques: sensors can be placed randomly and limited to only 3; training occurs in a compressed space obtained with the SVD, thus it can be performed in minutes even on a personal computer avoiding the need for powerful GPUs; most importantly, SHRED requires minimum hyper-parameter tuning, as it has been shown how the same architecture can provide accurate results on a wide range of problems belonging to different fields \cite{shredrom, kutz_shallow_2024}. This methodology allows to tackle important issues in the nuclear community: the optimal configuration for sensors when some locations may be inaccessible, the indirect inference of non-observable fields and parametric datasets \cite{argaud_sensor_2018, cammi_data-driven_2024, gong_parameter_2023}, paving the way to the development of fast, accurate and reliable \textit{digital twins} of the physical reactor \cite{mohanty_development_2021}, a topic of growing interest in the nuclear engineering community.
+
+\subsection{The rationale behind the SHRED architecture: separation of variables}
+The basic SHRED architecture is composed by a Long Short-Term Memory (LSTM) \cite{hochreiter1997long} and a Shallow Decoder Network (SDN) \cite{erichson2020shallow}: the former is used to capture the temporal dynamics of the sparse measurements, while the latter is used to decode the latent sapce to the full state space. 
+The SHRED architecture is based on the separation of variables, a well-known mathematical technique that allows to solve partial differential equations (PDEs) by assuming that the solution can be written as a product of functions of the individual variables. Such decomposition can be adopted for spatio-temporal data and it is a similar rational behind the Singular Value Decomposition and, more generally, the reduced basis approach proposed in Part I. Following this way of reasoning, the SHRED can be conceived as a generalisation of the SVD. The decomposition through the separation of variables does not mean that the time and space variables are independent: in fact, in the solution of PDEs, space and time are connected by a constant which turns out to be an eigenvalue \cite{salsa_partial_2016}. This is important as the SHRED separation of variables architecture retains a connection between time and space as it is jointly trained \cite{kutz_shallow_2024}. Therefore, SHRED can be seen like a separation of variables method but generalised to neural networks approximations. In addition to this fundamental mathematical concept, the Taken's embedding theorem \cite{takens1981lnm} which explains how a latent representation can be generation by time-delayed embeddings of the original data within the LSTM. In the following, a brief discussion of the theoretical foundations of the SHRED architecture is provided \cite{shredrom}.
+
+Let $u(\vec{x}; t)$ be the solution of a PDE which can be written in the form of a product of functions of the individual variables: $T(t)\cdot X(\vec{x})$: focusing at first on a simple 1D constant coefficient linear PDE of the form
+{\begin{equation}
+    \dpart{u}{t} = \mathcal{L}u
+\end{equation}
+where the linear differential operator $\mathcal{L}$ contains the dynamics of $u$ throught the spatial derivatives, $\dpart{}{x}, \dpart{^2}{x^2}, \dots$; as said above, the solution can be written as the product of two functions of the individual variables: $u(x,t) = X(x)T(t)$. This reduces the PDE to two ODEs, one for each function:
+\begin{equation}
+    \dpart{T}{t} = \lambda T \qquad\qquad \mathcal{L}X = \lambda X
+    \label{eqn: chap06-ode-sep-var}
+\end{equation}
+with $\lambda\in\mathbb{C}$ being the eigenvalue of the PDE. Finally, due to the linearity assumption, there is an explicit solution for $u$ as the superpositions of the solution of \eqref{eqn: chap06-ode-sep-var}, i.e.
+{\begin{equation}
+    u(x,t) = \sum_{n=1}^{+\infty} a_n\cdot e^{\lambda_n t}\cdot\phi_n(x)
+    \label{eqn: chap06-sol-sep-var}
+\end{equation}
+where $\phi_n(x)$ and $\lambda_n$ are the eigenfunctions and eigenvalues of the linear operator $\mathcal{L}$, respectively, such that $\mathcal{L}\phi_n(x)=\lambda_n\phi_n(x)$, given suitable boundary conditions. For standard numerical evaluation, the series is truncated at $N$. The coefficients $a_n$ are uniquely determined by imposing the initial condition $u(x,0) = u_0(x)$, and due to the orthogonality of the eigenfunctions, they can be computed as
+\begin{equation}
+    a_n = \int_{\Omega} u_0(x)\phi_n(x)dx = \scalarprod{u_0}{\phi_n}_{L^2(\Omega)}
+\end{equation}
+given $\Omega\subseteq\mathbb{R}$ the spatial interval in this case. For real-world applications, it is more likely to measure the dynamical system in some sparse locations over time, i.e. $u(x_i,t_j)$, with $x_i$ the sensor locations and $t_j$ the time instants. In this context, the coefficients $a_n$ can still be determined by matching the solution of \eqref{eqn: chap06-sol-sep-var} with the measurements; given $N$ temporal observations of the sensor in $x_i$, the coefficients can be computed as
+{\begin{equation}
+    u(x_i,t_j) = \sum_{n=1}^{N} a_n\cdot e^{\lambda_n t_j}\cdot\phi_n(x_i)\qquad k=1,\dots,N
+    \label{eqn: chap06-sol-sep-var-meas}
+\end{equation}
+This structure is also valid in presence of mobile sensors following a specific trajectory $x_i(t)$, as proved in \cite{shredrom}. Therefore, the temporal trajectory information at a single spatial location is
+entirely equivalent to knowing the full spatial field at a given time instant. This arguments guarantee that, in the linear case, SHRED reconstructs exactly the high-dimensional spatio-temporal state\footnote{Similar reasoning can be performed for higher spatial dimensions.}.
+
+However, mathematical models involves non-linear PDEs as underlying equations, thus it is crucial to extend this justification also to non-linear problems. Let $u(\vec{x}; t)$ be the solution of a non-linear PDE
+\begin{equation}
+    \dpart{u}{t} = \mathcal{N}(u)
+\end{equation}
+closed with suitable boundary and initial conditions, with $\mathcal{N}$ a non-linear operator. Analytical solutions are rarely available and proper numerical techniques are necessary, such as finite elements, volumes or spectral methods \cite{quarteroni_numerical_2016,KutzBook2013}; considering the latter case, the solution can be in general approximated by a spectral expansion
+\begin{equation}
+    u(\vec{x}; t) \approx \sum_{n=1}^{N} a_n(t)\cdot\phi_n(\vec{x})
+\end{equation}
+where $\phi_n(\vec{x})$ can be chosen among Fouries modes or Chebyshev polynomials. Inserting this expansion in the non-linear PDE, a dynamical system for the coefficients $a_n(t)$ is obtained 
+\begin{equation}
+    \der{a_n}{t} = f_n(a_1,\dots,a_N) \qquad \text{ for } n=1,\dots,N
+\end{equation}
+In a similar way to the separation of variables, in the linear limit, the solution of this $N-$dimensional dynamical system depends on $N$ constants of integration to be determined by imposing the initial condition and the orthogonality of the modes. Moreover, the same reasoning can be applied to the measurements of the system, leading to the reconstruction of the high-dimensional state from sparse measurements. In the non-linear case, theoretical bounds are quite hard to obtain posing different challenges, consistently with the difficulties encountered to rigorously bound both analytical and numerical solutions in computational PDE settings. However, time-series of sparse sensor measurements allows us to recover standard numerical techniques, such as the spectral method. 
+
+Even though these statements cannot be considered as a rigorous proof, they lay the foundations of the SHRED architecture and provide a solid theoretical background when adopting this proxy model to state estimation problems from sparse measurements. More details about the derivations for coupled PDEs and parametric problems are available in \cite{shredrom}.
+
+\subsection{SHRED architecture and compressive training}
+The SHRED architecture has been conceived to reconstruct a high-dimensional state space starting from few sparse sensors. Instead of mapping the state space $\vec{u}(t_k)$ from a single set of measurements $\vec{y}^s(t_k)$ at time $t_k$, as in \cite{Nair_Goza_2020, Luo2023_PODAE, zhang2025operatorlearningreconstructingflow}, the temporal history of the measurements is exploited to reconstruct the full state space. The SHRED architecture is composed by two main blocks: a Long Short-Term Memory network \cite{hochreiter1997long} and a Shallow Decoder Network \cite{erichson2020shallow}. The LSTM network is used to capture the temporal dynamics of the measurements, while the SDN is used to decode the latent space to the full state space.
+
+Let $\vec{f}_R$ be the function representing the recurrent neural network, such as the LSTM, encoding the measures over a time window $[t_{k-L}, t_k]$ into a latent representation $\vec{z}_k$ of dimension $N_l$, i.e.
+\begin{equation}
+    \vec{z}_k = \vec{f}_R(\vec{y}^s(t_{k}),\vec{y}^s(t_{k-1}), \dots, \vec{y}^s(t_{k-L}))
+\end{equation}
+in which $L$ is an hyperparameter identifying the number of lags considered by the SHRED, to be tuned properly according to the problem under study. Then, the high-dimensional state space $\vec{u}(t_k)$ is reconstructed by the SDN, mapping the latent representation $\vec{z}_k$ to the full state space, i.e.
+\begin{equation}
+    \vec{u}(t_k) = \vec{f}_D(\vec{z}_k) = \vec{f}_D(\vec{f}_R(\vec{y}^s(t_{k}), \dots, \vec{y}^s(t_{k-L}))
+\end{equation}
+As said, the basic structure of SHRED is composed by LSTM and SDN, however this architecture can be extended to other neural nets due to its modular framework, such as convolutional neural networks \cite{LeCun2015aa}, Gated Recurrent Units (GRU) \cite{chung2014empiricalevaluationgatedrecurrent} transformers \cite{vaswani2023attentionneed} and variational autoencoders \cite{VAE_intro2019}. Before delving into the details about the training process, some more details about the LSTM and SDN and their structure are provided.
+
+\subsubsection{Long Short-Term Memory}
+The Long Short-Term Memory network is a type of recurrent neural network, which is particularly suitable for time-series data, and they are typically called gated recurrent neural networks \cite{goodfellow_deep_2016} because they are based on a gated recurrent unit (see Figure \ref{fig: chap06-lstm}). In each unit, there is a \textit{recurrent state} in an LSTM cell, also called hidden state, denoted with $\vec{h}$. The unique feature of this cell is the presence of a \textit{cell state} $\vec{c}$, which is used to store information over long periods of time. At each time time step $t_n$, the states $(\vec{c}_n, \vec{h}_n)$ are computed from the previous steps $(\vec{c}_{n-1}, \vec{h}_{n-1})$ and the input $\vec{x}_n$. These variables enter three-fold gate mechanisms: the \textit{forget gate} $\vec{F}_n$, the \textit{update gate} $\vec{U}_n$ and the \textit{output gate} $\vec{O}_n$ to produce the cell and recurrent states $(\vec{c}_n, \vec{h}_n)$ and the ouput quantity $\hat{\vec{y}}_n$.  The
+gate mechanisms are the core of an LSTM unit, they have been designed to allow a more refined memory management and overcome some significant drawbacks of other recurrent networks \cite{conti_multi-fidelity_2023-1}. Their role consists in regulating the importance of current and previous information and to determine how the
+states $\vec{c}$ and $\vec{h}$ change over time.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.65\textwidth]{Pictures/Chap06_SHRED_uq/lstm.pdf}
+    \caption{The visualization of an LSTM unit with its input-output setting, from \cite{conti_multi-fidelity_2023-1}.}
+    \label{fig: chap06-lstm}
+\end{figure}
+
+Each gate $\vec{F}_n, \vec{U}_n, \vec{O}_n$ contains several trainable parameters, weights and biases, which are learned during the training process; each provides vector of values between 0 (total discard) and 1 (total preservation) that represent how much information is retained from the pre-gate variables. The cell state $\vec{c}$ is an internal LSTM variable, while the recurrent state $\vec{h}$ serves as the output of the LSTM unit and is passed to the next unit as input. For further details, we refer to \cite{hochreiter1997long, Gers1999,goodfellow_deep_2016}. 
+
+The recurrent unit is very important in the SHRED architecture due to the its capabilities in learning the temporal dynamics and embedding it into a latent space: the LSTM itself
+constructs a latent space representation of the dynamics given a time-lagged embedding \cite{riva2024robuststateestimationpartial}, which has been shown to be related to Takens embedding theorem \cite{takens1981lnm, kutz_shallow_2024}. The basic version of SHRED from \cite{williams_sensing_2023} adopts the LSTM with 2 hidden layers with hidden dimension equal to 64 each. The number of lags $L$ is an hyperparameter to be tuned, without much effort: in fact, according to author's experience, the same architecture can be used for a wide range of problems, with $L\sim 30$ being a good choice for most of them \cite{riva2024robuststateestimationpartial}.
+
+\subsubsection{Shallow Decoder Network}
+In machine learning world, the term \textit{shallow} is used to indicate a neural network with a small number of layers \cite{goodfellow_deep_2016}, typically one or two, and a small number of neurons per layer. The SDN is a feedforward neural network, which is used to map the latent representation $\vec{z}_n$ at time $t_n$ to the full state space $\vec{u}(t_n)$, henceforth they are called Shallow Decoders.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.65\textwidth]{Pictures/Chap06_SHRED_uq/sdn.pdf}
+    \caption{Structure of a Shallow Decoder Network with two hidden layers.}
+    \label{fig: chap06-sdn}
+\end{figure}
+
+An example of the structure can be found in Figure \ref{fig: chap06-sdn} and the choice of shallow over deep architectures ensures faster training and usually less tuning. The SDN is composed by fully connected layers, aimed at mapping $\vec{z}_n$ towards $\vec{u}_n$
+\begin{equation}
+    \vec{u}_n = \vec{f}_D(\vec{z}_n) = \vec{W}_2\cdot\sigma(\vec{W}_1\vec{z}_n + \vec{b}_1) + \vec{b}_2
+\end{equation}
+given $\vec{W}_1, \vec{W}_2$ the weight matrices, $\vec{b}_1, \vec{b}_2$ the biases and $\sigma$ a non-linear activation function, such as the ReLU \cite{goodfellow_deep_2016}. 
+
+The SDN is the final block of the SHRED architecture, and it is responsible for the reconstruction of the high-dimensional state space from the latent representation. It is worth noticing that if the lags $L$ of the LSTM are chosen to be 1, the SHRED architecture is equivalent to a standard SDN. This is an important observation, as it allows to interpret the SHRED as a generalisation of the SDN, able to incorporate temporal dynamics and previous information in the reconstruction of the state space. The architecture design is guided by the paradigm of simplicity \cite{erichson2020shallow} and the network is composed by 2 hidden layers, as in Figure \ref{fig: chap06-sdn}, with 350 and 400 neurons respectively.
+
+\subsubsection{Training and compressive training}
+In the previous paragraphs, the architecture of SHRED has been presented: this neural network aims at mapping sparse time series measurements $[\vec{y}^s(t_k), \dots \vec{y}^s(t_{k-L})]$ to the high-dimensional state space $\vec{u}_k$ at time $t_k$. Note that, for now, time is considered as the only parameter, discussing the training process for a single transient, e.g., for a fixed value of the Reynolds number of fluid dynamics or a particular reactivity insertion in a nuclear reactor.
+
+During the offline phase, a collection of snapshots \footnote{These can come from numerical simulation, being synthetically generated, or coming from experimental measurements able to produce a high-dimensional state.} of the high-dimensional state and some sparse measures are required, i.e.
+\begin{equation}
+    \begin{split}
+        \text{High-dimensional state: }&\vec{u}_k=\vec{u}(t_k)\in\mathbb{R}^{\mathcal{N}_h}\\
+        \text{Sparse sensor measurements: }&\vec{y}^s_k=\mathbb{H}\vec{u}(t_k)\in\mathbb{R}^{s}\\
+    \end{split}
+\end{equation}
+for $k=1, \dots, N_t$ and $s<<\mathcal{N}_h$, being the matrix $\mathbb{H}\in\mathbb{R}^{s\times \mathcal{N}_h}$ the observation operator allowing to map the high-dimensional state to the sensors locations \cite{karnik_constrained_2024}. Starting from sequences of the measurements divided in different trajectories through the time-delay embedding process
+\begin{equation}
+\begin{aligned}
+    &[\vec{y}^s_{k}, \dots , \vec{y}^s_{k-L}] \qquad \text{ for }k=1, \dots, N_t\\
+    &\text{Pre-Padding: }\vec{y}^s_{k}=\mathbf{0}\quad \text{ for: }k\leq L
+\end{aligned}
+\end{equation}
+where pre-padding is applied \cite{shredrom} to obtain the state estimation starting from the beginning of the transient and avoiding any blind period until the $L$ time step. After splitting the input-output data pairs into train $\Xi_{\text{train}}^t$, valid $\Xi_{\text{valid}}^t$ and test $\Xi_{\text{test}}^t$, according to the purpose of the state estimation, the recurrent network $\vec{f}_R$ and the decoder network $\vec{f}_D$ are trained by minimizing the reconstruction error
+\begin{equation}
+    \mathcal{J} = \sum_{k\in\Xi^t_{\text{train}}} \norma{\vec{u}_k - \hat{\vec{u}}_k}_2^2 = \sum_{k\in\Xi^t_{\text{train}}} \norma{\vec{u}_k - \vec{f}_D\left(\vec{f}_R\left(\vec{y}^s_{k}, \dots , \vec{y}^s_{k-L}\right)\right)}_2^2 
+    \label{eqn: chap06-shred-loss}
+\end{equation}
+As observed in Chapter \ref{cha: rom-theory} the size of the high-dimensional state $\vec{u}_k$ can be very large, since $\mathcal{N}_h\sim 10^{4\div 6}$, and the training of the neural network can be computationally expensive. To overcome this issue, it becomes convenient to reason in a compressed space \cite{kutz_shallow_2024}: instead of dealing with the high-dimensional data, the snapshots are projected into a low-dimensional space using the SVD/POD. Let $\mathbb{X}\in\mathbb{R}^{\mathcal{N}_h\times N_t}$ be the matrix containing the high-dimensional states and let $\mathbb{U}\in\mathbb{R}^{N_t\times r}$ be the matrix containing the SVD/POD modes of $\mathbb{X}$, with $r$ the number of modes to be retained \cite{rozza_model_2020}. A compressed representation can be obtained by projection, i.e.
+\begin{equation}
+    \vec{v}_k = \mathbb{U}^T\vec{u}_k \quad \longleftrightarrow \quad 
+    \mathbb{V} = \mathbb{U}^T\mathbb{X}\in\mathbb{R}^{r\times N_t}
+\end{equation}
+The training process is then performed in a compressed space, being this called \textit{compressive training} \cite{shredrom}. In this way, the output of the SDN becomes the reduced coefficients in $\mathbb{V}$ to be projected back to the high-dimensional space by the SVD/POD modes. The loss function then becomes
+\begin{equation}
+    \widetilde{\mathcal{J}} = \sum_{k\in\Xi_{\text{train}}} \norma{\mathbb{U}^T\vec{u}_k - \hat{\vec{v}}_k}_2^2 = \sum_{k\in\Xi_{\text{train}}} \norma{\mathbb{U}^T\vec{u}_k - \vec{f}_D\left(\vec{f}_R\left(\vec{y}^s_{k}, \dots , \vec{y}^s_{k-L}\right)\right)}_2^2
+    \label{eqn: chap06-shred-loss-compr}
+\end{equation}
+This formulation comes with an important advantage of SHRED: the training process can be performed in minutes even on a personal computer, avoiding the need for powerful GPUs. The compressive training has been shown to be effective in a wide range of problems, from fluid dynamics to nuclear reactors \cite{riva2024robuststateestimationpartial,kutz_shallow_2024,shredrom}. To this advantage, it is worth adding the fact that SHRED requires minimum hyper-parameter tuning.
+
+This training process has been outlined for spatio-temporal data, that is for snapshots of the shape $u(\vec{x}, t)$; however, it is important to extend this architecture to parametric scenarios \cite{shredrom}, i.e. $u(\vec{x}; t, \boldsymbol{\mu})$, with minimal modifications compared to the standard version. The lagging procedure, required by the recurrent units, naturally incorporate multiple trajectories referring to different parameters in this context. Additionally, the parameter $\boldsymbol{\mu}$ can then be added to the architecture, both as input (if known) or output if an estimation is needed \cite{shredrom}. \\
+The only critical part of extending SHRED to parametric datasets is the data compression with the SVD. Given a snapshot matrix $\mathbb{X}^{\boldsymbol{\mu}_p}\in\mathbb{R}^{\mathcal{N}_h\times N_t}$ for a specific parameter $\boldsymbol{\mu}_p$, the SVD allows to generate a basis $\mathbb{U}^{\boldsymbol{\mu}_p}\in\mathbb{R}^{\mathcal{N}_h\times r}$ of rank $r$ such that a latent representation $\mathbb{V}^{\boldsymbol{\mu}_p}=\left(\mathbb{U}^{\boldsymbol{\mu}_p}\right)^T\mathbb{X}^{\boldsymbol{\mu}_p}\in\mathbb{R}^{r\times N_t}$ can be obtained for that specific parameter. The coefficients $\mathbb{V}^{\boldsymbol{\mu}_p}$ embed the temporal dynamics and are used to train the SHRED; however, for a parametric dataset, it is crucial to obtain a common basis spanning the parametric solution manifold. If the dimension of the problem is sufficiently small \cite{riva2025_parametricMSFR}, stacking the snapshots of the whole parametric dataset as 
+\begin{equation}
+    \mathbb{X} = \left[\mathbb{X}^{\boldsymbol{\mu}_1}|\mathbb{X}^{\boldsymbol{\mu}_2}| \dots | \mathbb{X}^{\boldsymbol{\mu}_{N_p}}\right]
+\end{equation}
+This is the easiest way of proceeding: this option is feasible if the resulting matrix $\mathbb{X}$ fits the RAM of the machine. Otherwise, hierarchical or incremental versions of the SVD on the starting, non-stacked dataset are necessary \cite{iwen_distributed_2016}. In both cases, the randomised version of SVD \cite{halko_finding_2010} is recommended for compression, as it has significant cost savings compared to the standard SVD. Therefore, for a parametric dataset the compressive training process is performed in the same way as for the spatio-temporal data: the measurements are collected and lagged for each parameter $\boldsymbol{\mu}_i\in\mathcal{D}$
+\begin{equation}
+    \begin{aligned}
+        &[\vec{y}^{s, \boldsymbol{\mu}_i}_{k}, \dots , \vec{y}^{s, \boldsymbol{\mu}_i}_{k-L}] \qquad \text{ for }k=1, \dots, N_t\\
+        &\text{Pre-Padding: }\vec{y}^{s, \boldsymbol{\mu}_i}_{k}=\mathbf{0}\quad \text{ for: }k\leq L
+    \end{aligned}
+\end{equation}
+The data can then be split into train, valid and test sets for parameters $\Xi_{\text{train}}^{\boldsymbol{\mu}}$, $\Xi_{\text{valid}}^{\boldsymbol{\mu}}$ and $\Xi_{\text{test}}^{\boldsymbol{\mu}}$, respectively, whereas, for time instants a further division can be performed and obtain $\Xi_{\text{train}}^{t}$, $\Xi_{\text{valid}}^{t}$ and $\Xi_{\text{test}}^{t}$, even though this is not strictly necessary \cite{shredrom,riva2025_parametricMSFR}. The loss function for the compressive training of the parametric SHRED is then
+\begin{equation}
+    \widetilde{\mathcal{J}} = \sum_{(\boldsymbol{\mu}_i, k) \in \Xi_{\text{train}}^{\boldsymbol{\mu}} \times \Xi_{\text{train}}^{t}} \norma{\mathbb{U}^T\vec{u}_k - \vec{f}_D\left(\vec{f}_R\left(\vec{y}^{s, \boldsymbol{\mu}_i}_{k}, \dots , \vec{y}^{s, \boldsymbol{\mu}_i}_{k-L}\right)\right)}_2^2.
+\label{eqn: chap06-shred-loss-compr-param}
+\end{equation}
+
+\subsection{Ensembling SHRED for noisy data}
+
+In the previous sections, the SHRED architecture has been presented a valuable technique for state estimation purposes starting from sparse sensors. In contrast to DDROM techniques presented in Part I, like GEIM \cite{maday_generalized_2015} or the PBDW \cite{maday_parameterized-background_2014}, SHRED is \textbf{agnostic} to sensor positions: this is crucial when constraints are imposed on the sensor placement, as in the case of nuclear reactors \cite{argaud_sensor_2018}. In fact, the role of sensor placement changes and their optimal configuration cannot be searched according to the state estimation capabilities of GEIM/PBDW, but rather it should include the points where the most important information lies, adopting methods based on the Value of Information \cite{cannarile_novel_2018,cannarile_novel_2020} for instance. The SHRED architecuture then completely decouples the problem of sensor positioning with state estimation in a data assimilatio context, making it a very flexible. Furthermore, as already highlighted, SHRED comes with important advantages \cite{williams_sensing_2023,kutz_shallow_2024}:
+\begin{itemize}
+    \item the ability to measure a single field variable (the most convenient) and reconstruct coupled spatio-temporal fields that are not observable;
+    \item the ability to use only three sensors (even randomly selected) for reconstructing the entire dynamics (all fields) of a physical system;
+    \item the ability to train on compressed data, spanned by the SVD basis and thus enabling laptop level training in minutes;
+    \item minimal hyper-parameter tuning; in fact, the same architecture for the neural network can be adopted for different physical problems without the need to optimise the number of neurons and layers.
+\end{itemize}
+Among these, the first point is particularly important in the nuclear engineering community, where the indirect inference of non-observable fields is a crucial task \cite{introini_non-intrusive_2023,cammi_data-driven_2024}, as highlighted in Part I; whereas, the second one can be further exploited to improve the performance of SHRED especially in presence of noisy data. It has been discussed that the number of available sensors is limited, and their number should be kept as low as reasonably possible to avoid the risk of perturbing the physical system \cite{argaud_sensor_2018}; supposing to have at disposal 10 sensors, different configurations of these can be obtained. In fact, adopting statistical arguments, it can be proved that $\binom{10}{3}=120$ configurations can be extracted. Accordingly, since SHRED is quite cheap to be trained it makes more sense to use more sensors and instead of creating a single SHRED models, different inputs can be used to train different SHRED models and then ensemble them to obtain a more robust state estimation \cite{riva2024robuststateestimationpartial}.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=1\linewidth]{Pictures/Chap06_SHRED_uq/ensembleshred.pdf}
+    \caption{Scheme of the ensemble strategy for SHRED.}
+    \label{fig: chap06-ensemble-shred}
+\end{figure}
+
+The ensemble strategy for SHRED is depicted in Figure \ref{fig: chap06-ensemble-shred}: the sparse measurements are collected and lagged for each sensor configuration $(l)$, obtaining $\left[\vec{y}^{s,\boldsymbol{\mu}_i, (l)}_{k}, \dots , \vec{y}^{s,\boldsymbol{\mu}_i, (l)}_{k-L}\right]$ for $l=1, \dots, L$ and the SHRED models $f_D^{(l)}\left(f_R^{(l)}(\cdot)\right)$ are trained and they produce L outputs for the SVD coefficients $\mathbb{V}^{\boldsymbol{\mu}_i, (l)}$. The ensemble output is then computed as the average of the L outputs
+\begin{equation}
+\begin{split}
+    \hat{\mathbb{V}}^{\boldsymbol{\mu}_i}  &= \frac{1}{L}\sum_{l=1}^{L}\mathbb{V}^{\boldsymbol{\mu}_i, (l)}\\
+    \hat{\Sigma}_{\mathbb{V}}^{\boldsymbol{\mu}_i} &= \sqrt{\frac{1}{L}\sum_{l=1}^{L} \left(\mathbb{V}^{\boldsymbol{\mu}_i, (l)} - \hat{\mathbb{V}}^{\boldsymbol{\mu}_i}\right)^2}
+\end{split}
+\end{equation}
+
+In this way, instead of having a single prediction the ensemble strategy provides a more robust estimation of the state space, which is particularly useful in presence of noisy data, allowing to improve the performance of SHRED and obtain more reliable results \cite{riva2024robuststateestimationpartial}.
+
+\section{Results - TRIGA}
+
+\section{Results - MSFR (including parametric)}
+
+\section{Results - DYNASTY}
+
+
+\section{Concluding Remarks}
 
 \clearpage
 
+% bibtex
 \renewcommand\bibname{Chapter Bibliography}
 \putbib
+
+% biblatex
+%\printbibliography[title={Chapter References}, heading=subbibintoc]

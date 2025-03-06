@@ -22,31 +22,33 @@
 \usepackage[top=3cm,bottom=3cm,left=3.2cm,right=3.2cm,headsep=10pt,letterpaper]{geometry} % Page margins
 
 \usepackage{xcolor} % Required for specifying colors by name
-\definecolor{ocre}{RGB}{52,177,201} % Define the orange color used for highlighting throughout the book
-
-% Font Settings
-\usepackage{avant} % Use the Avantgarde font for headings
-%\usepackage{times} % Use the Times font for headings
-%\usepackage{mathptmx} % Use the Adobe Times Roman as the default text font together with math symbols from the Symbol, Chancery and Computer Modern fonts
-
 \usepackage{microtype} % Slightly tweak font spacing for aesthetics
 \usepackage[utf8]{inputenc} % Required for including letters with accents
 \usepackage[T1]{fontenc} % Use 8-bit encoding that has 256 glyphs
 
 % Bibliography
 \usepackage{etoolbox}
+
+%BIBLATEX
+%numeric-comp,
+%\usepackage[style=nature, backend=biber, refsection=chapter]{biblatex}
+%\addbibresource{bibliography_phd.bib}
+%\usepackage{csquotes}
+
+% BIBTEX
 \apptocmd{\thebibliography}{\csname phantomsection\endcsname\addcontentsline{toc}{chapter}{\bibname}}{}{}
 
-\usepackage[colorlinks=true,linkcolor=black,anchorcolor=black,citecolor=red,filecolor=black,menucolor=black,runcolor=black,urlcolor=blue]{hyperref} % Adds
-
-% \usepackage{cite} % serve per mettere le citazioni bibliografiche
-\usepackage[sectionbib, numbers]{natbib}
+\usepackage[sort&compress,sectionbib, numbers]{natbib}
 \usepackage[globalcitecopy]{bibunits}
 
-\defaultbibliographystyle{siam}
+\defaultbibliographystyle{mybibstyle}
 \defaultbibliography{bibliography_phd}
 
+%Add bib to toc contents
 \usepackage[nottoc]{tocbibind}
+
+\usepackage[colorlinks=true,linkcolor=black,anchorcolor=black,citecolor=red,filecolor=black,menucolor=black,runcolor=black,urlcolor=blue]{hyperref} % references
+
 \input{structure} % Insert the commands.tex file which contains the majority of the structure behind the template
 
 \usepackage{overpic}
@@ -78,8 +80,19 @@
 \newcommand{\projection}[2]{ \frac{\left({#1}, \, {#2}\right)}{\left({#2}, {#2}\right)} {#2}}
 \newcommand{\flight}{\hat{\boldsymbol{\Omega}}}
 
+%\renewcommand*{\HyperDestNameFilter}[1]{#1-\thechapter}
+\renewcommand*{\HyperDestNameFilter}[1]{%
+  \ifnum\value{chapter}>0
+    #1-\thechapter%
+  \else
+    #1%
+  \fi
+}
+
+\usepackage{bookmark}
+
 \begin{document}
-\bibliographyunit[\chapter]
+
 \selectlanguage{english}
 	
 %----------------------------------------------------------------------------------------
@@ -147,9 +160,11 @@
 %\noindent \textit{Published: ...} % Printing/edition date
 
 \frontmatter
+\bibliographyunit[\chapter] % bibtex
+
 \setcounter{page}{1} % Set page counter to 1
 
-\input{Chapters/abstract.tex}
+\include{Chapters/abstract.tex}
 
 %----------------------------------------------------------------------------------------
 %	TABLE OF CONTENTS
@@ -168,71 +183,64 @@
 \mainmatter % Begin numeric (1,2,3...) page numbering
 
 \chapterimage{ChapterImages/digital_twin.pdf}
-\input{Chapters/00_introduction.tex}
-
+\include{Chapters/00_introduction.tex}
 
 %-------------------------------------------------------------------------
 %	THESIS Part 1: classical DDROM methods
 %-------------------------------------------------------------------------
 
 \partimage{Memes/SamePicture}
-\part{Classical Methods for State Reconstruction}{This research aims to...}
+\part{Reduced Order Modelling for State Estimation}{This research aims to...}
 
 %\chapterimage{rom_meme.png}
 \chapterimage{ChapterImages/rom_dragons.pdf}
-\input{Chapters/01_DDROMmethods}
+\include{Chapters/01_DDROMmethods}
 
 \chapterimage{ChapterImages/direct_stateEstimation}
-\input{Chapters/02_direct_state_estimation}
+\include{Chapters/02_direct_state_estimation}
 
 \chapterimage{ChapterImages/indirect_recon.pdf}
-\input{Chapters/03_indirect_state_estimation}
+\include{Chapters/03_indirect_state_estimation}
 
 \chapterimage{ChapterImages/modelCorrection.pdf}
-\input{Chapters/04_model_correction}
+\include{Chapters/04_model_correction}
 
 %-------------------------------------------------------------------------
 %	THESIS Part 2: SHRED framework
 %-------------------------------------------------------------------------
 
-\partimage{Memes/Pool}
+%\partimage{Memes/Pool}
+\partimage{ChapterImages/ShredPartImage}
 \part{Shallow Recurrent Decoder networks}{This research aims ...}
 
 %\chapterimage{Memes/Pool}
 \chapterimage{ChapterImages/shred_state_rec}
-\input{Chapters/05_shred_uq}
+\include{Chapters/05_shred_uq}
 
-\input{PhdThesis/Chapters/06_shred_ransles}
+\include{PhdThesis/Chapters/06_shred_model_correction}
 
 %-------------------------------------------------------------------------
 %	Conclusions and appendix
 %-------------------------------------------------------------------------
 
-\addtocontents{toc}{\vspace{1.5cm}} % Add a gap in the Contents, for aesthetics
+\addtocontents{toc}{\vspace{0.5cm}} % Add a gap in the Contents, for aesthetics
 
-\chapterimage{ChapterImages/github}
-\input{Chapters/conclusions}
+\bookmarksetup{startatroot}
+\chapterimage{ChapterImages/conclusions}
+\include{Chapters/conclusions}
 
-\begin{comment}
 \appendix
 
-\input{Chapters/appendix.tex}
+\chapterimage{ChapterImages/pdmd_chap}
+\include{Chapters/appendix.tex}
 
-\end{comment}
+\addtocontents{toc}{\vspace{0.5cm}} % Add a gap in the Contents, for aesthetics
 
-\addtocontents{toc}{\vspace{1cm}} % Add a gap in the Contents, for aesthetics
+\cleardoublepage
+\backmatter
 
-%\chapterimage{library}
-\bibliographyunit
-\renewcommand\bibname{$\,$}
-\chapter*{Bibliography}\addcontentsline{toc}{chapter}{Bibliography}
+\include{Chapters/biblio}
 
-\bibliographystyle{siam}
-\let\oldaddcontentsline\addcontentsline% Store \addcontentsline
-\renewcommand{\addcontentsline}[3]{}% Make \addcontentsline a no-op
-\bibliography{bibliography_phd}
-\let\addcontentsline\oldaddcontentsline% Restore \addcontentsline
-
-\input{Chapters/ringraziamenti.tex}
+\include{Chapters/ringraziamenti.tex}
 
 \end{document}
