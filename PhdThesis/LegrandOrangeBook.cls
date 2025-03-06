@@ -36,7 +36,7 @@
 
 \usepackage{float} % Allows more precisely positioning floats e.g. \begin{figure}[H]
 
-\usepackage[usenames, svgnames, table]{xcolor} % Required for defining and using custom colors
+\usepackage[svgnames, table]{xcolor} % Required for defining and using custom colors
 
 \usepackage{calc} % For simpler calculations - used for spacing the index letter headings correctly
 
@@ -72,7 +72,7 @@
 \usepackage[T1]{fontenc} % Output font encoding for international characters
 
 \usepackage{avant} % Use the Avantgarde font for headings
-
+\usepackage{mathrsfs} 
 
 \usepackage{microtype} % Improve typography
 
@@ -121,9 +121,9 @@
 	\begin{tikzpicture}[remember picture, overlay]
 		\node[anchor=center, rectangle, fill=ocre!20, inner sep=0pt, minimum height=\paperheight, minimum width=\paperwidth] at (current page.center) {}; % Background color
 		\node[anchor=north west, inner sep=0pt, xshift=\Gm@lmargin, yshift=-\Gm@tmargin] at (current page.north west) {\fontsize{220pt}{220pt}\selectfont\sffamily\bfseries\textcolor{ocre!40}{#1}}; % Part number
-		\node[anchor=north east, inner sep=0pt, xshift=-\Gm@rmargin, yshift=-\Gm@tmargin] at (current page.north east) {\fontsize{30pt}{30pt}\selectfont\sffamily\bfseries\textcolor{ocre}{\strut #2}}; % Part title
+		\node[anchor=north east, inner sep=0pt, text width = 0.7\linewidth, xshift=-\Gm@rmargin, yshift=-\Gm@tmargin] at (current page.north east) {\fontsize{22pt}{22pt}\selectfont\sffamily\bfseries\textcolor{ocre}{\strut #2}}; % Part title
 		\node[anchor=south east, inner sep=0pt, xshift=-\Gm@rmargin, yshift=\Gm@bmargin] at (current page.south east) { % Mini table of contents
-			\parbox[t][][t]{8.5cm}{ % Width of box holding the mini ToC
+			\parbox[t][][t]{0.7\linewidth}{ % Width of box holding the mini ToC
 				\printcontents[part]{l}{0}{\setcounter{tocdepth}{1}} % Display the mini table of contents showing chapters and sections, change tocdepth to 2 to also show subsections or 0 to only show chapters
 			}
 		};
@@ -168,7 +168,7 @@
 		\draw[anchor=west] (current page.north west) node [
 			anchor=north west, % Anchor point of the chapter box
 			xshift=\Gm@lmargin, % Horizontal distance from the left side of the page
-			yshift=-\thechapterspaceabove, % Vertical distance from the top of the page
+			yshift=-7.9cm, % Vertical distance from the top of the page
 			line width=2pt, % Border line thickness
 			rounded corners=10pt, % Rounded corners amount
 			draw=ocre, % Border line color
@@ -402,6 +402,17 @@
 
 %------------------------------------------------
 
+% List of figures entries
+\titlecontents{algorithm} % Section type being modified
+	[0cm] % Left indentation
+	{\addvspace{2pt}\sffamily\small} % Before code
+	{\thecontentslabel\hspace*{1em}} % Formatting of numbered sections of this type
+	{} % Formatting of numberless sections of this type
+	{~\titlerule*[6pt]{.}~\thecontentspage} % Formatting of the filler to the right of the heading and the page number
+	[] % After code
+
+%------------------------------------------------
+
 \titlecontents{lchapter} % Chapter headings on part pages
 	[0cm] % Left indentation
 	{\addvspace{12pt}\large\sffamily\bfseries\hypersetup{linkcolor=ocre}} % Before code
@@ -487,17 +498,7 @@
 %	LINKS
 %----------------------------------------------------------------------------------------
 
-\usepackage{hyperref}
-
-\hypersetup{
-	colorlinks=true, % Whether to color links (a thin box is output around links if this is false)
-	%hidelinks, % Hide the default boxes around links
-	urlcolor=ocre, % Color for \url and \href links
-	linkcolor=black, % Color for \ref/\nameref links
-	citecolor=ocre, % Color for reference citations like \cite{}
-	hyperindex=true, % Adds links from the page numbers in the index to the relevant page
-	linktoc=all, % Link from section names and page numbers in the table of contents
-}
+\usepackage[colorlinks=true,linkcolor=black,anchorcolor=black,citecolor=red,filecolor=black,menucolor=black,runcolor=black,urlcolor=blue]{hyperref} % references
 
 %----------------------------------------------------------------------------------------
 %	BOOKMARKS
@@ -713,3 +714,21 @@
 %----------------------------------------------------------------------------------------
 
 \usepackage{tikz} % Required for drawing custom shapes and positioning elements absolutely on the page
+\usepackage[linesnumbered, ruled,vlined]{algorithm2e}
+\usepackage{cancel} % cancel in equations
+\usepackage{overpic} % to make user-defined subfigures
+\usepackage{subcaption} % subfigs (built-in)
+
+% Add an abstract per each chapter
+\newcommand{\chapabstract}[1]{
+    \textit{
+        \small
+        %\rule{14cm}{1pt}
+        \textit{#1}
+        \vskip-4mm
+        %\rule{14cm}{1pt}
+        }
+}
+
+\setlength\parskip{2pt}
+\setlength{\parindent}{0pt}

@@ -55,6 +55,25 @@
 
 %----------------------------------------------------------------------------------------
 
+% Definition of user-defined commands
+\DeclareMathOperator*{\argmax}{arg\,max}
+\DeclareMathOperator*{\argmin}{arg\,min}
+\DeclareMathOperator*{\argsup}{arg\,sup}
+\DeclareMathOperator*{\arginf}{arg\,inf}
+\renewcommand{\vec}[1]{\mathbf{#1}}
+\newcommand{\matr}[1]{\underline{\underline{#1}}}
+\newcommand{\module}[1]{\left|{#1}\right|}
+\newcommand{\norma}[1]{\left|\left|{#1}\right|\right|}
+\newcommand{\ave}[1]{\langle {#1}\rangle}
+\newcommand{\adjont}[1]{{#1}^\dagger}
+\newcommand{\scalarprod}[2]{\left({#1},\,{#2}\right)}
+\newcommand{\virgolette}[1]{$''${#1}$''$}
+\newcommand{\dpart}[2]{\frac{\partial {#1}}{\partial {#2}}}
+\newcommand{\der}[2]{\frac{d {#1}}{d {#2}}}
+\newcommand{\tens}[1]{\underline{\underline{#1}}}
+\newcommand{\projection}[2]{ \frac{\left({#1}, \, {#2}\right)}{\left({#2}, {#2}\right)} {#2}}
+\newcommand{\flight}{\hat{\boldsymbol{\Omega}}}
+
 \begin{document}
 
 %----------------------------------------------------------------------------------------
@@ -122,6 +141,13 @@
 
 \noindent \textit{October 2025} % Printing/edition date
 
+\frontmatter
+%----------------------------------------------------------------------------------------
+%	ABSTRACT
+%----------------------------------------------------------------------------------------
+\setcounter{page}{1} % Set page counter to 1
+\include{Chapters/abstract.tex}
+
 %----------------------------------------------------------------------------------------
 %	TABLE OF CONTENTS
 %----------------------------------------------------------------------------------------
@@ -130,14 +156,16 @@
 
 \tableofcontents % Output the table of contents
 
-\listoffigures % Output the list of figures, comment or remove this command if not required
-
-\listoftables % Output the list of tables, comment or remove this command if not required
+\listoffigures
+\listoftables
 
 \pagestyle{fancy} % Enable default headers and footers again
 
 \cleardoublepage % Start the following content on a new page
 
+\mainmatter % Begin numeric (1,2,3...) page numbering
+
+\chapterimage{ChapterImages/digital_twin.pdf}
 \include{Chapters/00_introduction}
 
 %----------------------------------------------------------------------------------------
@@ -149,11 +177,40 @@
 \chapterimage{orange1.jpg} % Chapter heading image
 \chapterspaceabove{6.75cm} % Whitespace from the top of the page to the chapter title on chapter pages
 \chapterspacebelow{7.25cm} % Amount of vertical whitespace from the top margin to the start of the text on chapter pages
+
+\chapterimage{ChapterImages/rom_dragons.pdf}
 \include{Chapters/01_DDROMmethods}
+
+\chapterimage{ChapterImages/direct_stateEstimation}
+\include{Chapters/02_direct_state_estimation}
+
+\chapterimage{ChapterImages/indirect_recon.pdf}
+\include{Chapters/03_indirect_state_estimation}
+
+\chapterimage{ChapterImages/modelCorrection.pdf}
+\include{Chapters/04_model_correction}
+
+
+
+%----------------------------------------------------------------------------------------
+%	PART 2
+%----------------------------------------------------------------------------------------
+
+\part{Shallow Recurrent Decoders}
+\chapterimage{ChapterImages/shred_state_rec}
+\include{Chapters/05_shred_uq}
+
+\include{Chapters/06_shred_model_correction}
+
+\stopcontents[part] % Manually stop the 'part' table of contents here so the previous Part page table of contents doesn't list the following chapters
 
 %----------------------------------------------------------------------------------------
 
-\stopcontents[part] % Manually stop the 'part' table of contents here so the previous Part page table of contents doesn't list the following chapters
+\cleardoublepage
+
+\chapterimage{ChapterImages/conclusions}
+\chapter{Conclusions and future developments}\label{cha: conclusions}
+\include{Chapters/conclusions}
 
 %----------------------------------------------------------------------------------------
 %	APPENDICES
@@ -167,11 +224,8 @@
 
 %------------------------------------------------
 
-\chapter{Appendix Chapter Title}
-
-\section{Appendix Section Title}
-
-Lorem ipsum dolor sit amet, consectetur adipiscing elit.
+\chapterimage{ChapterImages/pdmd_chap}
+\include{Chapters/appendix.tex}
 
 \end{appendices}
 
@@ -187,7 +241,6 @@ Lorem ipsum dolor sit amet, consectetur adipiscing elit.
 
 %------------------------------------------------
 
-\chapter*{Bibliography}
 \markboth{\sffamily\normalsize\bfseries Bibliography}{\sffamily\normalsize\bfseries Bibliography} % Set the page headers to display a Bibliography chapter name
 \addcontentsline{toc}{chapter}{\textcolor{ocre}{Bibliography}} % Add a Bibliography heading to the table of contents
 

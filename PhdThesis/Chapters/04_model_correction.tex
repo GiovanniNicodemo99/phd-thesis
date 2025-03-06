@@ -54,7 +54,7 @@ In the end, the FOM considered as the \textit{truth} from which data are generat
 
 Two important results from the \textit{a priori} error analysis of \cite{taddei_model_2016, maday_adaptive_2019, maday_yvon_pbdw_2015} will be discussed to show that the error of the PBDW estimate is controlled. In the first place, the case with perfect measures, i.e., without noise, will be presented, and then the results will be extended to the case of noisy data.
 
-\begin{theo}{PBDW \textit{a priori} error estimates for perfect measurements}{}
+\begin{theorem}[PBDW \textit{a priori} error estimates for perfect measurements]
     Let $\{y_m = v_m\left(u^{\text{true}}\right)\}_{m=1}^M$, let $\beta_{N,M}>0$ and let $U_M$ satisfy the unsolvency condition
     \begin{equation*}
         \{v_m(\psi)=0\Longleftrightarrow \psi=0\}_{m=1}^M\qquad \psi\in U_M
@@ -69,7 +69,7 @@ Two important results from the \textit{a priori} error analysis of \cite{taddei_
         \end{aligned}
     \end{equation*}
     given $\mathcal{U}$ an Hilbert space, $\norma{\mathcal{I}_M}^2_{\mathcal{L}(\mathcal{U})}$ as the Lebesgue Constant in the $\mathcal{U}-$norm (it can be related to the inf-sup constant as in \cite{maday_generalized_2015,maday_adaptive_2019}) and $u^{\text{opt}}_{\xi=0}$ the solution to the PBDW statement with interpolation condition \cite{maday_parameterized-background_2014}.
-\end{theo}\label{theo: PBDWerror}
+\end{theorem}\label{theo: PBDWerror}
 
 This result is referred to the case $\xi =0$ in which the reconstruction $u^\star$ interpolates the data, in particular as the \textit{inf-sup} constant increases (the update space $U_M$ becomes richer and richer) and the error decreases. However, it is important to retrieve a notion of convergence when $\xi >0$, i.e., for imperfect measures. By assuming the experimental data to be polluted by random noise (independent and distributed as a normal $\epsilon_m \sim \mathcal{N}(0,\sigma^2)$) and by defining the matrix $\mathbb{P}(\xi)$ as
 \begin{equation}
@@ -82,7 +82,7 @@ This result is referred to the case $\xi =0$ in which the reconstruction $u^\sta
 \end{equation}
 
 Let $\vec{u}^\star_\xi = [\boldsymbol{\alpha}_\xi, \boldsymbol{\theta}_\xi]^T$ and $\vec{u}^{\text{opt}}_{\xi=0}=[\boldsymbol{\alpha}^{\text{opt}}_{\xi=0}, \boldsymbol{\theta}^{\text{opt}}_{\xi=0}]^T$ be the coefficients of the linear expansion \eqref{eqn: PBDW-estimate} obtained from the solution of the algebraic problem \eqref{eqn: sec2-pbdw-online}, the following theorem hold:
-\begin{theo}{PBDW \textit{a priori} error estimates for imperfect measurements}{}
+\begin{theorem}[PBDW \textit{a priori} error estimates for imperfect measurements]
 Supposing $\epsilon_m\sim\mathcal{N}(0,\sigma^2)$, the following hold
 \begin{equation*}
     \begin{aligned}
@@ -93,7 +93,7 @@ Supposing $\epsilon_m\sim\mathcal{N}(0,\sigma^2)$, the following hold
 given $\mathbb{E}[\cdot]$ the expected value operator,    $\tilde{\mathbb{I}} = \left[ \begin{array}{cc}
 \mathbb{I} & {0} \\ {0} & {0}
 \end{array}\right]$, $Tr(\cdot)$ indicating the trace of a matrix and $s_{min}(\cdot)$ the minimum singular value of a matrix.
-\end{theo}
+\end{theorem}
 
 Thus, the error estimate is the sum of two contributions: the former involves the accuracy of the background space, measured and is monotonically increasing with $\xi$; the latter involves the accuracy of the measurements and is monotonically decreasing with $\xi$ according to \cite{maday_adaptive_2019}. This implies that there exists an optimal value of $\xi$ depending on the ratio between “measurement inaccuracy” and “model inaccuracy”. The more the model is accurate, the higher $\xi$ will be; on the other hand, the higher the accuracy of the measurements, the lower $\xi$ is. Since the selection of this parameter is a critical part of the online stage, proper adaptive strategies should be used exploiting cross-validation \cite{maday_yvon_pbdw_2015, maday_adaptive_2019}. {These theorems show the convergence properties of the PBDW formulation as the number of sensors increases, thus as more information is introduced through the measures; therefore, this underlines why the aforementioned methods as solid choices to tackle the issue of model bias correction \cite{taddei_model_2016}.}
 
@@ -432,12 +432,3 @@ In the end, the error of TR-GEIM and PBDW is compared with the one performed by 
 
 
 \section{Concluding Remarks}
-
-\clearpage
-
-% bibtex
-\renewcommand\bibname{Chapter Bibliography}
-\putbib
-
-% biblatex
-%\printbibliography[title={Chapter References}, heading=subbibintoc]
