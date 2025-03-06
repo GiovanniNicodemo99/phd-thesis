@@ -1,65 +1,71 @@
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-% Stefano Riva PhD Thesis
-% LaTeX Template from Legrand Orange Book Version 3.1 (February 18, 2022)
+%  My documentation report
+% The original template (the Legrand Orange Book Template) can be found here --> http://www.latextemplates.com/template/the-legrand-orange-book
 %
-% This template originates from:
-% https://www.LaTeXTemplates.com
+% Original author of the Legrand Orange Book Template:
+% Mathias Legrand (legrand.mathias@gmail.com) with modifications by:
+% Vel (vel@latextemplates.com)
+
+% The images can be found anywhere, usually on sky surveys websites or the
+% Astronomy Picture of the day archive http://apod.nasa.gov/apod/archivepix.html
 %
-% Authors:
-% Stefano Riva (stefano.riva@polimi.it)
-
-% License:
-% CC BY-NC-SA 4.0 (https://creativecommons.org/licenses/by-nc-sa/4.0/)
-
+%
+% Original License:
+% CC BY-NC-SA 3.0 (http://creativecommons.org/licenses/by-nc-sa/3.0/)
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+ 
 %----------------------------------------------------------------------------------------
 %	PACKAGES AND OTHER DOCUMENT CONFIGURATIONS
 %----------------------------------------------------------------------------------------
+\documentclass[11pt, twoside]{book} % Default font size and left-justified equations
 
-\documentclass[
-	11pt, % Default font size, select one of 10pt, 11pt or 12pt
-	fleqn, % Left align equations
-	a4paper, % Paper size, use either 'a4paper' for A4 size or 'letterpaper' for US letter size
-	%oneside, % Uncomment for oneside mode, this doesn't start new chapters and parts on odd pages (adding an empty page if required), this mode is more suitable if the book is to be read on a screen instead of printed
-]{LegrandOrangeBook}
+\usepackage[top=3cm,bottom=3cm,left=3.2cm,right=3.2cm,headsep=10pt,letterpaper]{geometry} % Page margins
 
-% Book information for PDF metadata, remove/comment this block if not required 
-\hypersetup{
-	pdftitle={Advanced Data-Driven Techniques for State Estimation in Nuclear Reactors}, % Title field
-	pdfauthor={Stefano Riva}, % Author field
-	pdfsubject={Computational sciences for Nuclear Reactors}, % Subject field
-	pdfkeywords={Reduced Order Modelling, Nuclear Reactors, Machine Learning, Applied Mathematics}, % Keywords
-	pdfcreator={LaTeX}, % Content creator field
-}
+\usepackage{xcolor} % Required for specifying colors by name
+\usepackage{microtype} % Slightly tweak font spacing for aesthetics
+\usepackage[utf8]{inputenc} % Required for including letters with accents
+\usepackage[T1]{fontenc} % Use 8-bit encoding that has 256 glyphs
 
-\addbibresource{bibliography_phd.bib} % Bibliography file
+% Bibliography
+\usepackage{etoolbox}
 
-%%%% COLORS %%%%
+%BIBLATEX
+%numeric-comp,
+%\usepackage[style=nature, backend=biber, refsection=chapter]{biblatex}
+%\addbibresource{bibliography_phd.bib}
+%\usepackage{csquotes}
 
-% Define user-defined colors
-\definecolor{bluePolimi}{RGB}{22, 44, 110} %dark blue of MSc thesis
-\definecolor{lightgray}{RGB}{240, 240, 240}
-\definecolor{darkspringgreen}{RGB}{9, 45, 27}
-\definecolor{lightBluePolimi}{cmyk}{0.4,0.1,0,0.4} 
-\definecolor{greenPolimi}{RGB}{0, 110, 0}
-\definecolor{redPolimi}{RGB}{180, 0, 0}
-\definecolor{BabyBlueEyes}{RGB}{0,127,255}
-\definecolor{PowderBlue}{RGB}{83,130,207}
-\definecolor{ocra}{RGB}{243, 102, 25}
+% BIBTEX
+\apptocmd{\thebibliography}{\csname phantomsection\endcsname\addcontentsline{toc}{chapter}{\bibname}}{}{}
 
-% Define the color used for highlighting throughout the book
-\definecolor{ocre}{RGB}{22, 44, 110}
+\usepackage[sort&compress,sectionbib, numbers]{natbib}
+\usepackage[globalcitecopy]{bibunits}
 
-\chapterimage{orange1.jpg} % Chapter heading image
-\chapterspaceabove{6.5cm} % Default whitespace from the top of the page to the chapter title on chapter pages
-\chapterspacebelow{6.75cm} % Default amount of vertical whitespace from the top margin to the start of the text on chapter pages
+\defaultbibliographystyle{mybibstyle}
+\defaultbibliography{bibliography_phd}
 
-%----------------------------------------------------------------------------------------
+%Add bib to toc contents
+\usepackage[nottoc]{tocbibind}
+
+\usepackage[colorlinks=true,linkcolor=black,anchorcolor=black,citecolor=red,filecolor=black,menucolor=black,runcolor=black,urlcolor=blue]{hyperref} % references
+
+\input{structure} % Insert the commands.tex file which contains the majority of the structure behind the template
+
+\usepackage{overpic}
+\usepackage{subcaption}
+\usepackage[linesnumbered, ruled,vlined]{algorithm2e}
+\usepackage{cancel}
+\usepackage{parskip}
 
 % Definition of user-defined commands
 \DeclareMathOperator*{\argmax}{arg\,max}
 \DeclareMathOperator*{\argmin}{arg\,min}
 \DeclareMathOperator*{\argsup}{arg\,sup}
 \DeclareMathOperator*{\arginf}{arg\,inf}
+
+\renewcommand{\theequation}{\thesection.\arabic{equation}} 
+\numberwithin{equation}{section} % equations numbered 
+
 \renewcommand{\vec}[1]{\mathbf{#1}}
 \newcommand{\matr}[1]{\underline{\underline{#1}}}
 \newcommand{\module}[1]{\left|{#1}\right|}
@@ -74,28 +80,40 @@
 \newcommand{\projection}[2]{ \frac{\left({#1}, \, {#2}\right)}{\left({#2}, {#2}\right)} {#2}}
 \newcommand{\flight}{\hat{\boldsymbol{\Omega}}}
 
+%\renewcommand*{\HyperDestNameFilter}[1]{#1-\thechapter}
+\renewcommand*{\HyperDestNameFilter}[1]{%
+  \ifnum\value{chapter}>0
+    #1-\thechapter%
+  \else
+    #1%
+  \fi
+}
+
+\usepackage{bookmark}
+
 \begin{document}
 
+\selectlanguage{english}
+	
 %----------------------------------------------------------------------------------------
 %	TITLE PAGE
 %----------------------------------------------------------------------------------------
 
-% \titlepage % Output the title page
-% 	%{\includegraphics[width=\paperwidth]{background.pdf}} % Code to output the background image, which should be the same dimensions as the paper to fill the page entirely; leave empty for no background image
-% 	{ % Title(s) and author(s)
-% 		\centering\sffamily % Font styling
-% 		{\Huge\bfseries Exploring the Physical Manifestation of Humanity's Subconscious Desires\par} % Book title
-% 		\vspace{16pt} % Vertical whitespace
-% 		{\LARGE A Practical Guide\par} % Subtitle
-% 		\vspace{24pt} % Vertical whitespace
-% 		{\huge\bfseries Goro Akechi\par} % Author name
-% 	}
+% Set the background image properties
+\AddToHookNext{shipout/background}{
+  \begin{tikzpicture}[remember picture,overlay]
+  \node[opacity=0.4] at (18,-3) { % (current page.north east) {
+    \includegraphics[width=0.7\paperwidth]{Pictures/raggiera_polimi}
+  };
+  \end{tikzpicture}
+}
 
+\newcommand{\HRule}{\rule{\linewidth}{0.5mm}}
 
 \begin{titlepage}
 	\thispagestyle{empty}
 	
-	\begin{minipage}{0.95\textwidth}\sffamily
+	\begin{minipage}{0.95\textwidth}
 		\includegraphics[trim={1.2cm 0 0 0},clip, width=0.7\textwidth]{Pictures/02_ING_IND_INFORMAZIONE_COL_POSITIVO.eps}
 		\hfill
 		\\
@@ -129,55 +147,52 @@
 %	COPYRIGHT PAGE
 %----------------------------------------------------------------------------------------
 
-\thispagestyle{empty} % Suppress headers and footers on this page
+\newpage
+~\vfill
+\thispagestyle{empty}
 
-~\vfill % Push the text down to the bottom of the page
+%\noindent Copyright \copyright\ 2025 Stefano Riva\\ % Copyright notice
 
 \noindent \textsc{PhD Thesis, Politecnico di Milano}\\
 
-\noindent This thesis work is integrated with open-source codes and packages available at \href{https://github.com/ERMETE-Lab}{github.com/ERMETE-Lab} under the MIT license. \\ 
+\noindent This thesis work is integrated with open-source codes and packages available at \href{https://github.com/ERMETE-Lab}{github.com/ERMETE-Lab} under the MIT license. \\ % License information
 
-\noindent The thesis format has been modified from Goro Akechi's \textsc{\href{https://www.latextemplates.com/template/legrand-orange-book}{Legrand Orange Book}}, licensed under the Creative Commons Attribution-NonCommercial 4.0 License.\\ % Copyright notice
-
-\noindent \textit{October 2025} % Printing/edition date
+%\noindent \textit{Published: ...} % Printing/edition date
 
 \frontmatter
-%----------------------------------------------------------------------------------------
-%	ABSTRACT
-%----------------------------------------------------------------------------------------
+\bibliographyunit[\chapter] % bibtex
+
 \setcounter{page}{1} % Set page counter to 1
+
 \include{Chapters/abstract.tex}
 
 %----------------------------------------------------------------------------------------
 %	TABLE OF CONTENTS
 %----------------------------------------------------------------------------------------
 
-\pagestyle{empty} % Disable headers and footers for the following pages
-
-\tableofcontents % Output the table of contents
-
+\tableofcontents % Print the table of contents itself
 \listoffigures
 \listoftables
+\listofalgorithms\addcontentsline{toc}{chapter}{List of Algorithms}
 
-\pagestyle{fancy} % Enable default headers and footers again
+%-------------------------------------------------------------------------
+%	THESIS MAIN TEXT
+%-------------------------------------------------------------------------
 
-\cleardoublepage % Start the following content on a new page
-
+%\addtocontents{toc}{\vspace{1.cm}} % Add a gap in the Contents, for aesthetics
 \mainmatter % Begin numeric (1,2,3...) page numbering
 
 \chapterimage{ChapterImages/digital_twin.pdf}
-\include{Chapters/00_introduction}
+\include{Chapters/00_introduction.tex}
 
-%----------------------------------------------------------------------------------------
-%	PART 1
-%----------------------------------------------------------------------------------------
+%-------------------------------------------------------------------------
+%	THESIS Part 1: classical DDROM methods
+%-------------------------------------------------------------------------
 
-\part{Reduced Order Modelling for State Estimation}
+\partimage{Memes/SamePicture}
+\part{Reduced Order Modelling for State Estimation}{This research aims to...}
 
-\chapterimage{orange1.jpg} % Chapter heading image
-\chapterspaceabove{6.75cm} % Whitespace from the top of the page to the chapter title on chapter pages
-\chapterspacebelow{7.25cm} % Amount of vertical whitespace from the top margin to the start of the text on chapter pages
-
+%\chapterimage{rom_meme.png}
 \chapterimage{ChapterImages/rom_dragons.pdf}
 \include{Chapters/01_DDROMmethods}
 
@@ -190,76 +205,42 @@
 \chapterimage{ChapterImages/modelCorrection.pdf}
 \include{Chapters/04_model_correction}
 
+%-------------------------------------------------------------------------
+%	THESIS Part 2: SHRED framework
+%-------------------------------------------------------------------------
 
+%\partimage{Memes/Pool}
+\partimage{ChapterImages/ShredPartImage}
+\part{Shallow Recurrent Decoder networks}{This research aims ...}
 
-%----------------------------------------------------------------------------------------
-%	PART 2
-%----------------------------------------------------------------------------------------
-
-\part{Shallow Recurrent Decoders}
+%\chapterimage{Memes/Pool}
 \chapterimage{ChapterImages/shred_state_rec}
 \include{Chapters/05_shred_uq}
 
-\include{Chapters/06_shred_model_correction}
+\include{PhdThesis/Chapters/06_shred_model_correction}
 
-\stopcontents[part] % Manually stop the 'part' table of contents here so the previous Part page table of contents doesn't list the following chapters
+%-------------------------------------------------------------------------
+%	Conclusions and appendix
+%-------------------------------------------------------------------------
 
-%----------------------------------------------------------------------------------------
+\addtocontents{toc}{\vspace{0.5cm}} % Add a gap in the Contents, for aesthetics
 
-\cleardoublepage
-
+\bookmarksetup{startatroot}
 \chapterimage{ChapterImages/conclusions}
-\chapter{Conclusions and future developments}\label{cha: conclusions}
 \include{Chapters/conclusions}
 
-%----------------------------------------------------------------------------------------
-%	APPENDICES
-%----------------------------------------------------------------------------------------
-
-\chapterimage{orange1.jpg} % Chapter heading image
-\chapterspaceabove{6.75cm} % Whitespace from the top of the page to the chapter title on chapter pages
-\chapterspacebelow{7.25cm} % Amount of vertical whitespace from the top margin to the start of the text on chapter pages
-
-\begin{appendices}
-
-%------------------------------------------------
+\appendix
 
 \chapterimage{ChapterImages/pdmd_chap}
 \include{Chapters/appendix.tex}
 
-\end{appendices}
+\addtocontents{toc}{\vspace{0.5cm}} % Add a gap in the Contents, for aesthetics
 
-%----------------------------------------------------------------------------------------
+\cleardoublepage
+\backmatter
 
-%----------------------------------------------------------------------------------------
-%	BIBLIOGRAPHY
-%----------------------------------------------------------------------------------------
+\include{Chapters/biblio}
 
-\chapterimage{} % Chapter heading image
-\chapterspaceabove{2.5cm} % Whitespace from the top of the page to the chapter title on chapter pages
-\chapterspacebelow{2cm} % Amount of vertical whitespace from the top margin to the start of the text on chapter pages
-
-%------------------------------------------------
-
-\markboth{\sffamily\normalsize\bfseries Bibliography}{\sffamily\normalsize\bfseries Bibliography} % Set the page headers to display a Bibliography chapter name
-\addcontentsline{toc}{chapter}{\textcolor{ocre}{Bibliography}} % Add a Bibliography heading to the table of contents
-
-% \section*{Articles}
-% \addcontentsline{toc}{section}{Articles} % Add the Articles subheading to the table of contents
-
-% \printbibliography[heading=bibempty, type=article] % Output article bibliography entries
-
-% \section*{Books}
-% \addcontentsline{toc}{section}{Books} % Add the Books subheading to the table of contents
-
-% \printbibliography[heading=bibempty, type=book] % Output book bibliography entries
-
-% \section*{Conference Proceedings}
-% \addcontentsline{toc}{section}{Conference Proceedings} % Add the Conference Proceedings subheading to the table of contents
-
-% \printbibliography[heading=bibempty, type=inproceedings] % Output book bibliography entries
-
-\printbibliography[heading=bibempty] % Output all bibliography entries without specific heading
-
+\include{Chapters/ringraziamenti.tex}
 
 \end{document}

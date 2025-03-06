@@ -77,20 +77,20 @@ in which the parametric (including the temporal dynamics) is embedded in the coe
 
 It is important to ask ourselves how well the solution manifold $\mathcal{U}$ can be approximated by a finite-dimensional subspace of prescribed dimension. This question can be answered introducing the concept of \textit{Kolmogorov $n-$width} \cite{bachmayr_kolmogorov_2016, bachmayr_kolmogorov_2017}.
 
-\begin{definition}[Kolmogorov $n$-width]
-    Let $\mathcal{U}$ be a subset of some Banach (or Hilbert) Space $\mathcal{X}$ and let $X_n$ be a generic $n$-dimensional subset of $\mathcal{X}$. Let us define the distance between an element $x\in\mathcal{X}$ and $X_n$ as
-    \begin{equation*}
-        d(x;X_n)= \inf\limits_{x_n\in X_n} \norma{x-x_n}_{\mathcal{X}}
-    \end{equation*}
-    This is the best approximation of $x$ in $X_n$. We quantify the worst possible best approximation as the angle between $X_n$ and the set $\mathcal{U}$, defined as
-    \begin{equation*}
-        E(F;Y_n)= \sup\limits_{x\in F} \inf\limits_{y\in Y_n}\norma{x-y}_{\mathcal{X}}
-    \end{equation*}
-    which is also called \textit{deviation} between $X_n$ and $\mathcal{U}$.
-    The Kolmogorov $n-$width of $\mathcal{U}$ in $\mathcal{X}$ is given by
-    \begin{equation*}
-        d_n(\mathcal{U},\mathcal{X}) = \inf\limits_{Y_n} E(\mathcal{U};Y_n)
-    \end{equation*}
+\begin{definition}{Kolmogorov $n$-width}{}
+Let $\mathcal{U}$ be a subset of some Banach (or Hilbert) Space $\mathcal{X}$ and let $X_n$ be a generic $n$-dimensional subset of $\mathcal{X}$. Let us define the distance between an element $x\in\mathcal{X}$ and $X_n$ as
+\begin{equation*}
+    d(x;X_n)= \inf\limits_{x_n\in X_n} \norma{x-x_n}_{\mathcal{X}}
+\end{equation*}
+This is the best approximation of $x$ in $X_n$. We quantify the worst possible best approximation as the angle between $X_n$ and the set $\mathcal{U}$, defined as
+\begin{equation*}
+    E(F;Y_n)= \sup\limits_{x\in F} \inf\limits_{y\in Y_n}\norma{x-y}_{\mathcal{X}}
+\end{equation*}
+which is also called \textit{deviation} between $X_n$ and $\mathcal{U}$.
+The Kolmogorov $n-$width of $\mathcal{U}$ in $\mathcal{X}$ is given by
+\begin{equation*}
+    d_n(\mathcal{U},\mathcal{X}) = \inf\limits_{Y_n} E(\mathcal{U};Y_n)
+\end{equation*}
 \end{definition}
 This $n-$width thus measures to what extent the space $\mathcal{U}$ can be approximated by a $n-$dimensional subspace of $\mathcal{X}$. The main idea behind reduced basis methods relies on the possibility to suitably describe the function of the manifold as a linear combination of a few elements, Eq. \eqref{eqn: chap02-rom-linear-exp}: the notion of Kolmogorov $n-$width allows to see to what extent this approximation is good.
 
@@ -103,7 +103,7 @@ Let $\mathcal{U}'$ be the dual space of and Hilbert space $\mathcal{U}$, represe
 
 A key theorem in functional analysis allows the connection between elements of the dual space $\mathcal{U}'$ and the elemnents of the $\mathcal{U}$: this is Riesz representation theorem \cite{salsa_partial_2016}
 
-\begin{theorem}[Riesz Representation]
+\begin{theo}{Riesz Representation}{}
 Let $\mathcal{U}$ an Hilbert space and $\mathcal{U}'$ its dual, endowed with proper norms. Then, $\forall v\in\mathcal{U}'$ there exists uniquely $g\in\mathcal{U}$ s.t.
     \begin{equation*}
         \scalarprod{g}{\varphi}_\mathcal{U}=v(\varphi)\qquad\qquad \forall \varphi\in\mathcal{U}
@@ -112,7 +112,7 @@ Let $\mathcal{U}$ an Hilbert space and $\mathcal{U}'$ its dual, endowed with pro
 $g$ is the Riesz representation $\mathcal{R}$ of the functional $v$, i.e. $\mathcal{R}v = g$.
 
 Moreover, there is an equivalence between the norms, i.e. $\norma{g}_{\mathcal{U}} = \norma{v}_{\mathcal{U}'}$.
-\end{theorem}
+\end{theo}
 
 This theorem will be used later in the chapter when the Parameterised-Background Data-Weak (PBDW) \cite{maday_parameterized-background_2014, taddei_model_2016} will be presented.
 
@@ -140,7 +140,7 @@ This is the mathematical representation of the measurements procedure: let $y_m$
 
 Two significant cases to analyse are the ones where $\mathcal{U}\subset L^2$ or $\mathcal{U}\subset H^1$, since they describes a wide range of functional spaces in which the solution of parametric PDEs lives.
 
-\begin{definition}[Riesz Representation in $L^2$]
+\begin{definition}{Riesz Representation in $L^2$}{}
 Let $\mathcal{U}\subset L^2$, endowed with the inner product in $L^2$, i.e. 
 \begin{equation*}
     	\scalarprod{u_1}{u_2}_{L^2(\Omega)} = \int_\Omega u_1\cdot u_2\,d\Omega \qquad\qquad \forall u_1, u_2\in L^2
@@ -155,7 +155,7 @@ The Riesz representation of the sensor $v\in\mathcal{U}'$ is
 The solution of this weak form is simply: $g \equiv \mathcal{K}\left(\|\vec{x}-\vec{x}_m\|_2, s\right)$. This fact imposes also that the representation are normalised as the kernel function, i.e. $\norma{g}_{L^1}=1$.
 \end{definition}
 
-\begin{definition}[Riesz Representation in $H^1$]
+\begin{definition}{Riesz Representation in $H^1$}{}
 Let $\mathcal{U}\subset H^1$, endowed with the inner product in $H^1$, i.e. 
 \begin{equation*}
     	\scalarprod{u_1}{u_2}_{H^1(\Omega)} = \int_\Omega \nabla u_1\cdot \nabla u_2\,d\Omega +\int_\Omega u_1\cdot u_2\,d\Omega \qquad\qquad \forall u_1, u_2\in H^1
@@ -242,7 +242,7 @@ in which $\vec{u}_k = \vec{u}(\boldsymbol{\mu}_k)$. Each column represents a hig
 
 The Singular Value Decomposition provides a unique matrix decomposition for any complex-valued matrix.
 
-\begin{definition}[Singular Value Decomposition]
+\begin{definition}{Singular Value Decomposition}{}
     Let $\mathbb{S}\in\mathbb{C}^{\mathcal{N}_h\times N_s}$ be a complex matrix, there exist two matrices
     \begin{equation*}
         \mathbb{U} = \left[\boldsymbol{\varphi}_1, \dots, \boldsymbol{\varphi}_{\mathcal{N}_h}\right]\in\mathbb{C}^{{\mathcal{N}_h}\times {\mathcal{N}_h}} \qquad
@@ -295,7 +295,7 @@ the data matrix $\mathbb{S}$, and the truncated SVD basis $\widetilde{\mathbb{U}
 
 Moreover, the SVD comes also with another important property related to the energy captured by the truncation: the partial sum, till $k\leq r$, captures as much of \textit{energy} of the matrix $\mathbb{S}$ and the SVD basis represents the optimal rank-$r$ approximation of $\mathbb{S}$ in $l^2$-sense as a consequence of the Schmid-Eckart-Young theorem \cite{eckart_approximation_1936, quarteroni_reduced_2015, brunton_data-driven_2022}.
 
-\begin{theorem}[Schmidt-Eckart-Young]
+\begin{theo}{Schmidt-Eckart-Young}{}
 The optimal rank-$r$ approximation to $\mathbb{S}$, in a least-squares sense, is given by the rank-$r$ SVD truncation $\widetilde{\mathbb{U}} \widetilde{\Sigma}\widetilde{\mathbb{V}}^*$:
 
 \begin{equation*}
@@ -305,7 +305,7 @@ in which $\norma{\mathbb{A}}_F = \sqrt{\sum_{i=1}^{\mathcal{N}_h}\sum_{j=1}^{N_s
 \begin{equation*}
     \norma{\mathbb{S} - \widetilde{\mathbb{U}} \widetilde{\Sigma}\widetilde{\mathbb{V}}^*}_F^2 = \sum_{k=r+1}^{\mathcal{N}_s}\sigma_k^2
 \end{equation*}
-\end{theorem}\label{theo: Schmidt-Eckart-Young}
+\end{theo}\label{theo: Schmidt-Eckart-Young}
 
 From the theoretical stand-point, the singular values can be linked to the Kolmogorov $n$-width describing the possibility of approximation manifold with linear subspaces \cite{bachmayr_kolmogorov_2016, bachmayr_kolmogorov_2017}. This expression allows for a more in-depth interpretation of the discarded information: considering a fluid dynamics analogy, being the columns of $\mathbb{S}$ as the velocity field, this error can represent the fraction of kinetic energy that is missing in the approximation of the snapshot matrix \cite{sirovich_turbulence_1987-1, sirovich_turbulence_1987-2, sirovich_turbulence_1987-3}; this is way the SVD can be used to study the turbulence structures from large scales (characterised by high energy) to smaller scales \cite{davidson_turbulence_2015}.
 
@@ -374,6 +374,25 @@ where $\boldsymbol{\eta}_k\in\mathbb{C}^{N_s}$ is the corresponding eigenvector 
 \begin{equation*}
     \scalarprod{\varphi_n}{\varphi_m}_{L^2}=\delta_{nm}\qquad\qquad n,m = 1,\dots, r
 \end{equation*}
+
+\begin{comment}
+\begin{FancyProof}{}
+ IIn order to prove this, the definition of the POD modes is needed; by writing the inner product between two basis functions
+\begin{equation*}
+        \scalarprod{\varphi_n}{\varphi_m}_{L^2} = \scalarprod{\frac{1}{\sqrt{\lambda_n}}\sum_{i=1}^{N_s} \eta_{n,i} u_i(\vec{x})}{\frac{1}{\sqrt{\lambda_m}}\sum_{j=1}^{N_s} \eta_{m,j} u_j(\vec{x})}_{L^2}
+\end{equation*}
+Then, the bilinearity of the scalar product can be used
+\begin{equation*}
+\begin{split}
+    \scalarprod{\varphi_n}{\varphi_m}_{L^2} &= \frac{1}{\sqrt{\lambda_n\cdot \lambda_m}}\sum_{i=1}^{N_s} \sum_{j=1}^{N_s}\eta_{n,i}\eta_{m,j} \scalarprod{u_i(\vec{x})}{ u_j(\vec{x})}_{L^2}\\
+    &=\frac{1}{\sqrt{\lambda_n\cdot \lambda_m}}\sum_{i=1}^{N_s} \sum_{j=1}^{N_s}\eta_{n,i}\eta_{m,j}\mathbb{C}_{ij}=\frac{1}{\sqrt{\lambda_n\cdot \lambda_m}}\boldsymbol{\eta}_n^T\,C\,\boldsymbol{\eta}_m\\
+    &=\frac{\lambda_m}{\sqrt{\lambda_n\cdot \lambda_m}}\boldsymbol{\eta}_n^T\,\boldsymbol{\eta}_m
+    =\sqrt{\frac{\lambda_m}{\lambda_n}}\delta_{nm}
+    \end{split}
+\end{equation*}
+in which the definition of $\mathbb{C}$ and the property of the eigenvalues has been used.
+\end{FancyProof}
+\end{comment}
 
 The reduced basis functions incorporate most of the energy of the original solution \cite{berkooz_proper_1993, cordier_proper_2008}.
 In the end, it can be demonstrated that the space spanned by the POD basis is optimal in $L^2-$sense, because it minimizes the energy norm $\norma{\cdot}_{L^2(\Omega)}$ of the error \cite{quarteroni_reduced_2015, volkwein2012}
@@ -497,7 +516,7 @@ To briefly summarised the underlying idea of the GEIM main loop: at each time st
 
 This greedy procedure embeds important properties of uniqueness and well-posedness: in fact, each matrix $\mathbb{B}^{(m-1)}$, or simply $\mathbb{B}$, is lower triangular with unit diagonal which assures it to be invertible; hence, the interpolation procedure is unique \cite{maday_generalized_2013, maday_convergence_2016}. Moreover, the interpolation error is proved to be bounded by the Lebesgue constant due to the following theorem \cite{maday_convergence_2016}.
 
-\begin{theorem}[GEIM \textit{a-priori} Error Bounds]
+\begin{theo}{GEIM \textit{a-priori} Error Bounds}{}
 For any $u\in\mathcal{U}$, the interpolation error satisfies
 \begin{equation*}
     \norma{u-\mathcal{I}_{M}[u]}_{L^\infty(\Omega)}\leq \left(1+\Lambda_M\right) \inf\limits_{\psi_M\in X_M}\norma{u-\psi_M}_{L^\infty(\Omega)}
@@ -507,7 +526,7 @@ where the last term is known as the best fit of $u$ by $M$ elements in $X_M$ and
  \Lambda_M = \sup\limits_{\varphi\in\mathcal{U}} \frac{\norma{\mathcal{I}_M[\varphi]}_{L^2(\Omega)}}{\norma{\varphi}_{L^2(\Omega)}}
 \end{equation*}
 which can be bounded with a very pessimistic bound $\Lambda_M \leq 2^{M-1}\,\max\limits_{i\in[1,M]}\norma{q_i}_{L^2(\Omega)}$.
-\end{theorem}
+\end{theo}
 
 These results hold for $\mathcal{U}$ as Banach space, hence they are more general; however, since Hilbert spaces are the ones considered (recall that $\mathcal{U}\subset L^2$), a better estimation of $\Lambda_M$ can be introduced. Let $g_j$ be the Riesz representation in $L^2(\Omega)$ of the magic sensors $v_j$: by construction, the sensors are linearly independent and so are their Riesz representations. In this context, the GEIM algorithm can be seen as an oblique projection on $X_M$ \cite{maday_generalized_2015} and subsequently the Lebesgue constant can be computed as the solution of an \textit{inf-sup} problem
 \begin{equation}
@@ -624,7 +643,7 @@ The term $\beta_{N,M}$ is known as the \textit{inf-sup} constant, and it is dire
 \end{equation}
 which comes with a very important property: it's a non-decreasing function of $N$ and a non-increasing function of $M$; furthermore $\beta_{N,M} = 0$ if $N>M$ \cite{maday_parameterized-background_2014}.
 
-\begin{theorem}[\textit{Inf-Sup} constant calculation]
+\begin{theo}{\textit{Inf-Sup} constant calculation}{}
 The inf-sup constant $\beta_{N,M}$ is the square root of the minimum eigenvalue of the following problem
 \begin{equation*}
     \mathbb{K}^T\mathbb{A}^{-1}\mathbb{K}\vec{z}_n = \lambda_n \mathbb{Z}\vec{z}_n \qquad\qquad n = 1, \dots N
@@ -637,7 +656,7 @@ where the matrices $\mathbb{A} \in\mathbb{R}^{M\times M}, \mathbb{K} \in\mathbb{
       \mathbb{Z}_{nn'} &= \left(\zeta_n,\zeta_{n'}\right)_{\mathcal{U}}
     \end{split}
 \end{equation*}
-\end{theorem}
+\end{theo}
 
 This constant is directly used within the SGreedy algorithm \ref{Algo: SGREEDY}.
 
@@ -720,3 +739,12 @@ The package pyforce comprises 3 subpackages: \textit{offline}, \textit{online} a
 Open-source software plays a crucial role in advancing scientific research by fostering transparency, and reproducibility. By making computational tools publicly available, researchers can validate results, build upon existing work, and accelerate innovation across disciplines \cite{hoffman_oss2024}. In particular, the open-source nature of \textit{pyforce} aligns with the principles of open science, enabling a broader scientific community to access, modify, and contribute to its development.
 
 ... aggiungere esempietto sulla cavity?
+
+\clearpage
+
+% bibtex
+\renewcommand\bibname{Chapter Bibliography}
+\putbib
+
+% biblatex
+%\printbibliography[title={Chapter References}, heading=subbibintoc]
