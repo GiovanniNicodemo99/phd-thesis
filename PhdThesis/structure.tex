@@ -114,7 +114,6 @@
 
 \usepackage{amsmath,amsfonts,amssymb,amsthm} % For math equations, theorems, symbols, etc
 
-\usepackage{cleveref}
 \usepackage[most]{tcolorbox}
 \newtcbtheorem[number within = chapter]{theo}{Theorem}{
   enhanced,
@@ -301,31 +300,96 @@
 \newcommand{\partimage}[1]{\renewcommand{\thepartimage}{#1}} % Command to set part image
 \newcommand{\partquote}[1]{\textit{#1}} % Command to set part quote or abstract
 
-% Numbered parts with custom design
-% Numbered parts with custom design
-\renewcommand{\part}[2]{ % #1 is the part title, #2 is the quote or abstract
-  \cleardoublepage
-  \stepcounter{part}
-  \thispagestyle{empty} % Removes header and footer on the part page
-  
-  % Hyperref anchor for navigation
-  \phantomsection
-  \addcontentsline{toc}{part}{\protect\numberline{}Part \thepart: #1} 
+\newcommand{\outputpartpage}[2]{%
+    \cleardoublepage
+    \thispagestyle{empty}
+    \begin{tikzpicture}[remember picture, overlay]
+        % Background color
+        \node[anchor=center, rectangle, fill=bluePolimi!20, inner sep=0pt, 
+              minimum height=\paperheight, minimum width=\paperwidth] 
+              at (current page.center) {}; 
 
-  {\centering \normalfont
-    \begin{tikzpicture}[remember picture,overlay]
-      % Background image with rounded corners
-      \node[anchor=north,inner sep=0pt, fill opacity = 0.8] (img) at (current page.north) 
-        {\includegraphics[height = 0.4\paperheight]{\thepartimage}};
-      % Title box below the image
-      \node[rounded corners=20pt,fill=bluePolimi!10,text opacity=0.85,draw=bluePolimi,
-            draw opacity=1,line width=1.5pt,fill opacity=.6,inner sep=12pt] 
-        at ([yshift=-3cm]img.south) 
-        {\huge\bfseries\textcolor{black}{Part \thepart: #1}};
-      % Quote or abstract below the title
+        % Part number (scaled instead of direct 220pt font size)
+        \node[anchor=north west, inner sep=0pt, xshift=2cm, yshift=-2cm] 
+              at (current page.north west) 
+              {\bfseries\textcolor{bluePolimi!40}{\scalebox{5}{#1}}}; 
+
+        % Part title (30pt with lmodern support)
+        \node[anchor=north east, inner sep=0pt, xshift=-2cm, text width = 0.7\linewidth, yshift=-2cm] 
+              at (current page.north east) 
+              {\fontsize{25pt}{25pt}\selectfont\bfseries\textcolor{bluePolimi}{\strut #2}}; 
+
+        % Mini table of contents
+        \node[anchor=south east, inner sep=0pt, xshift=-2cm, yshift=2cm] 
+              at (current page.south east) 
+              { 
+                \parbox[t][][t]{0.85\linewidth}{ 
+                    \printcontents[part]{l}{0}{\setcounter{tocdepth}{1}}
+                }
+              };
     \end{tikzpicture}
-    \vspace{14cm} 
-    \quotation{\partquote{#2}}
-  }
 }
 
+% Wrapper command to fix illegal parameter issue
+\newcommand{\custompart}[1]{\outputpartpage{\thepart}{#1}}
+
+% Customizing \part using titlesec
+\titleformat{\part}[display]
+  {\startcontents[part] \relax} % Ensure contents list is started
+  {} % No explicit label format
+  {0pt} % Space between label and title
+  {\custompart} % Use the wrapper function
+
+
+
+%%%% TABLE OF CONTENTS STYLE
+
+% Styling for numbered parts in ToC
+\newcommand{\tocentrypartnumbered}[1]{%
+    \setlength\fboxsep{0pt}
+    \contentslabel[%
+        \colorbox{bluePolimi!20}{\strut\parbox[c][.7cm]{1.1cm}{\color{bluePolimi!70}\Large\bfseries\centering\thecontentslabel}}
+        \hspace{4pt}
+        \colorbox{bluePolimi!40}{\strut\parbox[c][.7cm]{\linewidth-1.25cm}{\centering\Large #1}}
+    ]{1.25cm}
+}
+
+% Styling for unnumbered parts in ToC
+\newcommand{\tocentrypartunnumbered}[1]{%
+    \setlength\fboxsep{0pt}
+    \contentslabel[%
+        \colorbox{bluePolimi!40}{\strut\parbox[c][.7cm]{\linewidth}{\centering\Large #1}}
+    ]{1.25cm}
+}
+
+\titlecontents{part}
+    [1.25cm]
+    {\addvspace{20pt}\Large\bfseries\hypersetup{linkcolor=black}}
+    {\tocentrypartnumbered}
+    {\tocentrypartunnumbered}
+    {}
+    []
+
+\titlecontents{chapter}
+    [1.25cm]
+    {\addvspace{12pt}\large\bfseries\hypersetup{linkcolor=bluePolimi}}
+    {\color{bluePolimi}\contentslabel[\Large\thecontentslabel]{1.25cm}}
+    {}
+    {\color{bluePolimi!60}\normalsize\;\titlerule*[6pt]{.}\;\color{bluePolimi}\thecontentspage}
+    []
+
+\titlecontents{section}
+    [1.25cm]
+    {\addvspace{3pt}\bfseries}
+    {\contentslabel[\thecontentslabel]{1.25cm}}
+    {}
+    {~{\normalfont\titlerule*[6pt]{.}}~\thecontentspage}
+    []
+
+\titlecontents{subsection}
+    [1.25cm]
+    {\addvspace{1pt}\small}
+    {\contentslabel[\thecontentslabel]{1.25cm}}
+    {}
+    {~\titlerule*[6pt]{.}~\thecontentspage}
+    []

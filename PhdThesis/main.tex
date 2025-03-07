@@ -38,16 +38,14 @@
 % BIBTEX
 \apptocmd{\thebibliography}{\csname phantomsection\endcsname\addcontentsline{toc}{chapter}{\bibname}}{}{}
 
-\usepackage[sort&compress,sectionbib, numbers]{natbib}
-\usepackage[globalcitecopy]{bibunits}
+%\usepackage[sort&compress,sectionbib, numbers]{natbib}
+%\usepackage[globalcitecopy]{bibunits}
 
-\defaultbibliographystyle{mybibstyle}
-\defaultbibliography{bibliography_phd}
+%\defaultbibliographystyle{mybibstyle}
+%\defaultbibliography{bibliography_phd}
 
 %Add bib to toc contents
 \usepackage[nottoc]{tocbibind}
-
-\usepackage[colorlinks=true,linkcolor=black,anchorcolor=black,citecolor=red,filecolor=black,menucolor=black,runcolor=black,urlcolor=blue]{hyperref} % references
 
 \input{structure} % Insert the commands.tex file which contains the majority of the structure behind the template
 
@@ -80,16 +78,8 @@
 \newcommand{\projection}[2]{ \frac{\left({#1}, \, {#2}\right)}{\left({#2}, {#2}\right)} {#2}}
 \newcommand{\flight}{\hat{\boldsymbol{\Omega}}}
 
-%\renewcommand*{\HyperDestNameFilter}[1]{#1-\thechapter}
-\renewcommand*{\HyperDestNameFilter}[1]{%
-  \ifnum\value{chapter}>0
-    #1-\thechapter%
-  \else
-    #1%
-  \fi
-}
 
-\usepackage{bookmark}
+\usepackage[colorlinks=true,linkcolor=black,anchorcolor=black,citecolor=red,filecolor=black,menucolor=black,runcolor=black,urlcolor=blue]{hyperref} % references
 
 \begin{document}
 
@@ -160,7 +150,7 @@
 %\noindent \textit{Published: ...} % Printing/edition date
 
 \frontmatter
-\bibliographyunit[\chapter] % bibtex
+%\bibliographyunit[\chapter] % bibtex
 
 \setcounter{page}{1} % Set page counter to 1
 
@@ -189,8 +179,7 @@
 %	THESIS Part 1: classical DDROM methods
 %-------------------------------------------------------------------------
 
-\partimage{Memes/SamePicture}
-\part{Reduced Order Modelling for State Estimation}{This research aims to...}
+\part{Reduced Order Modelling for State Estimation}
 
 %\chapterimage{rom_meme.png}
 \chapterimage{ChapterImages/rom_dragons.pdf}
@@ -209,9 +198,11 @@
 %	THESIS Part 2: SHRED framework
 %-------------------------------------------------------------------------
 
+
 %\partimage{Memes/Pool}
 \partimage{ChapterImages/ShredPartImage}
-\part{Shallow Recurrent Decoder networks}{This research aims ...}
+%\part{Shallow Recurrent Decoder networks}{This research aims ...}
+\part{Shallow Recurrent Decoder networks}
 
 %\chapterimage{Memes/Pool}
 \chapterimage{ChapterImages/shred_state_rec}
@@ -219,14 +210,18 @@
 
 \include{PhdThesis/Chapters/06_shred_model_correction}
 
+\stopcontents[part]
+\cleardoublepage
+
 %-------------------------------------------------------------------------
 %	Conclusions and appendix
 %-------------------------------------------------------------------------
 
+
 \addtocontents{toc}{\vspace{0.5cm}} % Add a gap in the Contents, for aesthetics
 
-\bookmarksetup{startatroot}
 \chapterimage{ChapterImages/conclusions}
+\chapter{Conclusions and future developments}\label{cha: conclusions}
 \include{Chapters/conclusions}
 
 \appendix
