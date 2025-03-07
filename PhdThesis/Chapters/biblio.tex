@@ -3,11 +3,9 @@
 
 % bibtex
 %\bibliographyunit
-\renewcommand\bibname{$\,$}
-\chapter*{Bibliography}\addcontentsline{toc}{chapter}{Bibliography}
+\renewcommand\bibname{Bibliography}
+%\chapter*{Bibliography}
 
-\let\oldaddcontentsline\addcontentsline% Store \addcontentsline
-\renewcommand{\addcontentsline}[3]{}% Make \addcontentsline a no-op
+%\addcontentsline{toc}{chapter}{Bibliography}
 \bibliographystyle{mybibstyle}
 \bibliography{bibliography_phd}
-\let\addcontentsline\oldaddcontentsline% Restore \addcontentsline
