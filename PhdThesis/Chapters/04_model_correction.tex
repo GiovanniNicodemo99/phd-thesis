@@ -184,7 +184,7 @@ The single-physics codes for the approximated FOM are the neutronic and thermal 
 
 \begin{figure}[htbp]
     \centering
-    \includegraphics[width=1\linewidth]{PhdThesis/Pictures/Chap05_ModelBias/AMM/scheme_PODTraining.pdf}
+    \includegraphics[width=1\linewidth]{Pictures/Chap05_ModelBias/AMM/scheme_PODTraining.pdf}
     \caption{Solution scheme of the Approximated Full Order Model solution, {in which (N) is Neutronics and (TH) is Thermal Hydraulics, to generate training snapshots for DDROM}.}
     \label{fig: POD-training-aFOM}
 \end{figure}
@@ -214,7 +214,7 @@ This case study is based on the ANL11-A2 benchmark from \cite{argonne_benchmark_
 
 \begin{figure}[htbp]
     \centering
-    \includegraphics[width=0.75\linewidth]{PhdThesis/Pictures/Chap05_ModelBias/AMM/pwr2d_regions.png}
+    \includegraphics[width=0.75\linewidth]{Pictures/Chap05_ModelBias/AMM/pwr2d_regions.png}
     \caption{Regions, boundary conditions and mesh of the IAEA 2D PWR reactor.}
     \label{fig: pwr2d-regions}
 \end{figure}
@@ -239,7 +239,7 @@ The two-dimensional TWIGL reactor kinetics problem was first presented in \cite{
 
 \begin{figure}[htbp]
     \centering
-    \includegraphics[width=0.75\linewidth]{PhdThesis/Pictures/Chap05_ModelBias/AMM/twigl_regions.png}
+    \includegraphics[width=0.75\linewidth]{Pictures/Chap05_ModelBias/AMM/twigl_regions.png}
     \caption{Regions{, boundary conditions and mesh} of the TWIGL2D reactor.}
     \label{fig: twigl-regions}
 \end{figure}
@@ -296,7 +296,7 @@ The problem described in Section \ref{sec-IAEA2D-case-study} considers the time 
 
 \begin{figure}[htbp]
     \centering
-    \includegraphics[width=0.98\linewidth]{PhdThesis/Pictures/Chap05_ModelBias/AMM/aFOM_correction/ANL11A2/LinePlots_FOMvsROMvsPT.pdf}
+    \includegraphics[width=0.98\linewidth]{Pictures/Chap05_ModelBias/AMM/aFOM_correction/ANL11A2/LinePlots_FOMvsROMvsPT.pdf}
     \caption{Line plots of {the time evolution of} the power (normalised with respect to the initial steady state) and the average temperature difference with respect to initial value for the IAEA 2D PWR case.}
     \label{fig: aFOM-ANL-LinePlot}
 \end{figure}
@@ -314,7 +314,7 @@ given $|\Omega| = \int_\Omega d\Omega$ as the measure of the spatial domain.
 The output of the aFOM is much different compared to the true value of the FOM; nevertheless, the TR-GEIM and the PBDW can retrieve the correct time evolution within the confidence interval\footnote{The error bands have been assessed using the Monte-Carlo method for Uncertainty Quantification.} at 95\%. 
 \begin{figure}[htbp]
     \centering
-    \includegraphics[width=0.8\linewidth]{PhdThesis/Pictures/Chap05_ModelBias/AMM/aFOM_correction/ANL11A2/Paper_reconstruct_finalTime.png}
+    \includegraphics[width=0.8\linewidth]{Pictures/Chap05_ModelBias/AMM/aFOM_correction/ANL11A2/Paper_reconstruct_finalTime.png}
     \caption{Contour plots of the temperature, fast flux and thermal flux fields (from left to right) for FOM, TR-GEIM and PBDW at final time $t=2$ seconds, and the associated residual field for the IAEA 2D PWR case.}
     \label{fig: aFOM-ANL-Contour}
 \end{figure}
@@ -323,7 +323,7 @@ In addition to the comparison in terms of global output of interests, it is also
 
 \begin{figure}[htbp]
     \centering
-    \includegraphics[width=1.\linewidth]{PhdThesis/Pictures/Chap05_ModelBias/AMM/aFOM_correction/ANL11A2/OnlineTestError.pdf}
+    \includegraphics[width=1.\linewidth]{Pictures/Chap05_ModelBias/AMM/aFOM_correction/ANL11A2/OnlineTestError.pdf}
     \caption{Average absolute and relative error measured in $\norma{\cdot}_{L^2(\Omega)}$, as in Eq. \eqref{eqn: error-defs}, using different number of sensors $M$ for the IAEA 2D PWR case.}
     \label{fig: aFOM-ANL-OnlineTestError}
 \end{figure}
@@ -332,7 +332,7 @@ To gain generality, an assessment of the reconstruction error in terms of $E_M$ 
 
 \begin{figure}[htbp]
     \centering
-    \includegraphics[width=0.9\linewidth]{PhdThesis/Pictures/Chap05_ModelBias/AMM/aFOM_correction/ANL11A2/error_bar_plot.pdf}
+    \includegraphics[width=0.9\linewidth]{Pictures/Chap05_ModelBias/AMM/aFOM_correction/ANL11A2/error_bar_plot.pdf}
     \caption{Bar plot (log-scale) of the absolute and relative error measured in $\norma{\cdot}_{L^2(\Omega)}$ using $M_{max}=15$ for the IAEA 2D PWR case.}
     \label{fig: aFOM-ANL-BarPlot}
 \end{figure}
@@ -347,7 +347,7 @@ The number of training snapshots is $N_s = \text{dim}\left(\Xi^{\text{train}}_t\
 
 \begin{figure}[htbp]
     \centering
-    \includegraphics[width=0.98\linewidth]{PhdThesis/Pictures/Chap05_ModelBias/AMM/aFOM_correction/TWIGL/LinePlots_FOMvsROMvsPT.pdf}
+    \includegraphics[width=0.98\linewidth]{Pictures/Chap05_ModelBias/AMM/aFOM_correction/TWIGL/LinePlots_FOMvsROMvsPT.pdf}
     \caption{Line plots of {the time evolution of} the power (normalised with respect to the initial steady state) and the average temperature difference with respect to initial value for the TWIGL2D-A case, given $\gamma_{a,1} = 8.2\cdot 10^{-3}\,K^{-1}$.}
     \label{fig: aFOM-TWIGL-A-LinePlot}
 \end{figure}
@@ -356,7 +356,7 @@ At first, the output of the data-driven ROM techniques, with $M_{max}=25$ measur
 
 \begin{figure}[htbp]
     \centering
-    \includegraphics[height=0.9\textheight]{PhdThesis/Pictures/Chap05_ModelBias/AMM/aFOM_correction/TWIGL/Paper_reconstruct_finalTime_maxGamma.png}
+    \includegraphics[height=0.9\textheight]{Pictures/Chap05_ModelBias/AMM/aFOM_correction/TWIGL/Paper_reconstruct_finalTime_maxGamma.png}
     \caption{Contour plots of the temperature, fast flux and thermal flux fields (from left to right) for FOM, TR-GEIM and PBDW at final time $t= 2$ seconds, and the associated residual field for the TWIGL2D-A case for $\gamma_{a,1} = 8.2\cdot 10^{-3}\,K^{-1}$.}
     \label{fig: aFOM-TWIGL-A-Contour}
 \end{figure}
@@ -365,7 +365,7 @@ The improvement can also be observed locally in Figure \ref{fig: aFOM-TWIGL-A-Co
 
 \begin{figure}[htbp]
     \centering
-    \includegraphics[width=1.\linewidth]{PhdThesis/Pictures/Chap05_ModelBias/AMM/aFOM_correction/TWIGL/OnlineTestError.pdf}
+    \includegraphics[width=1.\linewidth]{Pictures/Chap05_ModelBias/AMM/aFOM_correction/TWIGL/OnlineTestError.pdf}
     \caption{Average absolute and relative error measured in $\norma{\cdot}_{L^2(\Omega)}$, as in Eq. \eqref{eqn: error-defs}, using different number of sensors $M$ for the TWIGL2D-A case.}
     \label{fig: aFOM-TWIGL-A-OnlineTestError}
 \end{figure}
@@ -374,7 +374,7 @@ Figure \ref{fig: aFOM-TWIGL-A-OnlineTestError} shows how the average absolute an
 
 \begin{figure}[htbp]
     \centering
-    \includegraphics[width=0.9\linewidth]{PhdThesis/Pictures/Chap05_ModelBias/AMM/aFOM_correction/TWIGL/error_bar_plot.pdf}
+    \includegraphics[width=0.9\linewidth]{Pictures/Chap05_ModelBias/AMM/aFOM_correction/TWIGL/error_bar_plot.pdf}
     \caption{Bar plot (log-scale) of the average absolute and relative error measured in $\norma{\cdot}_{L^2(\Omega)}$ using $M_{max}=25$ for the TWIGL2D-A case.}
     \label{fig: aFOM-TWIGL-A-BarPlot}
 \end{figure}
@@ -387,7 +387,7 @@ Lastly, in this section, the TWIGL2D problem, described in Section \ref{sec-TWIG
 
 \begin{figure}[htbp]
     \centering
-    \includegraphics[width=0.9\linewidth]{PhdThesis/Pictures/Chap05_ModelBias/AMM/LcFOM_correction/TWIGL/LinearisedCoupling.pdf}
+    \includegraphics[width=0.9\linewidth]{Pictures/Chap05_ModelBias/AMM/LcFOM_correction/TWIGL/LinearisedCoupling.pdf}
     \caption{Coupling functions $f_D$ and $f_a$ and their approximation for LcFOM.}
     \label{fig:lin-coupling-LcFOM}
 \end{figure}
@@ -396,7 +396,7 @@ The parameter $\boldsymbol{\mu}$ is an element of $\mathbb{R}^2$, including time
 
 \begin{figure}[htbp]
     \centering
-    \includegraphics[width=0.98\linewidth]{PhdThesis/Pictures/Chap05_ModelBias/AMM/LcFOM_correction/TWIGL/LinePlots_FOMvsROMvswFOM_D1_1.90.pdf}
+    \includegraphics[width=0.98\linewidth]{Pictures/Chap05_ModelBias/AMM/LcFOM_correction/TWIGL/LinePlots_FOMvsROMvswFOM_D1_1.90.pdf}
     \caption{Line plots of {the time evolution of} the power (normalised with respect to the initial steady state) and the average temperature difference with respect to initial value for the TWIGL2D-B case with $D_1 = 1.9\,$cm.}
     \label{fig: LcFOM-TWIGL-B-LinePlot}
 \end{figure}
@@ -405,7 +405,7 @@ Firstly, the power and the average temperature difference is plotted over time f
 
 \begin{figure}[htbp]
     \centering
-    \includegraphics[height=0.9\textheight]{PhdThesis/Pictures/Chap05_ModelBias/AMM/LcFOM_correction/TWIGL/Paper_reconstruct_finalTime_maxD1.png}
+    \includegraphics[height=0.9\textheight]{Pictures/Chap05_ModelBias/AMM/LcFOM_correction/TWIGL/Paper_reconstruct_finalTime_maxD1.png}
     \caption{Contour plots of the temperature, fast flux and thermal flux fields (from left to right) for FOM, TR-GEIM and PBDW at final time $t$, and the associated residual field for the TWIGL2D-B case for $D_1 = 1.9\,$cm.}
     \label{fig: LcFOM-TWIGL-B-Contour}
 \end{figure}
@@ -414,7 +414,7 @@ The update of the knowledge given by the data can also be observed by looking at
 
 \begin{figure}[htbp]
     \centering
-    \includegraphics[width=1.\linewidth]{PhdThesis/Pictures/Chap05_ModelBias/AMM/LcFOM_correction/TWIGL/OnlineTestError.pdf}
+    \includegraphics[width=1.\linewidth]{Pictures/Chap05_ModelBias/AMM/LcFOM_correction/TWIGL/OnlineTestError.pdf}
     \caption{Average absolute and relative error measured in $\norma{\cdot}_{L^2(\Omega)}$, as in Eq. \eqref{eqn: error-defs}, using different number of sensors $M$ for the TWIGL2D-B case.}
     \label{fig: LcFOM-TWIGL-B-OnlineTestError}
 \end{figure}
@@ -423,7 +423,7 @@ The numerical convergence of the methods can be observed in terms of the average
 
 \begin{figure}[htbp]
     \centering
-    \includegraphics[width=0.9\linewidth]{PhdThesis/Pictures/Chap05_ModelBias/AMM/LcFOM_correction/TWIGL/error_bar_plot.pdf} 
+    \includegraphics[width=0.9\linewidth]{Pictures/Chap05_ModelBias/AMM/LcFOM_correction/TWIGL/error_bar_plot.pdf} 
     \caption{Bar plot (log-scale) of the absolute and relative error measured in $\norma{\cdot}_{L^2(\Omega)}$ using $M_{max}=25$ for the TWIGL2D-B case.}
     \label{fig: LcFOM-TWIGL-B-BarPlot}
 \end{figure}

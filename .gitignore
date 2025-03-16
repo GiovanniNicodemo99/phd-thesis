@@ -16,6 +16,9 @@
 *.cb2
 .*.lb
 
+## PDF generated
+PhdThesis/main.pdf
+
 ## Intermediate documents:
 *.dvi
 *.xdv

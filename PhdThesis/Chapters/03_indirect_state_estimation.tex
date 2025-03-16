@@ -17,7 +17,7 @@ In the development of Digital Twins based on the DDROM framework, a topic of res
 
 \begin{figure}[htbp]
     \centering
-    \includegraphics[width=1\linewidth]{PhdThesis/Pictures/Chap04_IR/ir_for_mp.pdf}
+    \includegraphics[width=1\linewidth]{Pictures/Chap04_IR/ir_for_mp.pdf}
     \caption{Scheme of indirect reconstruction methodologies for Multi-Physics (MP) models of nuclear reactors: given a model able to describe the spatio-temporal behaviour of two fields $\phi_1$ and $\phi_2$ and some measurements of only $\phi_2$, a state estimation technique based on DDROM can be developed to obtain an estimate of $\phi_2$.}
     \label{fig: chap04-ir-idea}
 \end{figure}
@@ -106,7 +106,7 @@ During the offline phase, POD modes for the required fields (velocity, neutron f
 
 \begin{figure}[htbp]
     \centering
-    \includegraphics[width=0.95\linewidth]{PhdThesis/Pictures/Chap04_IR/icapp_plus/Fig09_PE_errors.pdf}
+    \includegraphics[width=0.95\linewidth]{Pictures/Chap04_IR/icapp_plus/Fig09_PE_errors.pdf}
     \caption{Absolute and Relative error on the parameter obtained by the Parameter Estimation phase using varying number of measurements.}
     \label{fig: pe-errors}
 \end{figure}
@@ -115,7 +115,7 @@ The estimation phase to find the parameter from the measurements of the temperat
 
 \begin{figure}[htbp]
     \centering
-    \includegraphics[width=1\linewidth]{PhdThesis/Pictures/Chap04_IR/icapp_plus/Fig10_qqplot_pe.pdf}
+    \includegraphics[width=1\linewidth]{Pictures/Chap04_IR/icapp_plus/Fig10_qqplot_pe.pdf}
     \caption{Q-Q plot of the PE phase for the different sensor configurations (from left to right ID, BF, BP) using 20 measurements.}
     \label{fig: pe-qqplot}
 \end{figure}
@@ -124,7 +124,7 @@ Furthermore, a fundamental underlying hypothesis of this version of the IR algor
 
 \begin{figure}[htbp]
     \centering
-    \includegraphics[width=1\linewidth]{PhdThesis/Pictures/Chap04_IR/icapp_plus/Fig11_pod_i_test_error.pdf}
+    \includegraphics[width=1\linewidth]{Pictures/Chap04_IR/icapp_plus/Fig11_pod_i_test_error.pdf}
     \caption{Average test errors (relative) of the other fields field using POD-I, with the parameter estimated using all the sensor placement strategies.}
     \label{fig: podi-errors}
 \end{figure}
@@ -133,21 +133,21 @@ Nevertheless, it is important to analyse the reconstruction error of unobservabl
 
 \begin{figure}[htbp]
     \centering
-    \includegraphics[width=1\linewidth]{PhdThesis/Pictures/Chap04_IR/icapp_plus/Fig12_PODI_glyph_U_19.9.png}
+    \includegraphics[width=1\linewidth]{Pictures/Chap04_IR/icapp_plus/Fig12_PODI_glyph_U_19.9.png}
     \caption{Glyph plots of the velocity field and the POD-I reconstructions and the residual field for each different configuration at t=19.90 s.}
     \label{fig: glyph-u-PODI-test}
 \end{figure}
 
 \begin{figure}[htbp]
     \centering
-    \includegraphics[width=1\linewidth]{PhdThesis/Pictures/Chap04_IR/icapp_plus/Fig13_PODI_flux_19.9.png}
+    \includegraphics[width=1\linewidth]{Pictures/Chap04_IR/icapp_plus/Fig13_PODI_flux_19.9.png}
     \caption{Contour plots of the neutron flux field and the POD-I reconstructions and the residual field for each different configuration at t=19.90 s.}
     \label{fig: contour-u-PODI-test}
 \end{figure}
 
 \begin{figure}[htbp]
     \centering
-    \includegraphics[width=1\linewidth]{PhdThesis/Pictures/Chap04_IR/icapp_plus/Fig14_PODI_prec6_19.9.png}
+    \includegraphics[width=1\linewidth]{Pictures/Chap04_IR/icapp_plus/Fig14_PODI_prec6_19.9.png}
     \caption{Contour plots of the \textcolor{black}{6-th group of precursors field} and the POD-I reconstructions and the residual field for each different configuration at t=19.90 s.}
     \label{fig: contour-p-PODI-test}
 \end{figure}
@@ -189,7 +189,7 @@ In this section, the full state estimation algorithm based on Supervised Learnin
 
 \begin{figure}[htbp]
     \centering
-    \includegraphics[width=0.85\linewidth]{PhdThesis/Pictures/Chap04_IR/issnp/core_qties.pdf}
+    \includegraphics[width=0.85\linewidth]{Pictures/Chap04_IR/issnp/core_qties.pdf}
     \caption{Time evolution of the average temperature, the $z$-component of the velocity at the pump (the negative sign is related to the fact that the fluids is pushed from up to down) and the normalised core power.}
     \label{fig: core-qties}
 \end{figure}
@@ -205,7 +205,7 @@ From the overall dataset, consisting of 500 temporal instances, a train and a te
 
 \begin{figure}[htbp]
     \centering
-    \includegraphics[width=0.6\linewidth]{PhdThesis/Pictures/Chap04_IR/issnp/sensors_small.png}
+    \includegraphics[width=0.6\linewidth]{Pictures/Chap04_IR/issnp/sensors_small.png}
     \caption{Positions of the temperature sensors, selected by the GEIM algorithm.}
     \label{fig: sens-geim}
 \end{figure}
@@ -214,14 +214,14 @@ Figure \ref{fig: sens-geim} reports the first 15 temperature sensors, whose numb
 
 \begin{figure}[htpb]
     \centering
-    \includegraphics[width=1\linewidth]{PhdThesis/Pictures/Chap04_IR/issnp/geim_gpr_flux1_maps.pdf}
+    \includegraphics[width=1\linewidth]{Pictures/Chap04_IR/issnp/geim_gpr_flux1_maps.pdf}
     \caption{Maps $\vec{y}^T\rightarrow \{\alpha_n^{\phi_1}\}_{n=1}^{15}$ learnt by GPR models for the fast flux $\phi_1$.}    
     \label{fig: gpr-maps-flux1}
 \end{figure}
 
 \begin{figure}[htpb]
     \centering
-    \includegraphics[width=1\linewidth]{PhdThesis/Pictures/Chap04_IR/issnp/geim_gpr_U_maps.pdf}
+    \includegraphics[width=1\linewidth]{Pictures/Chap04_IR/issnp/geim_gpr_U_maps.pdf}
     \caption{Maps $\vec{y}^T\rightarrow \{\alpha_n^{\vec{u}}\}_{n=1}^{15}$ learnt by GPR models for the velocity $\vec{u}$.} 
     \label{fig: gpr-maps-U}
 \end{figure}
@@ -230,7 +230,7 @@ From the training temperature snapshots, the measurements $\vec{y}^T$ can be gen
 
 \begin{figure}[htbp]
     \centering
-    \includegraphics[width=1\linewidth]{PhdThesis/Pictures/Chap04_IR/issnp/podi_errors_relative.pdf}
+    \includegraphics[width=1\linewidth]{Pictures/Chap04_IR/issnp/podi_errors_relative.pdf}
     \caption{Average absolute and relative errors for each field, using POD-I with coefficients learnt by GPR, with respect to the test set.}
     \label{fig: podi-errors-ml}
 \end{figure}
@@ -250,7 +250,7 @@ given $\Xi^{\text{test}}\subset\mathcal{D}$ a subset of the parameter space with
 
 \begin{figure*}[htbp]
     \centering
-    \includegraphics[width=1\linewidth]{PhdThesis/Pictures/Chap04_IR/issnp/GPR_MISO_t_24.90_U.png}
+    \includegraphics[width=1\linewidth]{Pictures/Chap04_IR/issnp/GPR_MISO_t_24.90_U.png}
     \caption{Comparison of the contour plots of the velocity field $\vec{u}$ between the FOM, the GPR-MISO (Multiple-Input-Single-Output) and the associated residual field.}
     \label{fig: vel-pvfig-recon}
 \end{figure*}
@@ -262,10 +262,10 @@ In the end, Figure \ref{fig: vel-pvfig-recon} reports a comparison of the veloci
 
 \begin{figure}[htbp]
     \centering
-    \begin{overpic}[width=0.49\linewidth]{PhdThesis/Pictures/Chap04_IR/issnp/ir_err_comparison.pdf}
+    \begin{overpic}[width=0.49\linewidth]{Pictures/Chap04_IR/issnp/ir_err_comparison.pdf}
         \put(-7.5,50){(a)}   
         \end{overpic}
-    \begin{overpic}[width=0.49\linewidth]{PhdThesis/Pictures/Chap04_IR/issnp/ir_comparison_cputimes.pdf}
+    \begin{overpic}[width=0.49\linewidth]{Pictures/Chap04_IR/issnp/ir_comparison_cputimes.pdf}
         \put(100,50){(b)}   
         \end{overpic}
     \caption{ Comparison of the two approaches for Indirect Reconstruction: IR refers to the two-step approach of Section \ref{sec: chap04-ir-cavalleri} \cite{introini_non-intrusive_2023} and MISO-GPR to Section \ref{sec: chap04-ir-gpr}. (a) Average relative error with 15 POD modes (b) CPU times for the algorithms.}
