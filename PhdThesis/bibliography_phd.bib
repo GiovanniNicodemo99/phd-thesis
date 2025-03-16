@@ -41,6 +41,19 @@
 }
 
 
+
+@inproceedings{NUTHOS24_pDMD,
+title={{A Novel Approach for Parametric Dynamic Mode Decomposition: Application to the DYNASTY Experimental Facility}},
+author ={Riva, Stefano and Missaglia, Andrea and Introini, Carolina and Bang, In Cheol and Cammi, Antonio},
+year = {2024},
+month = {August},
+booktitle    = {The 14th International Topical Meeting on Nuclear Reactor Thermal-Hydraulics, Operation, and Safety (NUTHOS-14)},
+address     = {Vancouver, USA},
+eventdate    = {2024-08-25/2024-08-28},
+isbn = {}
+}
+
+
 @inproceedings{he_use_2011,
 	title = {Use of {Reduced}-order {Models} for {Improved} {Data} {Assimilation} within an {EnKF} {Context}},
 	url = {https://dx.doi.org/10.2118/141967-MS},
@@ -3579,21 +3592,22 @@ abstract = {A simple procedure is proposed for calculating the number of atomic 
 	file = {Constantine et al. - 2014 - Active Subspace Methods in Theory and Practice Ap.pdf:/Users/stefanoriva/Zotero/storage/D7EJ4WZV/Constantine et al. - 2014 - Active Subspace Methods in Theory and Practice Ap.pdf:application/pdf},
 }
 
-@misc{williams_sensing_2023,
-	title = {Sensing with shallow recurrent decoder networks},
-	url = {http://arxiv.org/abs/2301.12011},
-	abstract = {Sensing is a universal task in science and engineering. Downstream tasks from sensing include inferring full state estimates of a system (system identification), control decisions, and forecasting. These tasks are exceptionally challenging to achieve with limited sensors, noisy measurements, and corrupt or missing data. Existing techniques typically use current (static) sensor measurements to perform such tasks and require principled sensor placement or an abundance of randomly placed sensors. In contrast, we propose a SHallow REcurrent Decoder (SHRED) neural network structure which incorporates (i) a recurrent neural network (LSTM) to learn a latent representation of the temporal dynamics of the sensors, and (ii) a shallow decoder that learns a mapping between this latent representation and the high-dimensional state space. By explicitly accounting for the time-history, or trajectory, of the sensor measurements, SHRED enables accurate reconstructions with far fewer sensors, outperforms existing techniques when more measurements are available, and is agnostic towards sensor placement. In addition, a compressed representation of the high-dimensional state is directly obtained from sensor measurements, which provides an on-the-fly compression for modeling physical and engineering systems. Forecasting is also achieved from the sensor time-series data alone, producing an efficient paradigm for predicting temporal evolution with an exceptionally limited number of sensors. In the example cases explored, including turbulent flows, complex spatio-temporal dynamics can be characterized with exceedingly limited sensors that can be randomly placed with minimal loss of performance.},
-	language = {en},
-	urldate = {2024-05-08},
-	publisher = {arXiv},
-	author = {Williams, Jan P. and Zahn, Olivia and Kutz, J. Nathan},
-	month = jan,
-	year = {2023},
-	note = {arXiv:2301.12011 [math]},
-	keywords = {Mathematics - Dynamical Systems},
-	annote = {Comment: 11 pages, 6 figures},
-	file = {Williams et al. - 2023 - Sensing with shallow recurrent decoder networks.pdf:/Users/stefanoriva/Zotero/storage/YWGH7DRJ/Williams et al. - 2023 - Sensing with shallow recurrent decoder networks.pdf:application/pdf},
+@article{williams_sensing_2023,
+author = {Williams, Jan P.  and Zahn, Olivia  and Kutz, J. Nathan },
+title = {Sensing with shallow recurrent decoder networks},
+journal = {Proceedings of the Royal Society A: Mathematical, Physical and Engineering Sciences},
+volume = {480},
+number = {2298},
+pages = {20240054},
+year = {2024},
+doi = {10.1098/rspa.2024.0054},
+
+URL = {https://royalsocietypublishing.org/doi/abs/10.1098/rspa.2024.0054},
+eprint = {https://royalsocietypublishing.org/doi/pdf/10.1098/rspa.2024.0054}
+,
+    abstract = { Sensing is a universal task in science and engineering. Downstream tasks from sensing include inferring full-state estimates of a system (system identification), control decisions and forecasting. We propose a shallow recurrent decoder (SHRED) neural network structure for sensing, which incorporates (i) a recurrent neural network to learn a latent representation of the temporal dynamics of the sensors and (ii) a shallow decoder that learns a mapping between this latent representation and the high-dimensional state space. SHRED enables accurate reconstructions with far fewer sensors, outperforms existing techniques when more measurements are available and is more robust to random sensor placements. In the example cases explored, complex spatio-temporal dynamics are characterized by exceedingly limited sensors that can be randomly placed with minimal loss of performance. }
 }
+
 
 @article{erichson_shallow_2020,
 	title = {Shallow neural networks for fluid flow reconstruction with limited sensors},
@@ -3686,21 +3700,27 @@ abstract = {A simple procedure is proposed for calculating the number of atomic 
 }
 
 
-@misc{ebers_leveraging_2023,
-	title = {Leveraging arbitrary mobile sensor trajectories with shallow recurrent decoder networks for full-state reconstruction},
-	url = {http://arxiv.org/abs/2307.11793},
-	doi = {10.48550/arXiv.2307.11793},
-	abstract = {Sensing is one of the most fundamental tasks for the monitoring, forecasting and control of complex, spatio-temporal systems. In many applications, a limited number of sensors are mobile and move with the dynamics, with examples including wearable technology, ocean monitoring buoys, and weather balloons. In these dynamic systems (without regions of statistical-independence), the measurement time history encodes a significant amount of information that can be extracted for critical tasks. Most model-free sensing paradigms aim to map current sparse sensor measurements to the high-dimensional state space, ignoring the time-history all together. Using modern deep learning architectures, we show that a sequence-to-vector model, such as an LSTM (long, short-term memory) network, with a decoder network, dynamic trajectory information can be mapped to full state-space estimates. Indeed, we demonstrate that by leveraging mobile sensor trajectories with shallow recurrent decoder networks, we can train the network (i) to accurately reconstruct the full state space using arbitrary dynamical trajectories of the sensors, (ii) the architecture reduces the variance of the mean-square error of the reconstruction error in comparison with immobile sensors, and (iii) the architecture also allows for rapid generalization (parameterization of dynamics) for data outside the training set. Moreover, the path of the sensor can be chosen arbitrarily, provided training data for the spatial trajectory of the sensor is available. The exceptional performance of the network architecture is demonstrated on three applications: turbulent flows, global sea-surface temperature data, and human movement biomechanics.},
-	urldate = {2024-05-27},
-	publisher = {arXiv},
-	author = {Ebers, Megan R. and Williams, Jan P. and Steele, Katherine M. and Kutz, J. Nathan},
-	month = jul,
-	year = {2023},
-	note = {arXiv:2307.11793 [cs, math]},
-	keywords = {Computer Science - Machine Learning, Mathematics - Dynamical Systems},
-	annote = {Comment: 11 pages, 5 figures, 2 tables},
-	file = {arXiv Fulltext PDF:/Users/stefanoriva/Zotero/storage/59GDPSGP/Ebers et al. - 2023 - Leveraging arbitrary mobile sensor trajectories wi.pdf:application/pdf;arXiv.org Snapshot:/Users/stefanoriva/Zotero/storage/DHGULTHD/2307.html:text/html},
+@article{ebers_leveraging_2023,
+
+  author={Ebers, Megan R. and Williams, Jan P. and Steele, Katherine M. and Nathan Kutz, J.},
+
+  journal={IEEE Access}, 
+
+  title={Leveraging Arbitrary Mobile Sensor Trajectories With Shallow Recurrent Decoder Networks for Full-State Reconstruction}, 
+
+  year={2024},
+
+  volume={12},
+
+  number={},
+
+  pages={97428-97439},
+
+  keywords={Robot sensing systems;Trajectory;Ocean temperature;Sea measurements;Temperature sensors;Decoding;Temperature distribution;Dynamical systems;Machine learning;State-space methods;Dynamical systems;machine learning;mobile sensors;state estimation},
+
+  doi={10.1109/ACCESS.2024.3423679}
 }
+
 
 @misc{kutz_shallow_2024,
 	title = {Shallow {Recurrent} {Decoder} for {Reduced} {Order} {Modeling} of {Plasma} {Dynamics}},
@@ -4432,6 +4452,23 @@ keywords = {Nonlinear mappings, Operator regression, Deep learning, DeepONet, FN
 abstract = {Neural operators can learn nonlinear mappings between function spaces and offer a new simulation paradigm for real-time prediction of complex dynamics for realistic diverse applications as well as for system identification in science and engineering. Herein, we investigate the performance of two neural operators, which have shown promising results so far, and we develop new practical extensions that will make them more accurate and robust and importantly more suitable for industrial-complexity applications. The first neural operator, DeepONet, was published in 2019 (Lu et al., 2019), and its original architecture was based on the universal approximation theorem of Chen & Chen (1995). The second one, named Fourier Neural Operator or FNO, was published in 2020 (Li et al., 2020), and it is based on parameterizing the integral kernel in the Fourier space. DeepONet is represented by a summation of products of neural networks (NNs), corresponding to the branch NN for the input function and the trunk NN for the output function; both NNs are general architectures, e.g., the branch NN can be replaced with a CNN or a ResNet. According to Kovachki et al. (2021), FNO in its continuous form can be viewed conceptually as a DeepONet with a specific architecture of the branch NN and a trunk NN represented by a trigonometric basis. In order to compare FNO with DeepONet computationally for realistic setups, we develop several extensions of FNO that can deal with complex geometric domains as well as mappings where the input and output function spaces are of different dimensions. We also develop an extended DeepONet with special features that provide inductive bias and accelerate training, and we present a faster implementation of DeepONet with cost comparable to the computational cost of FNO, which is based on the Fast Fourier Transform. We consider 16 different benchmarks to demonstrate the relative performance of the two neural operators, including instability wave analysis in hypersonic boundary layers, prediction of the vorticity field of a flapping airfoil, porous media simulations in complex-geometry domains, etc. We follow the guiding principles of FAIR (Findability, Accessibility, Interoperability, and Reusability) for scientific data management and stewardship. The performance of DeepONet and FNO is comparable for relatively simple settings, but for complex geometries the performance of FNO deteriorates greatly. We also compare theoretically the two neural operators and obtain similar error estimates for DeepONet and FNO under the same regularity assumptions.}
 }
 
+@misc{introini_models_2025,
+	title = {From {Models} {To} {Experiments}: {Shallow} {Recurrent} {Decoder} {Networks} on the {DYNASTY} {Experimental} {Facility}},
+	shorttitle = {From {Models} {To} {Experiments}},
+	url = {http://arxiv.org/abs/2503.08907},
+	doi = {10.48550/arXiv.2503.08907},
+	abstract = {The Shallow Recurrent Decoder networks are a novel paradigm recently introduced for state estimation, combining sparse observations with high-dimensional model data. This architecture features important advantages compared to standard data-driven methods including: the ability to use only three sensors (even randomly selected) for reconstructing the entire dynamics of a physical system; the ability to train on compressed data spanned by a reduced basis; the ability to measure a single field variable (easy to measure) and reconstruct coupled spatio-temporal fields that are not observable and minimal hyper-parameter tuning. This approach has been verified on different test cases within different fields including nuclear reactors, even though an application to a real experimental facility, adopting the employment of in-situ observed quantities, is missing. This work aims to fill this gap by applying the Shallow Recurrent Decoder architecture to the DYNASTY facility, built at Politecnico di Milano, which studies the natural circulation established by internally heated fluids for Generation IV applications, especially in the case of Circulating Fuel reactors. The RELAP5 code is used to generate the high-fidelity data, and temperature measurements extracted by the facility are used as input for the state estimation. The results of this work will provide a validation of the Shallow Recurrent Decoder architecture to engineering systems, showing the capabilities of this approach to provide and accurate state estimation.},
+	language = {en},
+	urldate = {2025-03-13},
+	publisher = {arXiv},
+	author = {Introini, Carolina and Riva, Stefano and Kutz, J. Nathan and Cammi, Antonio},
+	month = mar,
+	year = {2025},
+	note = {arXiv:2503.08907 [cs]},
+	keywords = {Computer Science - Machine Learning, Physics - Computational Physics, Physics - Fluid Dynamics},
+	file = {PDF:/Users/sriva/Zotero/storage/LA7428IV/Introini et al. - 2025 - From Models To Experiments Shallow Recurrent Decoder Networks on the DYNASTY Experimental Facility.pdf:application/pdf},
+}
+
 @misc{riva2024robuststateestimationpartial,
       title={Robust State Estimation from Partial Out-Core Measurements with Shallow Recurrent Decoder for Nuclear Reactors}, 
       author={Stefano Riva and Carolina Introini and Antonio Cammi and J. Nathan Kutz},
@@ -4443,13 +4480,20 @@ abstract = {Neural operators can learn nonlinear mappings between function space
 }
 
 @misc{riva2025_parametricMSFR,
-      title={Towards Efficient Parametric State Estimation in Circulating Fuel Reactors with Shallow Recurrent Decoder Networks}, 
-      author={Stefano Riva and Carolina Introini and Antonio Cammi and J. Nathan Kutz},
-      year={2025},
-      eprint={...},
-      archivePrefix={arXiv},
-      primaryClass={...},
-      url={https://arxiv.org/abs/...}, 
+	title = {Towards {Efficient} {Parametric} {State} {Estimation} in {Circulating} {Fuel} {Reactors} with {Shallow} {Recurrent} {Decoder} {Networks}},
+	url = {http://arxiv.org/abs/2503.08904},
+	doi = {10.48550/arXiv.2503.08904},
+	abstract = {The recent developments in data-driven methods have paved the way to new methodologies to provide accurate state reconstruction of engineering systems; nuclear reactors represent particularly challenging applications for this task due to the complexity of the strongly coupled physics involved and the extremely harsh and hostile environments, especially for new technologies such as Generation-IV reactors. Data-driven techniques can combine different sources of information, including computational proxy models and local noisy measurements on the system, to robustly estimate the state. This work leverages the novel Shallow Recurrent Decoder architecture to infer the entire state vector (including neutron fluxes, precursors concentrations, temperature, pressure and velocity) of a reactor from three out-of-core time-series neutron flux measurements alone. In particular, this work extends the standard architecture to treat parametric time-series data, ensuring the possibility of investigating different accidental scenarios and showing the capabilities of this approach to provide an accurate state estimation in various operating conditions. This paper considers as a test case the Molten Salt Fast Reactor (MSFR), a Generation-IV reactor concept, characterised by strong coupling between the neutronics and the thermal hydraulics due to the liquid nature of the fuel. The promising results of this work are further strengthened by the possibility of quantifying the uncertainty associated with the state estimation, due to the considerably low training cost. The accurate reconstruction of every characteristic field in real-time makes this approach suitable for monitoring and control purposes in the framework of a reactor digital twin.},
+	language = {en},
+	urldate = {2025-03-13},
+	publisher = {arXiv},
+	author = {Riva, Stefano and Introini, Carolina and Kutz, J. Nathan and Cammi, Antonio},
+	month = mar,
+	year = {2025},
+	note = {arXiv:2503.08904 [cs]},
+	keywords = {Computer Science - Computational Engineering, Finance, and Science, Computer Science - Machine Learning, Physics - Computational Physics},
+	annote = {Comment: arXiv admin note: text overlap with arXiv:2409.12550},
+	file = {PDF:/Users/sriva/Zotero/storage/E8T3KBPH/Riva et al. - 2025 - Towards Efficient Parametric State Estimation in Circulating Fuel Reactors with Shallow Recurrent De.pdf:application/pdf},
 }
 
 @misc{pyshred,
@@ -4676,4 +4720,61 @@ author = {Diederik P. Kingma and Max Welling}
 	note = {arXiv:1705.09862 [stat]},
 	keywords = {Computer Science - Machine Learning, Statistics - Machine Learning},
 	file = {PDF:/Users/sriva/Zotero/storage/CZA5763A/Dai et al. - 2017 - Efficient Modeling of Latent Information in Supervised Learning using Gaussian Processes.pdf:application/pdf},
+}
+
+@article{AgrawalPillarsScience2016,
+    author = {Agrawal, Ankit and Choudhary, Alok},
+    title = {Perspective: Materials informatics and big data: Realization of the “fourth paradigm” of science in materials science},
+    journal = {APL Materials},
+    volume = {4},
+    number = {5},
+    pages = {053208},
+    year = {2016},
+    month = {04},
+    abstract = {Our ability to collect “big data” has greatly surpassed our capability to analyze it, underscoring the emergence of the fourth paradigm of science, which is data-driven discovery. The need for data informatics is also emphasized by the Materials Genome Initiative (MGI), further boosting the emerging field of materials
+          informatics. In this article, we look at how data-driven techniques are playing a big role in deciphering processing-structure-property-performance relationships in materials, with illustrative examples of both forward models
+          (property prediction) and inverse models
+          (materials discovery). Such analytics can significantly reduce time-to-insight and accelerate cost-effective materials discovery, which is the goal of MGI.},
+    issn = {2166-532X},
+    doi = {10.1063/1.4946894},
+    url = {https://doi.org/10.1063/1.4946894},
+    eprint = {https://pubs.aip.org/aip/apm/article-pdf/doi/10.1063/1.4946894/19949544/053208\_1\_1.4946894.pdf},
+}
+
+@ARTICLE{19833,
+
+  author={Denning, P.J. and Comer, D.E. and Gries, D. and Mulder, M.C. and Tucker, A. and Turner, A.J. and Young, P.R.},
+
+  journal={Computer}, 
+
+  title={Computing as a discipline}, 
+
+  year={1989},
+
+  volume={22},
+
+  number={2},
+
+  pages={63-70},
+
+  keywords={Computer science;Computer Society;Hardware;Programming profession;Mathematics;Algorithm design and analysis;Operating systems;Databases;Computer languages;Vehicles},
+
+  doi={10.1109/2.19833}}
+
+@ARTICLE{WhatISComputerScience, author={Denning, P.J. and Comer, D.E. and Gries, D. and Mulder, M.C. and Tucker, A. and Turner, A.J. and Young, P.R.}, journal={Computer}, title={Computing as a discipline}, year={1989}, volume={22}, number={2}, pages={63-70}, keywords={Computer science;Computer Society;Hardware;Programming profession;Mathematics;Algorithm design and analysis;Operating systems;Databases;Computer languages;Vehicles}, doi={10.1109/2.19833}} 
+
+
+@article{HORNIK1989359,
+title = {Multilayer feedforward networks are universal approximators},
+journal = {Neural Networks},
+volume = {2},
+number = {5},
+pages = {359-366},
+year = {1989},
+issn = {0893-6080},
+doi = {https://doi.org/10.1016/0893-6080(89)90020-8},
+url = {https://www.sciencedirect.com/science/article/pii/0893608089900208},
+author = {Kurt Hornik and Maxwell Stinchcombe and Halbert White},
+keywords = {Feedforward networks, Universal approximation, Mapping networks, Network representation capability, Stone-Weierstrass Theorem, Squashing functions, Sigma-Pi networks, Back-propagation networks},
+abstract = {This paper rigorously establishes that standard multilayer feedforward networks with as few as one hidden layer using arbitrary squashing functions are capable of approximating any Borel measurable function from one finite dimensional space to another to any desired degree of accuracy, provided sufficiently many hidden units are available. In this sense, multilayer feedforward networks are a class of universal approximators.}
 }
