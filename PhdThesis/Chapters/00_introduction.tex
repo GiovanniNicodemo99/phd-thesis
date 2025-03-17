@@ -1,8 +1,7 @@
 \chapter{Introduction}\label{cha: intro}
-\cite{brunton_data-driven_2022}
 
 \section{Digital Twins for Nuclear Reactor Technology}
-Literature review and scope of the work
+Literature review on digital twins and motivation of mathematical mdoelling and AI for Nuclear reactors
 
 \section{Nuclear Reactors Modelling with Multi-Physics approach}\label{sec: chap01-mp-modelling}
 Nuclear reactors are complex engineering system featuring a significant amount of multi-scale and multi-physics phenomena \cite{demaziere_2_2020}, involving the interaction of neutrons with matter, heat extraction and fluid dynamics and mechanical aspects induced by radiation. All these are coupled with one another making modelling a challenging task. Until a few years ago, mathematical modelling of nuclear reactors focused on accurate numerical codes describing a Single-Physics (SP), such as OpenFOAM \cite{OPENFOAM} for thermal-hydraulics and Serpent \cite{Serpent} for neutronics, with the coupling information given as boundary condition. With advancements in computational hardware, the Multi-Physics(MP) approach is overcoming the SP modelling strategy. MP models can achieve coupling between physics in two ways: either through the development of interfaces between single-physics codes \cite{SerpentOpenFOAM_Godiva, Castagna_Pin_SerpentOpenFOAM} or by gathering all the information inside a single new environment \cite{fiorina_gen-foam_2015, aufiero_development_2014}. Two fundamental SP acting in a nuclear reactor are neutron transport and thermal-hydraulics and their strong interdependence: for instance, the variation of material properties due to temperature change affects how neutrons interact with the matter and neutron fission events produce power which have to be extracted to generate electricity \cite{duderstadt_nuclear_1976}. Before briefly discussing the main governing equations of both neutronics and thermal-hydraulics, a general presentation of solution strategies for MP models of nuclear reactors cores is given. Let $\boldsymbol{\Phi}$ be the neutronic state vector including the main quantities of interest describing neutron physics in the reactor and let $\mathbf{U}$ be the thermal-hydraulic state vector including for instance temperature, pressure and velocity: their SP governing equations look like
@@ -259,31 +258,21 @@ In this work, the focus will be on a novel, really promising architecture to gen
 
 \section{Objectives and outline of the Thesis}
 
-This PhD thesis investigates data-driven methodologies, both falling into the classical ROM or ML framework, discussing their advantages and limitations in different scenarios. These techniques provides an adequate trade-off between computational cost and accuracy, for potential future application to control and real-time monitoring. In particular,
-this thesis work focuses on the three pillars described at the beginning of the previous section: sensor placement algorithms, reconstruction of unobservable fields and model correction/update and multi-fidelity strategies. All the code implementing the different methods is or will be made public on \href{https://github.com/ERMETE-Lab}{github.com/ERMETE-Lab}.
+This PhD thesis investigates data-driven methodologies, both falling into the classical ROM or ML framework, discussing their advantages and limitations in different scenarios. These techniques provides an adequate trade-off between computational cost and accuracy, for potential future application to control and real-time monitoring. In particular, this thesis work focuses on the three pillars described at the beginning of the previous section: sensor placement algorithms, reconstruction of unobservable fields and model correction/update and multi-fidelity strategies. All the code implementing the different methods is or will be made public on \href{https://github.com/ERMETE-Lab}{github.com/ERMETE-Lab}.
 
 This PhD thesis wants to provide a comprehensive framework for the state estimation of quantities of interest in nuclear reactors. This work will be divided into two main parts: Part I will focus on the application of classical ROM methods, such as GEIM and PBDW, to multi-physics models of nuclear reactors, whereas Part II will be entirely dedicated to SHRED focusing on his advantages and limitations compared to standard strategies. 
 
-Chapter \ref{cha: rom-theory}...
+Chapter \ref{cha: rom-theory} sets the foundations of the thesis work, discussing the mathematical theory behind Reduced Order Modelling approaches and their integration with sparse measurements, a description of the DDROM algorithms adopted in Part \ref{part:ddrom}. Even though, it will enter deeply into the theoretical details, this chapter aims at providing an overview of the main theory behind them.
 
-Chapter \ref{cha: direct-estimate}...
+Chapter \ref{cha: direct-estimate} focuses on the problem of direct reconstruction and sensor placement with constraints, namely given some sparse measurements collected in prescribed regions of the domain, the DDROM algorithms will be used to provide an estimation of the full spatial field. In particular, the MSFR and a real experimental facility will be used as test cases. In the former, sensors positions can be selected only in some regions of the domain, namely in the external solid reflector to infer the behaviour of the measured quantity in the whole domain, including the liquid core; the performance of the algorithms will be investigated. The latter will focus on the application on a real experimental facility in which the sensor positions have already been fixed by the experimental setup and real data collected on the system will be used to assess the performance of the methodologies.
 
-Chapter \ref{cha: indirect-estimate}...
+Chapter \ref{cha: indirect-estimate} delves into the problem of unobservable fields and how to extend DDROM methodologies making them able to indirectly reconstruct them from observables quantities. Specifically, sensors constrained to the boundary or external to the MSFR liquid core will be used, and by measuring a single quantity easy to collect (such as the temperature or the neutron flux) the entire state vector can be estimated (including complex fields like the velocity). In addition to the state-of-the-art procedure, an algorithm based on ML will be investigated to learn the input-output relation between measures of observable quantities and the unobservable fields.
 
-Chapter \ref{cha: model-correction-RMP}...
+Chapter \ref{cha: model-correction-RMP} concentrates on an important issue: models are inherently affected by uncertainty, either related to parameters or modelling assumptions, on the other hand real measueres are a direct insight of the status of the reactor, therefore, it is important to investigate what happens when inaccurate models are used to train the DDROM methods and real data can be later adopted as an online correction/update, providing an online learning process. In particular, this chapter wants to investigate a specific kind of inaccurate model, being weakly-coupled multi-physics models arising from the state-of-the-art single physics code, and the research question addressed is can data, directly collected from the system, correct the background information of the mathematical model, introducing more information about the coupling effects? In order to answer this, \textit{ad hoc} multi-physic models on benchmark reactors have been implemented.
 
-Chapter \ref{cha: shred-uq}...
+Chapter \ref{cha: shred-uq} presents the SHRED architecture as an arising ML methods able to provide accurate an efficient state estimation from very few sparse measurements. In particular, some of the problems addressed in Chapters \ref{cha: direct-estimate} and \ref{cha: indirect-estimate} will be discussed, i.e. how the algorithm responds to sensor placement or the ability to reconstruct unobservable fields. The network will be tested on the TRIGA Mark II reactor, adopting both synthetic and real data and considering measurements collected in specific channels of the core, the Molten Salt Fast Reactor extending the methodology to parametric accidental scenarios and the same experimental facility adopted in Chapter \ref{cha: direct-estimate} is investigated to assess the performance on a real system.
 
-Chapter \ref{cha: shred-mf}...
-
-
-\begin{itemize}
-    \item Discussion of DDROM for State Estimation in the context of direct reconstruction and sensor placement: out-core, malfunctions and real data
-    \item Indirect Rec of QoI from sparse measures
-    \item Model Correction with DDROM
-    \item Application of SHRED to direct and indirect state estimation
-    \item Online learning for SHRED
-\end{itemize}
+Chapter \ref{cha: shred-ext}...
 
 \clearpage
 
