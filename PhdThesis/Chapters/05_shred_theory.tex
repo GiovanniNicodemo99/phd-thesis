@@ -1,4 +1,4 @@
-\chapter{SHRED architecture for state estimation} \label{cha: shred-uq}
+\chapter{The Theory behind Shallow Recurrent Decoders} \label{cha: shred-theo}
 
 \chapabstract{ Lorem Ipsum }
 
@@ -8,9 +8,7 @@
 The main results of this chapter have been or will be published in:
 \begin{itemize}
     \item \textbf{\underline{Stefano Riva}}, C. Introini, A. Cammi, and J. N. Kutz, \textit{Robust state estimation from partial out-core measurements with shallow recurrent decoder for nuclear reactors}, 2024. under review at ...
-    \item \textbf{\underline{Stefano Riva}}, C. Introini, A. Cammi, and J. N. Kutz, \textit{TRIGA}, 2024. under review at ...
-    \item \textbf{\underline{Stefano Riva}}, C. Introini, A. Cammi, and J. N. Kutz, \textit{Nureth 1+2}, 2024. under review at ...
-    \item \textbf{\underline{Stefano Riva}}, C. Introini, A. Cammi, and J. N. Kutz, \textit{DYNASTY}, 2024. under review at ...
+    \item \textbf{\underline{Stefano Riva}}, C. Introini, A. Cammi, and J. N. Kutz, \textit{Nureth MSFR}, 2024. under review at ...
 \end{itemize}
 }
 \clearpage
@@ -25,7 +23,7 @@ scientific computing or numerical methods \cite{quarteroni_numerical_2007,quarte
 
 \begin{figure}[htbp]
     \centering
-    \includegraphics[width=0.85\textwidth]{Pictures/Chap06_SHRED_uq/neural_net.pdf}
+    \includegraphics[width=0.85\textwidth]{Pictures/Chap06_SHRED_theory/neural_net.pdf}
     \caption{Example of a deep neural network architecture.}
     \label{fig: chap06-nn}
 \end{figure}
@@ -58,14 +56,7 @@ In the past few years, lots of efforts have been made to provide suitable optimi
 
 The previous paragraphs aim at providing a brief overview on how a neural network works. Nowadays, implementing a neural network has been quite accessible to everybody due to the availability of open-source packages like PyTorch or TensorFlow (???): they have both gained a lot of popularity both in academia and industries. Neural Networks are extremely flexible methodologies for regression or classification tasks, due to their significant capabilities in learning input-output relationship between quantities; nevertheless, they are also affected by important shortcomings. The architecture of the network, i.e. the number of layers and neurons, is usually the result of an hyperparameter tuning process, in which many architectures are built and the best-one in terms of performance or according to some metrics is picked. The landspace of the loss function is highly non-convex, characterised by tons of local minima which can cause the failure of the optimisation process. In the end, they are typically poor in generalisation: meaning that they perform well for data within the training range but they can provide unrealistic/unphysical results outside of it (see the sine example in \cite{KutzBook2013, brunton_data-driven_2022}). 
 
-Nowadays, there are several kinds of neural networks designed for many different purposes \cite{goodfellow_deep_2016}. In Part \ref{part:ddrom}, the DDROM algorithms were designed to provide an estimation of the state of the system exploiting some training solutions of FOM, suitably compressed with dimensionality reduction techniques, and some sparse measurements collected on the system. Therefore, the architectures of interest for this second part are the ones able to learn an input-output relation between sparse measurements and the reduced/full state space. In the literature, different possibilities are available falling: \cite{Nair_Goza_2020} proposed a POD-based deep state estimation, \cite{Luo2023_PODAE} worked on a POD-enhanced autoencoder structure, then, it worths mentioning the POD-DeepONet operator learning strategies \cite{LU2022114778} or the POD-DL-ROM architecture \cite{fresca_comprehensive_2021,fresca_pod-dl-rom_2022} as promising strategies for ROM in the Deep Learning framework. In this second part, a new promising architecture will be investigated based on a decoding only strategy, without any requirement in computing inverse pairs (encoder-decoder pair): in fact, since the early days in scientific computing, it has been well known that the computation of the inverse of a matrix is highly unstable and non-robust
-
-ADD REF : 
-
-J. J. D. CROZ and N. J. Higham. Stability of methods for matrix inversion. IMA Journal of Numerical Analysis, 12(1):1–19, 1992.
-G. E. Forsythe, M. A. Malcolm, and C. B. Moler. Computer methods for mathematical computation prenticehall. Englewood Cliffs, New Jersey, 1977.
-
-This architecture is known as SHallow REcurrent Decoder (SHRED) network \cite{williams_sensing_2023,ebers_leveraging_2023, kutz_shallow_2024, riva2024robuststateestimationpartial, gao_sparse_2025, shredrom, riva2025_parametricMSFR}, mapping the sparse measurements to the full state space of the system. As it will be later shown this architecture comes with important advantage compared to other strateges. In this chapter, SHRED will be discussed as a reconstruction technique for both observable and unobservable fields.
+Nowadays, there are several kinds of neural networks designed for many different purposes \cite{goodfellow_deep_2016}. In Part \ref{part:ddrom}, the DDROM algorithms were designed to provide an estimation of the state of the system exploiting some training solutions of FOM, suitably compressed with dimensionality reduction techniques, and some sparse measurements collected on the system. Therefore, the architectures of interest for this second part are the ones able to learn an input-output relation between sparse measurements and the reduced/full state space. In the literature, different possibilities are available falling: \cite{Nair_Goza_2020} proposed a POD-based deep state estimation, \cite{Luo2023_PODAE} worked on a POD-enhanced autoencoder structure, then, it worths mentioning the POD-DeepONet operator learning strategies \cite{LU2022114778} or the POD-DL-ROM architecture \cite{fresca_comprehensive_2021,fresca_pod-dl-rom_2022} as promising strategies for ROM in the Deep Learning framework. In this second part, a new promising architecture will be investigated based on a decoding only strategy, without any requirement in computing inverse pairs (encoder-decoder pair): in fact, since the early days in scientific computing, it has been well known that the computation of the inverse of a matrix is highly unstable and non-robust \cite{Croz1992, Grund1979}. This architecture is known as SHallow REcurrent Decoder (SHRED) network \cite{williams_sensing_2023,ebers_leveraging_2023, kutz_shallow_2024, riva2024robuststateestimationpartial, gao_sparse_2025, shredrom, riva2025_parametricMSFR}, mapping the sparse measurements to the full state space of the system. As it will be later shown this architecture comes with important advantage compared to other strateges. In this chapter, SHRED will be discussed as a reconstruction technique for both observable and unobservable fields.
 
 \section{Shallow Decoder Networks for state estimation}
 SHallow REcurrent Decoder networks have been firstly proposed by \cite{williams_sensing_2023} as a promising sensing strategy with outstanding reconstruction capabilities in the limit of low-data. SHRED has been further studied in \cite{ebers_leveraging_2023, kutz_shallow_2024} and an in-depth discussion its applicability to build Reduced Order Models has been presented in \cite{shredrom, gao_sparse_2025}. This architecture is particularly suitable for state estimation in nuclear reactors, where the number of sensors is limited and the physical system is characterised by a high-dimensional state space \cite{riva2024robuststateestimationpartial}. SHRED networks represent a novel set of architectures, which are used to map the trajectories of measures of a given observable quantity to the full state space, represented, in the nuclear reactor framework, by all the neutronic and thermal-hydraulic fields (neutron fluxes, precursor concentration groups, temperature, pressure and velocity). The SHRED architecture comes with important advantages compared to other ML techniques: sensors can be placed randomly and limited to only 3; training occurs in a compressed space obtained with the SVD, thus it can be performed in minutes even on a personal computer avoiding the need for powerful GPUs; most importantly, SHRED requires minimum hyper-parameter tuning, as it has been shown how the same architecture can provide accurate results on a wide range of problems belonging to different fields \cite{shredrom, kutz_shallow_2024}. This methodology allows to tackle important issues in the nuclear community: the optimal configuration for sensors when some locations may be inaccessible, the indirect inference of non-observable fields and parametric datasets \cite{argaud_sensor_2018, cammi_data-driven_2024, gong_parameter_2023}, paving the way to the development of fast, accurate and reliable \textit{digital twins} of the physical reactor \cite{mohanty_development_2021}, a topic of growing interest in the nuclear engineering community.
@@ -136,7 +127,7 @@ states $\vec{c}$ and $\vec{h}$ change over time.
 
 \begin{figure}[htbp]
     \centering
-    \includegraphics[width=0.65\textwidth]{Pictures/Chap06_SHRED_uq/lstm.pdf}
+    \includegraphics[width=0.65\textwidth]{Pictures/Chap06_SHRED_theory/lstm.pdf}
     \caption{The visualization of an LSTM unit with its input-output setting, from \cite{conti_multi-fidelity_2023-1}.}
     \label{fig: chap06-lstm}
 \end{figure}
@@ -151,7 +142,7 @@ In machine learning world, the term \textit{shallow} is used to indicate a neura
 
 \begin{figure}[htbp]
     \centering
-    \includegraphics[width=0.65\textwidth]{Pictures/Chap06_SHRED_uq/sdn.pdf}
+    \includegraphics[width=0.65\textwidth]{Pictures/Chap06_SHRED_theory/sdn.pdf}
     \caption{Structure of a Shallow Decoder Network with two hidden layers.}
     \label{fig: chap06-sdn}
 \end{figure}
@@ -229,7 +220,7 @@ Among these, the first point is particularly important in the nuclear engineerin
 
 \begin{figure}[htbp]
     \centering
-    \includegraphics[width=1\linewidth]{Pictures/Chap06_SHRED_uq/ensembleshred.pdf}
+    \includegraphics[width=1\linewidth]{Pictures/Chap06_SHRED_theory/ensembleshred.pdf}
     \caption{Scheme of the ensemble strategy for SHRED.}
     \label{fig: chap06-ensemble-shred}
 \end{figure}
@@ -244,23 +235,125 @@ The ensemble strategy for SHRED is depicted in Figure \ref{fig: chap06-ensemble-
 
 In this way, instead of having a single prediction the ensemble strategy provides a more robust estimation of the state space, which is particularly useful in presence of noisy data, allowing to improve the performance of SHRED and obtain more reliable results \cite{riva2024robuststateestimationpartial}.
 
-\section{Constrained sensing and state reconstruction in TRIGA Mark II reactor}
+\section{Flow Over Cylinder: Vortex Shedding}
+The flow over cylinder is one of the most adopted test cases for CFD, ROM and ML techniques \cite{faraji_data-driven_2024, faraji_data-driven_2024-1, lorenzi_pod-galerkin_2016, lorenzi_reduced_2017, luo_cfdbench_2024, stabile_pod-galerkin_2017, shredrom}, as even for low values of the Reynolds number (i.e., in the laminar flow regime), the dynamics are non-trivial due to the oscillations of the vortex shedding. For the first test case for SHRED, a channel of width 1.1 m with an obstacle of radius $\delta=0.05$ m placed at $x=0.2$ and $y=0.5$ m is considered (from the lower wall), see Figure \ref{fig: chap06-geom-flow-cyl}.
 
-\subsection{The Full Order Model with OpenFOAM}
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.85\linewidth]{Pictures/Chap06_SHRED_theory/FlowCyl/FlowCyl_geom.png}
+    \caption{Geometry for the case study of Flow over Cylinder.}
+    \label{fig: chap06-geom-flow-cyl}
+\end{figure}
 
-\subsection{State reconstruction from specific fluid channels}
+The geometry has been taken from the \href{https://wwwold.mathematik.tu-dortmund.de/~featflow/en/benchmarks/cfdbenchmarking/flow/dfg_benchmark2_re100.html}{FeatFlow repository}, used to test computational fluid dynamics codes: this benchmark was developed in 1995 as part of the research project "Flow simulation on high-performance computers" funded by the German Research Association (DFG). This problem is governed by the incompressible Navier-Stokes equations
+\begin{equation}
+    \left\{
+        \begin{aligned}
+            &\dpart{\vec{u}}{t}+(\vec{u}\cdot\nabla)\vec{u}=\nu\Delta \vec{u}-\nabla p\\
+            &\nabla\cdot \vec{u}=0
+        \end{aligned}
+    \right.
+\end{equation}
+with $\vec{u}$ and $p$ being, respectively, the velocity and pressure and $\nu$ being the kinematic viscosity. The problem is closed by suitable boundary conditions on $\partial \Omega=\Gamma_{in}\cup\Gamma_{out}\cup\Gamma_{w}$: constant parabolic velocity at the inlet $\Gamma_{in}$, directed along $x$, null pressure at the outlet $\Gamma_{out}$ and no-slip conditions at the walls $\Gamma_{w}$. The inlet depends on time as follows:
+\begin{equation}
+    u_{in}(y,t) = U(y)\cdot g(t) = 4 y \frac{1.1 - y}{1.1^2}\cdot \frac{1.5}{1+e^{-5t}}
+\end{equation}
+for $y=[0,1.1]\in\Gamma_{in}$. The Navier-Stokes equations are a non-linear system of PDEs that can be discretised in space using the Finite Element method with the \textit{dolfinx} \cite{baratta_dolfinx_2023, scroggs_basix_2022, scroggs_construction_2022, alnaes_unified_2014} library for Python, using the code from \cite{loi_ofelia_2024} and advance in time using backward differentiation of order 2. The parameter $\boldsymbol{\mu}$ for this problem is the Reynolds number, defined as $Re = \frac{1}{\nu}\cdot (u_{x, in}\cdot 2\delta)$: 50 simulations have been performed in the range $Re \in [60,600]$, considering equally spaced parameter values. The simulated transient lasts for $T=8$ seconds for each parameters, hence the time domain $\mathcal{T}=[0,8] $ s.
 
-\section{Application to Molten Salt Fast Reactors}
+This simple but the at the same time sufficiently complex to test the capabilities of SHRED architecture in terms of three different metrics and usage:
+\begin{enumerate}
+    \item \textit{Reconstruction}: for a single Reynolds number (the highest one in the dataset, since it is expected to the the most complex) the time interval is divided into train, test and valid using random split with ratio 62.5\%, 18.75\% and 18.75\%.
+    \item \textit{Prediction}: for a single Reynolds number (the highest one in the dataset, since it is expected to the the most complex) within the time interval two time instances are selected such that $\bar{t}_v<\bar{t}_p<8$ s and the set are defined as
+    \begin{equation}
+        \Xi_{\text{train}}=[0, \bar{t}_v]\qquad\qquad
+        \Xi_{\text{valid}}=[\bar{t}_v, \bar{t}_p]\qquad\qquad
+        \Xi_{\text{test}}=[\bar{t}_p, T]
+    \end{equation}
+    The network is trained until $t=\bar{t}_v$ and its prediction capabilities are tested, given that measurements are collected from the system at all time (there is no forecasting of them as in \cite{williams_sensing_2023}).
+    \item \textit{Parametric}: the time interval is considered as a whole and the parameters are divided into train, test and validation with ratio 75\%, 12.5\% and 12.5\%, in this case the capabilities of SHRED to handle parametric datasets will be assessed.
+\end{enumerate}
 
-\subsection{State Estimation in parametric accidental scenarios}
+The state of the system is represented by 2 quantities, i.e. velocity (with $x$ and $y$ component) and pressure, however in a similar fashioned way explained in Chapter \ref{cha: indirect-estimate} both cannot be measured, hence it will be supposed that only sensors for pressure are available and the velocity field will be treated as an unobservable field to be indirectly reconstructed.
 
-\subsection{Mobile sensing}
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.95\linewidth]{Pictures/Chap06_SHRED_theory/FlowCyl/FlowOverCyl_SingVals.pdf}
+    \caption{Decay of the singular values of the SVD for the pressure and velocity (on the left) and relative energy discarded (on the right): the former shows an exponential decay, meaning that the problem is reducible, the latter measures the amount of information lost by $r-$rank truncation.}
+    \label{fig: chap06-flowcyl-singvals}
+\end{figure}
 
-\section{Verification and Validation of SHRED on a DYNASTY experimental facility}
+Let us observe the reducibility of the problem considering the dataset for the reconstruction mode case (thus spatio-temporal data). As mentioned in Chapter \ref{cha: rom-theory}, the singular values of the SVD/POD provide a measure of the Kolmogorov $n-$th width and hence a measure of the reducibility of the problem. Figure \ref{fig: chap06-flowcyl-singvals} shows the decay of the singular values of the velocity and pressure fields (on the left) and the relative information/energy discarded, related to $I(r)$ defined in Eq. \eqref{eqn: chap02-rel-info-cont}. The important thing to observe is that the decay of the singular values is exponential in both cases, assessing that the problem is indeed reducible. On the right, the energy discarded is measured and it can be observed that for $r=10$, the energy discarded $1-I(r)$ is around $0.99$ reaching a total energy retained by the modes is around 99.5\%. Talking about SVD modes, as already mentioned in Chapter \ref{cha: rom-theory}, they have a physical interpretation for fluids: the SVD decomposes the flows into mean flow and lower and lower scales, the first modes denotes the more energetic flows and the higher scales are related to smaller scales. 
 
-\subsection{Interpolation in parametric scenarios}
+\begin{figure}[htbp]
+    \centering
+    \begin{overpic}[width=1\linewidth]{Pictures/Chap06_SHRED_theory/FlowCyl/FlowOverCyl_modes_p}
+        \put(-3.5,30){(a)}    
+        \end{overpic}
+    \begin{overpic}[width=1\linewidth]{Pictures/Chap06_SHRED_theory/FlowCyl/FlowOverCyl_modes_u}
+        \put(-3.5,30){(b)}   
+        \end{overpic}
+    \caption{First 6 SVD modes of the pressure (a) and velocity (b): the higher the rank the smaller the described scale.}
+    \label{fig: chap06-flowcyl-modes}
+\end{figure}
 
-\subsection{Predicting future time instants}
+Figure \ref{fig: chap06-flowcyl-modes} shows the first 6 SVD modes for the velocity $\vec{u}$ and pressure $p$: the first mode describe the mean field, then the second to fourth present the oscillations of the vortex shedding, following the Von Karman instabilities occurring in this system. This interpretability property is very important for SVD and it is a significant advantage with respect to other techniques.
+
+\subsection{Reconstruction Mode}
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.85\linewidth]{Pictures/Chap06_SHRED_theory/FlowCyl/FlowCyl_sensors.png}
+    \caption{Caption}
+    \label{fig: chap06-flowcyl-rec-sensor}
+\end{figure}
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=1\linewidth]{Pictures/Chap06_SHRED_theory/FlowCyl/Reconstruction/FlowOverCyl_74.png}
+    \caption{Caption}
+    \label{fig: chap06-flowcyl-rec-contour-74}
+\end{figure}
+
+\subsection{Forecasting Mode}
+
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.9\linewidth]{Pictures/Chap06_SHRED_theory/FlowCyl/Prediction/LatentDynamics.pdf}
+    \caption{Caption}
+    \label{fig: chap06-flowcyl-pred-latentdyn}
+\end{figure}
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=1\linewidth]{Pictures/Chap06_SHRED_theory/FlowCyl/Prediction/FlowOverCyl_59.png}
+    \caption{Caption}
+    \label{fig: chap06-flowcyl-pred-contour-59}
+\end{figure}
+
+
+\subsection{Parametric Mode}
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.85\linewidth]{Pictures/Chap06_SHRED_theory/FlowCyl/FlowOverCyl_train_test_valid.pdf}
+    \caption{Caption}
+    \label{fig: chap06-flowcyl-parametric-split}
+\end{figure}
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=1\linewidth]{Pictures/Chap06_SHRED_theory/FlowCyl/Parametric/LatentDynamics.pdf}
+    \caption{Caption}
+    \label{fig: chap06-flowcyl-parametric-latentdyn}
+\end{figure}
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=1\linewidth]{Pictures/Chap06_SHRED_theory/FlowCyl/Parametric/FlowOverCyl_399.png}
+    \caption{Caption}
+    \label{fig: chap06-flowcyl-param-contour-399}
+\end{figure}
 
 \section{Concluding Remarks}
 

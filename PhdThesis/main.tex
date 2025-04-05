@@ -21,7 +21,7 @@
 
 \usepackage[top=3cm,bottom=3cm,left=3.2cm,right=3.2cm,headsep=10pt,letterpaper]{geometry} % Page margins
 
-\usepackage{xcolor} % Required for specifying colors by name
+\usepackage[table]{xcolor} % Required for specifying colors by name
 \usepackage{microtype} % Slightly tweak font spacing for aesthetics
 \usepackage[utf8]{inputenc} % Required for including letters with accents
 \usepackage[T1]{fontenc} % Use 8-bit encoding that has 256 glyphs
@@ -54,6 +54,7 @@
 \usepackage[linesnumbered, ruled,vlined]{algorithm2e}
 \usepackage{cancel}
 \usepackage{parskip}
+\usepackage{multirow}
 
 % Definition of user-defined commands
 \DeclareMathOperator*{\argmax}{arg\,max}
@@ -123,7 +124,7 @@
 		\\
 		Tutor: \textbf{Prof. Francesca Giacobbo}
 		\\$\,$\\ 
-		The Chair of the Doctoral Program: \textbf{Prof. Vincenzo Dossena}
+		The Chair of the Doctoral Program: \textbf{Prof. Luigi Colombo}
 		\vspace{1cm}
 		\\ 
         \begin{center}
@@ -205,10 +206,13 @@
 \part{Shallow Recurrent Decoder networks}\label{part:shred}
 
 %\chapterimage{Memes/Pool}
-\chapterimage{ChapterImages/shred_state_rec}
-\include{Chapters/05_shred_uq}
+\chapterimage{ChapterImages/shred_theo}
+\include{Chapters/05_shred_theory}
 
-\include{Chapters/06_shred_model_correction}
+\chapterimage{ChapterImages/shred_state_rec}
+\include{Chapters/06_shred_uq}
+
+\include{Chapters/07_shred_model_correction}
 
 \stopcontents[part]
 \cleardoublepage

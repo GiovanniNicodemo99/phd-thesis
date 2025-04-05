@@ -1,5 +1,5 @@
 \chapter{State Estimation of Unobservable Fields} \label{cha: indirect-estimate}
-\chapabstract{ Lorem Ipsum }
+\chapabstract{This chapter deals with the problem of state estimation of unobservable fields in a nuclear reactor from partial measurements of simple fields. In Circulating Fuel Reactors (CFR), liquid fuel and coolant are homogeneously mixed, and thus these reactors will not have internal structures, making sensor positioning in the primary circuit, including the core, an unresolved problem, making most of the core blind to sensors. Thus, the possibility of estimating the system state in the whole domain using a few local measurements has important implications for safety, monitoring, and control both in nominal and accidental conditions. The use of innovative Data-Driven Reduced Order Modelling approaches has been used to reconstruct the entire state of the system from out-core measurements of the temperature field. Two algorithms has been proposed: the first is based on Parameter Estimation of the operating conditions and on the Proper Orthogonal Decomposition with Interpolation, whereas the latter is based on Gaussian Process Regression to learn the dynamics of unobservable fields from the measurements, generating a surrogate model for this map.}
 
 \mbox{}
 \vfill
@@ -259,20 +259,28 @@ In the end, Figure \ref{fig: vel-pvfig-recon} reports a comparison of the veloci
 
 \subsection{Comparison with two-step approach}
 
+The use of Machine Learning seems a promising value way because of their flexibility and intrinsic ability of mapping trajectories of measurements to the reduced state space. In the previous section, it has been shown that Gaussian Process Regression can be used to map multiple temperature measurements (with sensors constrained to stay outside the liquid core) to the reduced coefficients of all the other quantities of interest using a Multiple-Input-Single-Output approach. 
 
 \begin{figure}[htbp]
     \centering
-    \begin{overpic}[width=0.49\linewidth]{Pictures/Chap04_IR/issnp/ir_err_comparison.pdf}
-        \put(-7.5,50){(a)}   
-        \end{overpic}
-    \begin{overpic}[width=0.49\linewidth]{Pictures/Chap04_IR/issnp/ir_comparison_cputimes.pdf}
-        \put(100,50){(b)}   
+    \begin{overpic}[width=0.9\linewidth]{Pictures/Chap04_IR/issnp/ir_err_comparison.pdf}
+        \put(-5,50){(a)}   
+        \end{overpic}\hfill
+    \begin{overpic}[width=0.9\linewidth]{Pictures/Chap04_IR/issnp/ir_comparison_cputimes.pdf}
+        \put(-5,50){(b)}   
         \end{overpic}
     \caption{ Comparison of the two approaches for Indirect Reconstruction: IR refers to the two-step approach of Section \ref{sec: chap04-ir-cavalleri} \cite{introini_non-intrusive_2023} and MISO-GPR to Section \ref{sec: chap04-ir-gpr}. (a) Average relative error with 15 POD modes (b) CPU times for the algorithms.}
     \label{fig: chap04-ir-comparison}
 \end{figure}
 
+In this section, the two-step approach based on parameter estimation and the MISO-GPR will be compared in terms of reconstruction error and computational costs of the online estimation phase. Figure \ref{fig: chap04-ir-comparison} shows both for a dimension of the reduced space, for each field, to be 15. The top chart shows the relative reconstruction error of the IR and MISO-GPR algorithms: the values are in general very similar, with the latter a bit higher than the former; nevertheless, they both provide accurate reconstruction of the full state of the system. Significant performance can be found in terms of CPU times, because a ML-based algorithm may be more expensive during the training/offline phase, however, during the online stage the MISO-GPR outperforms the two-step IR approach. In particular, the parameter estimation phase is quite heavy from the computational point of view and acts as a bottleneck \cite{introini_non-intrusive_2023, gong_data-enabled_2022, cammi_data-driven_2024}. The MISO-GPR may be a little more inaccurate but the gain in computational time makes it a better solution to learn the dynamics of unobservable fields with respect to a two-step approach.
+
 \section{Concluding Remarks}
+This chapter investigates Data-Driven Reduced Order Modelling approaches for the state estimation of unobservable fields: considering a multi-physics model of a nuclear reactor, the state of the system is characterised by several fields describing the neutronics and thermal hydraulics, for instance; the fact that these phenomena are interconnected allows to investigate the possibility of inferring information about unobservable fields (difficult to measure) from observable quantities. Two approaches have been proposed to reconstruct the entire state of a system starting from partial measurements: an Indirect Reconstruction algorithm, based on parameter estimation and the POD with Interpolation, and a Machine Learning one mapping the trajectories of the measures to the reduced state of the system.
+
+At first, the possibility of inferring and predicting the full state of a MSFR (2D EVOL geometry), either considering available sensors inside the domain or placed only on the whole or partial boundary, has been investigated with the more standard IR approach. Good results are obtained for the Indirect Reconstruction of unobservable fields, such as velocity, pressure, neutron flux and precursors concentration from temperature measurements only, even though the parameter cannot be accurately estimate when the bijectivity of the map $\boldsymbol{\mu}\rightarrow T(\boldsymbol{\mu})$ is lost. 
+
+Then, another accidental scenario for the same reactor has been considered as a test case for a Gaussian Process Regression algorithm able to learn the dynamics of unobservable fields starting from out-core measurements of certain fields: in particular, this is applied to the OVERSPEED transient, characterised by a state vector with 20 different fields (neutron fluxes, precursors group concentrations, decay heat groups, temperature, pressure and velocity). The only observable field is the temperature from the external reflector region of the core (which is not liquid). The indirect reconstruction capabilities of this approach are quite good, providing low difference with respect to the full-order solution but with much less computational resources, reaching relative errors around or below 3\%, depending on the specific field to estimate. The limitation of the proposed approaches lies in the fact that a GPR model is trained for each reduced coefficient of every field of interest, this may be quite expensive in the training and in the storage. Furthermore, this approach has been compared with the two-step approach, showing similar reconstruction capabilities but with much lower computational costs in the online estimation phase. This justifies future investigation in ML-based algorithms in the broad world of DDROM, due to their higher flexibility especially when dealing with indirect reconstruction of unobservable quantities (see Part \ref{part:shred}).
 
 \clearpage
 

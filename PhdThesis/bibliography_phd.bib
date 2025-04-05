@@ -2082,6 +2082,7 @@ abstract = {A simple procedure is proposed for calculating the number of atomic 
 	doi = {10.1137/1.9781611974508.ch6},
 	note = {\_eprint: https://epubs.siam.org/doi/pdf/10.1137/1.9781611974508.ch6},
 	pages = {91--103},
+year = {2016},
 }
 
 @article{schmid_dynamic_2010,
@@ -2378,6 +2379,44 @@ abstract = {A simple procedure is proposed for calculating the number of atomic 
 	file = {He et al. - 2023 - gLaSDI Parametric physics-informed greedy latent .pdf:/Users/stefanoriva/Zotero/storage/QSFRQRTQ/He et al. - 2023 - gLaSDI Parametric physics-informed greedy latent .pdf:application/pdf},
 }
 
+
+@article{bopdmd_2022,
+author = {Sashidhar, Diya  and Kutz, J. Nathan },
+title = {Bagging, optimized dynamic mode decomposition for robust, stable forecasting with spatial and temporal uncertainty quantification},
+journal = {Philosophical Transactions of the Royal Society A: Mathematical, Physical and Engineering Sciences},
+volume = {380},
+number = {2229},
+pages = {20210199},
+year = {2022},
+doi = {10.1098/rsta.2021.0199},
+URL = {https://royalsocietypublishing.org/doi/abs/10.1098/rsta.2021.0199},
+eprint = {https://royalsocietypublishing.org/doi/pdf/10.1098/rsta.2021.0199}
+,
+    abstract = { Dynamic mode decomposition (DMD) provides a regression framework for adaptively learning a best-fit linear dynamics model over snapshots of temporal, or spatio-temporal, data. A variety of regression techniques have been developed for producing the linear model approximation whose solutions are exponentials in time. For spatio-temporal data, DMD provides low-rank and interpretable models in the form of dominant modal structures along with their exponential/oscillatory behaviour in time. The majority of DMD algorithms, however, are prone to bias errors from noisy measurements of the dynamics, leading to poor model fits and unstable forecasting capabilities. The optimized DMD algorithm minimizes the model bias with a variable projection optimization, thus leading to stabilized forecasting capabilities. Here, the optimized DMD algorithm is improved by using statistical bagging methods whereby a single set of snapshots is used to produce an ensemble of optimized DMD models. The outputs of these models are averaged to produce a bagging, optimized dynamic mode decomposition (BOP-DMD). BOP-DMD improves performance by stabilizing and cross-validating the DMD model by ensembling; it also robustifies the model and provides both spatial and temporal uncertainty quantification (UQ). Thus, unlike currently available DMD algorithms, BOP-DMD provides a stable and robust model for probabilistic, or Bayesian, forecasting with comprehensive UQ metrics. This article is part of the theme issue ‘Data-driven prediction in dynamical systems’. }
+}
+
+@article{Tu2014,
+title = {On dynamic mode decomposition:  Theory and applications},
+journal = {Journal of Computational Dynamics},
+volume = {1},
+number = {2},
+pages = {391-421},
+author = {Jonathan H. Tu and Clarence W. Rowley and Dirk M. Luchtenburg and Steven L. Brunton and J. Nathan Kutz},
+year = {2014},
+url = {https://doi.org/10.3934/jcd.2014.1.391}
+}
+
+@article{optdmd2018,
+author = {Askham, Travis and Kutz, J. Nathan},
+title = {Variable Projection Methods for an Optimized Dynamic Mode Decomposition},
+journal = {SIAM Journal on Applied Dynamical Systems},
+volume = {17},
+number = {1},
+pages = {380-416},
+year = {2018},
+url = {https://doi.org/10.1137/M1124176}
+}
+
 @techreport{baker_workshop_2019,
 	title = {Workshop {Report} on {Basic} {Research} {Needs} for {Scientific} {Machine} {Learning}: {Core} {Technologies} for {Artificial} {Intelligence}},
 	shorttitle = {Workshop {Report} on {Basic} {Research} {Needs} for {Scientific} {Machine} {Learning}},
@@ -2411,6 +2450,52 @@ abstract = {A simple procedure is proposed for calculating the number of atomic 
 	file = {Kast et al. - 2020 - A non-intrusive multifidelity method for the reduc.pdf:/Users/stefanoriva/Zotero/storage/QCIZFLEX/Kast et al. - 2020 - A non-intrusive multifidelity method for the reduc.pdf:application/pdf},
 }
 
+@misc{halko2010findingstructurerandomnessprobabilistic,
+      title={Finding structure with randomness: Probabilistic algorithms for constructing approximate matrix decompositions}, 
+      author={Nathan Halko and Per-Gunnar Martinsson and Joel A. Tropp},
+      year={2010},
+      eprint={0909.4061},
+      archivePrefix={arXiv},
+      primaryClass={math.NA},
+      url={https://arxiv.org/abs/0909.4061}, 
+}
+
+@article{LeClainche_HoDMD,
+author = {Le Clainche, Soledad and Vega, Jos\'{e} M.},
+title = {Higher Order Dynamic Mode Decomposition},
+journal = {SIAM Journal on Applied Dynamical Systems},
+volume = {16},
+number = {2},
+pages = {882-925},
+year = {2017},
+doi = {10.1137/15M1054924},
+
+URL = { 
+    
+        https://doi.org/10.1137/15M1054924
+    
+    
+
+},
+eprint = { 
+    
+        https://doi.org/10.1137/15M1054924
+    
+    
+
+}
+,
+    abstract = { This paper deals with an extension of dynamic mode decomposition (DMD), which is appropriate to treat general periodic and quasi-periodic dynamics, and transients decaying to periodic and quasi-periodic attractors, including cases (not accessible to standard DMD) that show limited spatial complexity but a very large number of involved frequencies. The extension, labeled as higher order dynamic mode decomposition, uses time-lagged snapshots and can be seen as superimposed DMD in a sliding window. The new method is illustrated and clarified using some toy model dynamics, the Stuart--Landau equation, and the Lorenz system. In addition, the new method is applied to (and its robustness is tested in) some permanent and transient dynamics resulting from the complex Ginzburg--Landau equation (a paradigm of pattern forming systems), for which standard DMD is seen to only uncover trivial dynamics, and the thermal convection in a rotating spherical shell subject to a radial gravity field. }
+}
+
+
+@misc{ichinaga_pydmd_2024,
+	title = {{PyDMD}: {A} {Python} package for robust dynamic mode decomposition},
+	url = {https://arxiv.org/abs/2402.07463},
+	author = {Ichinaga, Sara M. and Andreuzzi, Francesco and Demo, Nicola and Tezzele, Marco and Lapo, Karl and Rozza, Gianluigi and Brunton, Steven L. and Kutz, J. Nathan},
+	year = {2024},
+	note = {\_eprint: 2402.07463},
+}
 @article{guo_multi-fidelity_2022,
 	title = {Multi-fidelity regression using artificial neural networks: {Efficient} approximation of parameter-dependent output quantities},
 	volume = {389},
@@ -2530,6 +2615,18 @@ abstract = {A simple procedure is proposed for calculating the number of atomic 
 	pages = {465--483},
 	file = {Full Text PDF:/Users/stefanoriva/Zotero/storage/JLTUKMR6/Benner et al. - 2019 - Comparison of model order reduction methods for op.pdf:application/pdf},
 }
+
+@book{Nise2000,
+author = {Nise, Norman S.},
+title = {Control Systems Engineering},
+year = {2000},
+isbn = {0471366013},
+publisher = {John Wiley \& Sons, Inc.},
+address = {USA},
+edition = {3rd},
+abstract = {From the Publisher:Designed to make the material easy to understand, this clear and thorough book emphasizes the practical application of systems engineering to the design and analysis of feedback systems. Nise applies control systems theory and concepts to current real-world problems, showing readers how to build control systems that can support today's advanced technology.}
+}
+
 
 @article{aretz_greedy_2024,
 	title = {A greedy sensor selection algorithm for hyperparameterized linear {Bayesian} inverse problems with correlated noise models},
@@ -4074,6 +4171,63 @@ eprint = {https://royalsocietypublishing.org/doi/pdf/10.1098/rspa.2024.0054}
 	note = {\_eprint: 2403.01523},
 }
 
+@article{GONG2020107826,
+title = {A data-driven strategy for xenon dynamical forecasting using dynamic mode decomposition},
+journal = {Annals of Nuclear Energy},
+volume = {149},
+pages = {107826},
+year = {2020},
+issn = {0306-4549},
+doi = {https://doi.org/10.1016/j.anucene.2020.107826},
+url = {https://www.sciencedirect.com/science/article/pii/S0306454920305247},
+author = {Helin Gong and Yingrui Yu and Xingjie Peng and Qing Li},
+keywords = {Dynamic mode decomposition, Data-driven strategy, Xenon oscillation, HPR1000, Power distribution},
+abstract = {Detection and prediction of xenon induced oscillations are an important part in the operation of pressurized water reactors. Several models have been proposed for the prediction or estimation of xenon oscillations with drawbacks e.g. strongly depend on the initial xenon and iodine distributions, hard-to-implement or computationally costly. In this article, we proposed a fast, model-free and easy-to-implement data-driven strategy based on dynamic mode decomposition (DMD) to forecast the power distribution during the process of xenon oscillations. Various comparative experiments based on HPR1000 reactor show that the proposed data driven strategy is able to capture the complex relational characteristics of the temporal and spatial data of xenon oscillations. It can efficiently discover the hidden dynamicities and thus offers an accurate prediction of the system behavior.}
+}
+
+
+@article{Baddoo2023,
+author = {Baddoo, Peter J.  and Herrmann, Benjamin  and McKeon, Beverley J.  and Nathan Kutz, J.  and Brunton, Steven L. },
+title = {Physics-informed dynamic mode decomposition},
+journal = {Proceedings of the Royal Society A: Mathematical, Physical and Engineering Sciences},
+volume = {479},
+number = {2271},
+pages = {20220576},
+year = {2023},
+doi = {10.1098/rspa.2022.0576},
+
+URL = {https://royalsocietypublishing.org/doi/abs/10.1098/rspa.2022.0576},
+eprint = {https://royalsocietypublishing.org/doi/pdf/10.1098/rspa.2022.0576}
+,
+    abstract = { In this work, we demonstrate how physical principles—such as symmetries, invariances and conservation laws—can be integrated into the dynamic mode decomposition (DMD). DMD is a widely used data analysis technique that extracts low-rank modal structures and dynamics from high-dimensional measurements. However, DMD can produce models that are sensitive to noise, fail to generalize outside the training data and violate basic physical laws. Our physics-informed DMD (piDMD) optimization, which may be formulated as a Procrustes problem, restricts the family of admissible models to a matrix manifold that respects the physical structure of the system. We focus on five fundamental physical principles—conservation, self-adjointness, localization, causality and shift-equivariance—and derive several closed-form solutions and efficient algorithms for the corresponding piDMD optimizations. With fewer degrees of freedom, piDMD models are less prone to overfitting, require less training data, and are often less computationally expensive to build than standard DMD models. We demonstrate piDMD on a range of problems, including energy-preserving fluid flow, the Schrödinger equation, solute advection-diffusion and three-dimensional transitional channel flow. In each case, piDMD outperforms standard DMD algorithms in metrics such as spectral identification, state prediction and estimation of optimal forcings and responses. }
+}
+
+
+@inproceedings{bopdmd_Haidy,
+author = {Ibrahim, Haidy and Introini, Carolina and Cammi, Antonio and Capanna, Roberto and Bardet, Philippe and Ricciardi, Guillaume},
+year = {2023},
+month = {01},
+pages = {2256-2269},
+title = {Data-Driven Modeling of the Flow Field Between Two PWR Surrogate Bundles Under Seismic Conditions Using Bagging-Optimized Dynamic Mode Decomposition (BOP-DMD)},
+doi = {10.13182/NURETH20-40830},
+booktitle={Proceedings of the 20th International Topical Meeting on Nuclear Reactor Thermal Hydraulics (NURETH-20)},
+url = {https://re.public.polimi.it/handle/11311/1259025}
+}
+
+
+@article{pDMD_2025,
+	title = {A {Comparison} of {Parametric} {Dynamic} {Mode} {Decomposition} {Algorithms} for {Thermal}-{Hydraulics} {Applications}},
+	url = {http://arxiv.org/abs/2503.24205},
+	doi = {10.48550/arXiv.2503.24205},
+	urldate = {2025-04-01},
+	publisher = {arXiv},
+	author = {Riva, Stefano and Missaglia, Andrea and Introini, Carolina and Bang, In Cheol and Cammi, Antonio},
+	month = mar,
+    journal = {submitted to Nuclear Technology},
+	year = {2025},
+	note = {arXiv:2503.24205 [math]},
+	keywords = {Computer Science - Machine Learning, Mathematics - Dynamical Systems},
+}
 @misc{faraji_data-driven_2024-1,
 	title = {Data-driven local operator finding for reduced-order modelling of plasma systems: {II}. {Application} to parametric dynamics},
 	url = {https://arxiv.org/abs/2403.01532},
@@ -4295,6 +4449,36 @@ author = {Paul Fischer and Stefan Kerkemeier and Misun Min and Yu-Hsiang Lan and
 keywords = {NekRS, Nek5000, LibParanumal, OCCA, GPU, Scalability, Performance, Spectral element method, Incompressible Navier–Stokes, Exascale applications},
 abstract = {The development of NekRS, a GPU-oriented thermal-fluids simulation code based on the spectral element method (SEM) is described. For performance portability, the code is based on the open concurrent compute abstraction and leverages scalable developments in the SEM code Nek5000 and in libParanumal, which is a library of high-performance kernels for high-order discretizations and PDE-based miniapps. Critical performance sections of the Navier–Stokes time advancement are addressed. Performance results on several platforms are presented, including scaling to 27,648 V100s on OLCF Summit, for calculations of up to 60B grid points (240B degrees-of-freedom).}
 }
+
+@article{Croz1992,
+    author = {Croz, Jeremy J. Du and Higham, Nicholas J.},
+    title = {Stability of Methods for Matrix Inversion},
+    journal = {IMA Journal of Numerical Analysis},
+    volume = {12},
+    number = {1},
+    pages = {1-19},
+    year = {1992},
+    month = {01},
+    abstract = { Inversion of a triangular matrix can be accomplished in several ways. The standard methods are characterized by the loop ordering, whether matrix-vector multiplication, solution of a triangular system, or a rank-1 update is done inside the outer loop, and whether the method is blocked or unblocked. The numerical stability properties of these methods are investigated. It is shown that unblocked methods satisfy pleasing bounds on the left or right residual. However, for one of the block methods it is necessary to convert a matrix multiplication into the solution of a multiple right-hand side triangular system in order to have an acceptable residual bound. The inversion of a full matrix given a factorization PA = LU is also considered, including the special cases of symmetric indefinite and symmetric positive definite matrices. Three popular methods are shown to possess satisfactory residual bounds, subject to a certain requirement on the implementation, and an attractive new method is described. This work was motivated by the question of what inversion methods should be used in LAPACK. },
+    issn = {0272-4979},
+    doi = {10.1093/imanum/12.1.1},
+    url = {https://doi.org/10.1093/imanum/12.1.1},
+    eprint = {https://academic.oup.com/imajna/article-pdf/12/1/1/6767713/12-1-1.pdf},
+}
+@article{Grund1979,
+author = {Grund, F.},
+title = {Forsythe, G. E. / Malcolm, M. A. / Moler, C. B., Computer Methods for Mathematical Computations. Englewood Cliffs, New Jersey 07632. Prentice Hall, Inc., 1977. XI, 259 S},
+journal = {ZAMM - Journal of Applied Mathematics and Mechanics / Zeitschrift für Angewandte Mathematik und Mechanik},
+volume = {59},
+number = {2},
+pages = {141-142},
+doi = {https://doi.org/10.1002/zamm.19790590235},
+url = {https://onlinelibrary.wiley.com/doi/abs/10.1002/zamm.19790590235},
+eprint = {https://onlinelibrary.wiley.com/doi/pdf/10.1002/zamm.19790590235},
+year = {1979}
+}
+
+
 
 @book{OpenMC_OpenFOAM,
   title={{A Multiphysics Coupling Scheme Between OpenMC and OpenFOAM for High-Fidelity, Flexible Multi-Physics Analysis of Nuclear Reactors}},
