@@ -25,6 +25,8 @@
 \usepackage{microtype} % Slightly tweak font spacing for aesthetics
 \usepackage[utf8]{inputenc} % Required for including letters with accents
 \usepackage[T1]{fontenc} % Use 8-bit encoding that has 256 glyphs
+%\usepackage{lmodern}
+\usepackage{XCharter}
 
 % Bibliography
 \usepackage{etoolbox}
@@ -51,7 +53,6 @@
 
 \usepackage{overpic}
 \usepackage{subcaption}
-\usepackage[linesnumbered, ruled,vlined]{algorithm2e}
 \usepackage{cancel}
 \usepackage{parskip}
 \usepackage{multirow}
@@ -81,7 +82,71 @@
 
 
 \usepackage[colorlinks=true,linkcolor=black,anchorcolor=black,citecolor=red,filecolor=black,menucolor=black,runcolor=black,urlcolor=blue]{hyperref} % references
+\usepackage{rotating}
 
+% Set up algorithms
+\usepackage[linesnumbered, ruled, vlined]{algorithm2e}
+\SetNlSty{}{}{}
+\usepackage{lettrine}
+
+%%%%%%%%%%% SETTING UP NOMENCLATURE %%%%%%%%%%%%%%%%%%%
+
+\definecolor{latinBG}{RGB}{200,200,210}
+\definecolor{greekBG}{RGB}{200,200,230}
+\definecolor{acroBG}{RGB}{ 200,200,250}
+
+\usepackage{longtable}
+
+%–– Macro for symbol table with centered columns
+% #1 = Category title, #2 = background color, #3 = table rows
+\newcommand{\CategorySymbolsTable}[3]{%
+  \begin{center}
+  \begin{longtable}{@{} >{\centering\arraybackslash}p{3cm} >{\centering\arraybackslash}p{8cm} >{\centering\arraybackslash}p{3cm} @{} }
+    %% Category header (spans full width)
+    \rowcolor{#2}\multicolumn{3}{@{}c@{}}{\textbf{#1}}\\
+    %% Column headers
+    \rowcolor{bluePolimi}
+    \multicolumn{1}{@{}c@{}}{\color{white}\textbf{Symbol}} &
+    \multicolumn{1}{c@{}}{\color{white}\textbf{Description}} &
+    \multicolumn{1}{c@{}}{\color{white}\textbf{Units}}\\
+    \midrule
+    \endfirsthead
+
+    \multicolumn{3}{@{}l}{\small\itshape Continued from previous page}\\[0.5ex]
+    \rowcolor{bluePolimi}
+    \multicolumn{1}{@{}c@{}}{\color{white}\textbf{Symbol}} &
+    \multicolumn{1}{c@{}}{\color{white}\textbf{Description}} &
+    \multicolumn{1}{c@{}}{\color{white}\textbf{Units}}\\
+    \midrule
+    \endhead
+
+    \midrule
+    \multicolumn{3}{r}{\small\itshape Continued on next page}\\
+    \endfoot
+
+    \bottomrule
+    \endlastfoot
+    #3
+  \end{longtable}
+  \end{center}
+}
+
+\usepackage{nomencl} % If needed
+\makenomenclature
+\renewcommand{\nomname}{List of Acronyms}
+\usepackage{multicol}
+
+\renewenvironment{thenomenclature}
+  {\begin{multicols}{2}
+   \begin{list}{}%
+     {\labelwidth1.5cm
+      \leftmargin\labelwidth
+      \labelsep0.5cm
+      \itemsep\parsep
+      \let\makelabel\nomlabel}}
+  {\end{list}
+   \end{multicols}}
+   
 \begin{document}
 
 \selectlanguage{english}
@@ -146,7 +211,9 @@
 
 \noindent \textsc{PhD Thesis, Politecnico di Milano}\\
 
-\noindent This thesis work is integrated with open-source codes and packages available at \href{https://github.com/ERMETE-Lab}{github.com/ERMETE-Lab} under the MIT license. \\ % License information
+\noindent This thesis work is integrated with open-source routines and packagesavailable at \href{https://github.com/ERMETE-Lab}{github.com/ERMETE-Lab} under the MIT license. \\ 
+\noindent The LaTeX code and supporting notebooks are available at \href{https://github.com/Steriva/phd-thesis}{Steriva/phd-thesis} under the ... license.
+% License information
 
 %\noindent \textit{Published: ...} % Printing/edition date
 
@@ -212,8 +279,6 @@
 \chapterimage{ChapterImages/shred_state_rec}
 \include{Chapters/06_shred_uq}
 
-\include{Chapters/07_shred_model_correction}
-
 \stopcontents[part]
 \cleardoublepage
 
@@ -225,19 +290,22 @@
 \addtocontents{toc}{\vspace{0.5cm}} % Add a gap in the Contents, for aesthetics
 
 \chapterimage{ChapterImages/conclusions}
-\chapter{Conclusions and future developments}\label{cha: conclusions}
 \include{Chapters/conclusions}
 
 \appendix
 
+\chapterimage{ChapterImages/shred_future}
+\include{Chapters/app_shredext}
+
 \chapterimage{ChapterImages/pdmd_chap}
-\include{Chapters/appendix.tex}
+\include{Chapters/app_pdmd}
 
 \addtocontents{toc}{\vspace{0.5cm}} % Add a gap in the Contents, for aesthetics
 
 \cleardoublepage
 \backmatter
 
+\include{Chapters/acronyms}
 \include{Chapters/biblio}
 
 \include{Chapters/ringraziamenti.tex}

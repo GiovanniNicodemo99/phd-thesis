@@ -8,15 +8,15 @@
 The main contributions to this chapter have been or will be published in:
 
 \begin{itemize}
-    \item C. Introini, S. Cavalleri, S. Lorenzi, \textbf{\underline{Stefano Riva}}, and A. Cammi, “Stabilization of Generalized Empirical Interpolation Method (GEIM) in presence of noise: A novel approach based on Tikhonov regularization,” Computer Methods in Applied Mechanics and Engineering, vol. 404, p. 115773, 2023.
-    \item \textbf{\underline{Stefano Riva}}, C. Introini, and A. Cammi, “pyforce: Python framework for data-driven model order reduction of multi-physics problems,” under review at Journal of Open Source Software, 2024
+    \item C. Introini, S. Cavalleri, S. Lorenzi, \textbf{\underline{Stefano Riva}}, and A. Cammi, “Stabilization of Generalized Empirical Interpolation Method (GEIM) in presence of noise: A novel approach based on Tikhonov regularization,” \textit{Computer Methods in Applied Mechanics and Engineering}, vol. 404, p. 115773, 2023.
+    \item \textbf{\underline{Stefano Riva}}, C. Introini, and A. Cammi, “pyforce: Python framework for data-driven model order reduction of multi-physics problems,” \textit{under review at Journal of Open Source Software}, 2024
 \end{itemize}
 }
 \clearpage
 
 \section{General mathematical background}
 
-By the way of preliminaries, some notation that will be used throughout the thesis is going to be introduced. Let $\Omega\subset \mathbb{R}^d$, with $d=\{1,2,3\}$, be the spatial domain onto which the functional space $L^2(\Omega)$ is defined. This is a Hilbert Space endowed with an inner product and the induced norm
+\lettrine[lines=3]{B}{y} the way of preliminaries, some notation that will be used throughout the thesis is going to be introduced. Let $\Omega\subset \mathbb{R}^d$, with $d=\{1,2,3\}$, be the spatial domain onto which the functional space $L^2(\Omega)$ is defined. This is a Hilbert Space endowed with an inner product and the induced norm
 \begin{equation}
 	\scalarprod{u_1}{u_2}_{L^2(\Omega)} = \int_\Omega u_1\cdot u_2\,d\Omega \qquad\qquad \norma{u}_{L^2(\Omega)} = \sqrt{ \scalarprod{u}{u}_{L^2(\Omega)}}
 \end{equation}
@@ -92,6 +92,7 @@ The Kolmogorov $n-$width of $\mathcal{U}$ in $\mathcal{X}$ is given by
     d_n(\mathcal{U},\mathcal{X}) = \inf\limits_{Y_n} E(\mathcal{U};Y_n)
 \end{equation*}
 \end{definition}
+
 This $n-$width thus measures to what extent the space $\mathcal{U}$ can be approximated by a $n-$dimensional subspace of $\mathcal{X}$. The main idea behind reduced basis methods relies on the possibility to suitably describe the function of the manifold as a linear combination of a few elements, Eq. \eqref{eqn: chap02-rom-linear-exp}: the notion of Kolmogorov $n-$width allows to see to what extent this approximation is good.
 
 For real-world scenarios, it is not easy to find a true measure of this quantity; however, estimates can be provided through a well-known linear algebra technique, which is the Singular Value Decomposition (SVD) \cite{quarteroni_reduced_2015, brunton_data-driven_2022} and the closely related Proper Orthogonal Decompositon (POD) \cite{rozza_model_2020, sirovich_turbulence_1987-1}, which will be discussed in the next sections.
@@ -744,8 +745,9 @@ Open-source software plays a crucial role in advancing scientific research by fo
     \caption{Logo for \textit{pyforce} package.}
     \label{fig: pyforce-logo}
 \end{figure}
-\clearpage
 
+\clearpage
+\input{Chapters/Symbols/01_ddrom_symbol}
 % bibtex
 %\renewcommand\bibname{Chapter Bibliography}
 %\putbib

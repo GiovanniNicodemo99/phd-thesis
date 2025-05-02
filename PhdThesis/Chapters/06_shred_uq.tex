@@ -1,4 +1,4 @@
-\chapter{SHRED for State Estimation} \label{cha: shred-uq}
+\chapter{State Reconstruction with SHRED} \label{cha: shred-uq}
 
 \chapabstract{ Lorem Ipsum }
 
@@ -7,34 +7,404 @@
 {\footnotesize
 The main results of this chapter have been or will be published in:
 \begin{itemize}
-    \item \textbf{\underline{Stefano Riva}}, C. Introini, A. Cammi, and J. N. Kutz, \textit{Nureth MSFR}, 2024. under review at ...
-    \item \textbf{\underline{Stefano Riva}}, C. Introini, A. Cammi, and J. N. Kutz, \textit{Nureth DYNASTY}, 2024. under review at ...
-    \item \textbf{\underline{Stefano Riva}}, C. Introini, A. Cammi, and J. N. Kutz, \textit{TRIGA}, 2024. under review at ...
+    \item \textbf{\underline{Stefano Riva}}, C. Introini, A. Cammi and J. N. Kutz, “Constrained Sensing and Interpretable State Reconstruction with Shallow Recurrent Decoders on a TRIGA Mark II Reactor,” \textit{in preparation to ...}, 2025. preprint available at ...
+    \item \textbf{\underline{Stefano Riva}}, C. Introini, J. N. Kutz, and A. Cammi, “Towards Efficient State Estimation in Circulating Fuel Reactors with Shallow Recurrent Decoder Networks,” \textit{in preparation to Physics of Fluids}, 2025. preprint available at https://arxiv.org/abs/2503.08904.
+    \item C. Introini, \textbf{\underline{Stefano Riva}}, A. Cammi, and J. N. Kutz, “From Models To Experiments: Shallow Recurrent Decoder Networks on the DYNASTY Experimental Facility,” \textit{in preparation to International Journal of Heat and Mass Transfer}, 2025. preprint available at https://arxiv.org/abs/2503.08907.
 \end{itemize}
 }
 \clearpage
 
-\section{Constrained sensing and state reconstruction in TRIGA Mark II reactor}
+\section{Monitoring Engineering Systems with Shallow Recurrent Decoders}
+\lettrine[lines=3]{P}{art} \ref{part:ddrom} has been devoted to the development of classical DDROM approaches to monitor nuclear reactor systems, considering the problem of sensor positions, noisy measurements and unobservable fields. Algorithms like the GEIM and the PBDW have been used as data-assimilation tools to estimation a field in the whole domain from some local measurements in presence of random noise; these methods can also provide an optimal configuration for sensors, in order to provide accurate estimations; furthermore, a two-step indirect reconstruction algorithm was proposed to infer the overall state space starting from measurements of a simple field. This chapter wants to adopt the SHRED architecture and show how this novel technique is able to deal with most of the challenges presented above and discussed in Part \ref{part:ddrom}. In particular, the placement of sensors does not affect the final reconstruction, being the SHRED architecture agnostic to sensor positions \cite{williams_sensing_2023, kutz_shallow_2024, riva2024robuststateestimationpartial, shredrom}, this implies that sensors can be placed in the most convenient regions (available domains, channels or even outside the nuclear core) without affecting the overall performance\footnote{It is important to stress that the sensor measurements should be statistically significant, meaning that some dynamics (even low) should be present: this condition is necessary for the recurrent network to map the sparse measurements to a proper latent space, later decoded to the full state of the system.}. As already mentioned, sensor measurements are affected by noise: SHRED is already quite robust against, nevertheless, it can be made even more robust by adopting an ensemble strategy \cite{riva2024robuststateestimationpartial} since very few sensors can be used (2$\div$5 are sufficient); in this way, the estimation is provided in the form of mean and standard deviation, ensuring a more robust insight of the state of the reactor itself. In the end, the problem of unobservable fields \cite{introini_non-intrusive_2023} is easily tackled by the neural network capabilities in learning non-linear functions and this is natural in a Multi-Physics simulation: namely, the quantities of interest are coupled together because the underlying governing PDEs are coupled together through feedback effects, thus it is legitimate to say that measurements of simple fields like temperature or neutron flux carry information of complex ones, like velocity or precursors concentration. The unknown non-linear connection is directly learnt by SHRED during the training process in a quite natural way in the framework of neural networks \cite{riva2024robuststateestimationpartial}. This chapter discusses these topics, considering also the use of real experimental data, for a research reactor (TRIGA Mark II), the usual MSFR test case and the DYNASTY experimental facility.
+
+\section{Constrained sensing and state reconstruction in TRIGA Mark II reactor}\label{sec: chap07-triga-shred}
+Research reactors offer interesting opportunities of being insightful benchmark for novel methods applied to the nuclear field: in fact, the most significant phenomena of commercial plants are present. Furthermore, high-fidelity simulations of these reactors are typically less expensive than the commercial counterparts, offering also experimental data serving as validation of the methodologies. For these reasons, this work adopts the TRIGA Mark II reactor at the University of Pavia, a 250 kW pool-type reactor cooled through natural circulation \cite{international2016iaeaTRIGA}, shown in Figure \ref{fig: triga} along with the current core configuration. This reactor is light-water cooled through natural convection, even though an external forced cooling system is also present for longtime operation at nominal condition, which is activated whenever the upper part of the pool reaches the threshold temperature of 40 $^o$C. The reactor holds 91 available locations, arranged in six concentric rings: the configuration adopted in this work refers to September 2013 \cite{INTROINI2023112118}, with 80 fuel elements. The core is featured by a lower and upper grid acting as support: in particular, the former supports the total weight and provides correct spacing between fuel elements, whereas the holes in the upper grid are used for instrumentation. The reactor is surrounded by a graphite reflector. For an interested reader refer to \cite{introini_advanced_2021, INTROINI2023112118} for a complete description of the core and the main geometrical parameters.
+
+\begin{figure}[htbp]
+    \centering
+    \begin{overpic}[width=0.48\linewidth]{Pictures/Chap07_SHRED_StateEstimation/TRIGA/triga_cherenkov.png}
+    \put(47,-4){(a)}
+    \end{overpic}
+    \begin{overpic}[width=0.43\linewidth]{Pictures/Chap07_SHRED_StateEstimation/TRIGA/fuel_element_disposition.png}
+    \put(48,-4){(b)} 
+    \end{overpic}
+    \caption{(a) Photo of the Cherenkov effect at the TRIGA reactor in Pavia; (b) Disposition of the fuel elements (blue with aluminium and light grey with steel cladding) in the current core configuration. Red elements are the control rod, white ones the irradiation channels, dark grey ones the graphite elements, the yellow one the neutron source, and the black dots are the locations of the available coolant temperature measurements.}
+    \label{fig: triga}
+\end{figure}
+
+This section discusses the application of SHRED to a CFD-only model of the TRIGA Mark II reactor, considering two available configurations for sensors: at first, two channels where the dynamics is poor are the only available regions where sensors can be placed adopting synthetic data only; then, the use of real experimental data for testing the SHRED architecture will be adopted to assess not only its capability of creating accurate reduced-order models but also if it is able to self-update itself when real data (unavoidably presenting some difference with the model) are employed. Before delving into the presentations of the main results for this section a brief description of the CFD full-order model is given.
 
 \subsection{The Full Order Model with OpenFOAM}
 
+The CFD model of the TRIGA reactor core was developed by Introini et al. \cite{introini_advanced_2021, INTROINI2021111431, INTROINI2023112118}. The CFD models have been solved within the OpenFOAM environment \cite{weller_tensorial_1998}: in order to reduce the computational burden of the simulations, some simplifications and approximations were introduced: the overall fluid domain is reduced and only the main significant part is dominated, the graphite reflector is cut approximating its actual shape as a cylinder with the core in the middle; among the various structures in the pool, only the guide tube for the control rods are considered due to their non-negligible influence on the flow (see Figure 7 from \cite{INTROINI2023112118}). The lower and upper grid represent a challenging structure to be modelled, therefore a porous medium approach \cite{Hafsteinsson2009_porousMediaOF}.\\
+In terms of modelling choices, the fluid domain contains demineralised water with constant physical properties, being it also incompressible. The buoyancy effects are taken into account adopting the Boussinesq approximation \cite{versteeg_introduction_2007}, in which the buoyancy forces depend linearly on the temperature field $\sim \vec{g}\beta(T-T_\infty)$, with $\vec{g}$ the gravity acceleration, $\beta$ the thermal expansion coefficient and $T_\infty$ the refefence temperature. Therefore, the governing equations are the incompressible Navier-Stokes equations with the energy equation under the Boussinesq approximation
+\begin{equation}
+    \left\{
+        \begin{aligned}
+            &\nabla\cdot \vec{u}=0\\
+            &\dpart{\vec{u}}{t}+(\vec{u}\cdot\nabla)\vec{u}=\nu\Delta \vec{u}-\nabla p+\vec{g}\,\beta(T-T_\infty)\\
+            &\dpart{T}{t}+\vec{u}\cdot \nabla T=\alpha \Delta T
+        \end{aligned}
+    \right.
+\end{equation}
+where $\vec{u}$ is the velocity vector, $\nu$ the kinematic viscosity, $p$ the normalised pressure to the density, $\vec{g}=[0, -g, 0]^T$ is the gravity acceleration, $T$ is the temperature field and $\alpha$ is the effective thermal diffusivity of the fluid. In terms of turbulence treatment, the model adopts a RANS approach with $\kappa-\omega$SST model, as suggested in \cite{INTROINI2023112118}. The adopted simulation models only the thermal-hydraulics, thus the power produced by the fuel elements has to be introduced as a heat flux boundary condition: in particular, Cammi et al. \cite{CAMMI2016308} computed the discretised power distribution for each core ring using an MCNP model; this model divides each fuel element into 8 sections to account for vertical axial, $\vec{e}_z$, variation. Through interpolation of the power as a function of height $z$, the model
+evaluates the heat flux sinusoidal distribution at the surface of each fuel element as $q'' = A\sin(Bz+C)+D$ in which $A,B,C,D$ are the regression coefficients, depending on the specific fuel element type and its position in the reactor core. A summary of the all boundary conditions can be found in Tables 6 and 7 from \cite{INTROINI2023112118}.
+
+The CFD model was developed in OpenFOAM 5 and solved using the \textit{buoyantBoussinesqPimpleFoam} solver for incompressible, turbulent flow under the Boussinesq approximation. The FOM degrees of freedom counts 899954 points and the associated mesh has been obtained, obtained following a grid independence study. The transient case refers to the heating of the reactor from zero-power condition and ambient temperature to steady-state operation at 250 kW, with power given as a step insertion, considering an overall time interval $\mathcal{T}=[0,5]$ h: this holds for the generation of the synthetic data, however these data can be used as a comparison with experimental measurements only for the first 100 minutes, because after that the forced cooling starts and this is not modelled.
+
 \subsection{State reconstruction from specific fluid channels}
+This section aims at investigating the use of SHRED to reconstruct the full state space of a CFD model of a TRIGA Mark II reactor core, starting from sparse temperature sensors only, constrained to be precise channels of the reactor. The state vector $\mathcal{V}$ is composed by temperature $T$, velocity $\vec{u}$, pressure $p$, turbulence kinetic energy $\kappa$ and dissipation rate $\omega$, i.e. $\mathcal{V} = [T, \vec{u}, p, \kappa, \omega]$. The sensors are constrained to be in specific channels of the reactor core, as shown in Figure \ref{fig: sensors-channels-core}, referred to as \textit{ext} and \textit{reg}: the former (blue) represents a channel where the dynamics is less dominant, whereas the latter (red) is the one where the REG control rod is inserted. The sensors are modelled as linear functionals with a Dirac's delta as kernel so that the measures $\vec{y}^s\in\mathbb{R}^3$ are defined as for $k=1,2,3$
+\begin{equation}
+  y_k^{s,T}(\cdot) = (1+\epsilon)\cdot  \int_\Omega T(\vec{x}; \cdot) \cdot \delta (\vec{x} - \vec{x}_k)
+    \label{eqn: chap07-triga-sensor-def}
+\end{equation}
+given $\epsilon$ as the random noise, assumed to be Gaussian with standard deviation $\sigma$, $\Omega$ as the spatial domain and $\vec{x}\in\Omega$ the space vector. In particular, the state estimation will be evaluated in accuracy and robustness using synthetic data with constrained sensors and noisy measurements.
 
-\section{Application to Molten Salt Fast Reactors}
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=1\linewidth]{Pictures/Chap07_SHRED_StateEstimation/TRIGA/sensors_location.png}
+    \caption{Computational Geometry of the TRIGA reactor (shaded in gray): the available positions for sensing are the red and blue channels, being the REG and EXT respectively.}
+    \label{fig: sensors-channels-core}
+\end{figure}
 
-\subsection{State Estimation in parametric accidental scenarios}
+As said, the simulation data for this work comes from the CFD model of the TRIGA Mark II reactor in the heating from zero-power to full power. The number of time instants saved are $N_t = 500$ and the data have been split into train, valid and test sets with ratio 70\%-15\%-15\%. Before training neural networks, the data have been normalised using a \textit{min-max} scaler and the SVD for each field is performed to obtain the POD modes $\mathbb{U}$ and the coefficients $\mathbb{V}$ for each field in $\mathcal{V}$. A fundamental analysis to perform is the assessment of the reducibility of the problem by looking and the decay of the eigenvalues of the SVD and to the residual energy content \cite{rozza_model_2020}, Eq. \eqref{eqn: chap02-opt-criterion-svd}: a rank $r=20$ is sufficient to retain 99.99\% of the total energy, for velocity this implies that most of the large scales are collected and encoding in the SVD modes. Note that for any field in $\mathcal{V}$ a compression via SVD has to be performed to obtain for each field a specific representation through the basis\footnote{In this thesis, a single shallow decoder has been used to map the latent space of the recurrent unit to the full reduced state to limit the amount of parameters to learn during the neural network training; for some application, it may be useful to train a sequence of decoders whose length is the same as the number of fields as in \cite{kutz_shallow_2024}.}.
 
-\subsection{Mobile sensing}
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=1\linewidth]{Pictures/Chap07_SHRED_StateEstimation/TRIGA/Reconstruction/SHRED_dynamics_uq.pdf}
+    \caption{Comparison of the SHRED reconstruction of the first 5 SVD coefficients of velocity $\vec{u}$, temperature $T$ (observed field), pressure $p$, turbulent kinetic energy $\kappa$ and dissipation rate $\omega$, for test time. Dashed curves represent the mean of the SHRED models from \textit{ext} channels, dotted curves the one from \textit{reg} channels, the continuous lines are the ground truth (from the full-order data) and the shaded areas highlight the uncertainty regions for the SHRED models.}
+    \label{fig: chap07-triga-red-dyn-rec}
+\end{figure}
 
-\section{Verification and Validation of SHRED on a DYNASTY experimental facility}
+The ensemble strategy for SHRED (see Section \ref{sec: shred-ensemble}) has been adopted to provide a more robust estimation and reconstruction of the state of the reactor over time, in particular for each channel $L=5$ different configurations have been used, by sampling from the available channel positions a subset of 3 sensors used to measure the temperature field and later train the SHRED architecture. Since the scale of the fields in the state is quite different, it has been chosen to rescale the training snapshot matrix, of each field, using \textit{min-max} scaler: this choice allows for a more stable compression and avoids working with large differences in the magnitudes. The measures synthetically generated from the sensors are polluted by random noise as in Eq. \eqref{eqn: chap07-triga-sensor-def}: in particular, the temperature $T$ is scaled to [0,1] as said before; whereas, the noise $\epsilon$ is Gaussian distributed with standard deviation $\sigma = 0.025$ corresponding to about $\pm5$ K of uncertainty on the real data. 
 
-\subsection{Interpolation in parametric scenarios}
+Then, all the SHRED models are trained and the reconstructed reduced state space from each case (\textit{ext} and \textit{reg}) is compared with the ground-truth in Figure \ref{fig: chap07-triga-red-dyn-rec} for all the fields in $\mathcal{V}$. The continuous lines represent the \textit{ground-truth}, i.e., the projected reduced coefficients directly from the snapshots; whereas, the dotted and dashed curves are the mean prediction of SHRED from \textit{ext} or \textit{reg} channels; in the end, the shaded area is the standard deviation associated with the SHRED prediction. In both cases, there is a very good agreement between the prediction and the true value, highlighting how SHRED is able to learn the reduced dynamics from sparse sensors placed in "bad" channels of the TRIGA reactors.
 
-\subsection{Predicting future time instants}
+Once the reduced dynamics have been learnt, it is important to assess how the actual fields are predicted at the high-dimensional level. Within the test set, the snapshots can be reconstructed using the decompression from SVD. In particular, the average relative error $\varepsilon_2^\psi$ defined as
+\begin{equation}
+    \varepsilon_2^{\psi} =  \frac{1}{N_t^{\text{test}}}\sum_{j=1}^{N_t^{\text{test}}}\frac{\norma{\vec{x}_{\psi,j} - \hat{\vec{x}}_{\psi,j}}_2}{\norma{\vec{x}_{\psi,j}}_2}
+    \label{eqn: chap07-shred-nonparam-test-error}
+\end{equation}
+in which $\vec{x}_{\psi,j}\in\mathbb{R}^{\mathcal{N}_h}$ represent the true state vector for the generic field $\psi$ at time $t_j$ and $\hat{\vec{x}}_{\psi,j}^{\boldsymbol{\mu}_n}$ is the correspondent SHRED prediction (ensembled with respect to the configurations, see Section \ref{sec: shred-ensemble}). 
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.85\linewidth]{Pictures/Chap07_SHRED_StateEstimation/TRIGA/Reconstruction/fom_relativerrror_bars.pdf}
+    \caption{Average (with respect to the different configurations) relative reconstruction errors $\varepsilon_2$ between the SHRED reconstruction and the FOM for the test set, along with the standard deviation pertaining to each variable of interest, measured in the $l_2$-norm, using sensors either in the \textit{ext} or \textit{reg} channel.}
+    \label{fig: chap07-triga-fomerrors}
+\end{figure}
+
+The average relative test error for each field is plotted in Figure \ref{fig: chap07-triga-fomerrors} for the cases in which sensors are placed either in the \textit{ext} (in blue) and \textit{reg} (in red) channels: the former shows slightly better performance with respect to the latter, probably due to the fact there is more statistically significant dynamics in the first channels; nevertheless, overall the errors are all under 3\%, meaning that a very good agreement between the SHRED prediction and the FOM is reached.
+
+\begin{figure}[htbp]
+    \centering
+    \begin{overpic}[width=0.95\linewidth]{Pictures/Chap07_SHRED_StateEstimation/TRIGA/Reconstruction/xz_recs/FOM_vs_SHRED_18.png}
+    \put(-4,1){(a)}   
+    \end{overpic}\vspace{0.5cm}
+    \begin{overpic}[width=0.95\linewidth]{Pictures/Chap07_SHRED_StateEstimation/TRIGA/Reconstruction/slice_orth/FOM_vs_SHRED_18.png}
+    \put(-4,1){(b)}   
+    \end{overpic}
+    \caption{Contour plots near the end of the transient (for the last time instant in the test set) of the unobservable field $\vec{u}$ and observed field $T$. (a) shows the section at $y=0$ of the reactor core, whereas (b) reports a slice orthogonal contour plots with respect to the three main directions. From left to right, there is the full-order solution, the mean of the different SHRED models for \textit{ext} and \textit{reg} and the associated standard deviation. The SHRED model provides a correct state estimation both of the observable and the unobservable ones.}
+    \label{fig: chap07-triga-contours-recon}
+\end{figure}
+
+In the end, Figure \ref{fig: chap07-triga-contours-recon} shows some contour plots of the SHRED prediction at the last time step (of the test set), compared against the FOM for the case with sensors in \textit{ext} (2$^{\text{nd}}$ column) and \textit{reg} (3$^{\text{rd}}$ column); the associated standard deviation, with respect to the SHRED outputs, of the reconstructed fields is show, highlighting the zones with higher variation and thus the dominant structures cut off by the SVD: in particular, it can be observed that the case with sensors placed in the \textit{reg} channel, there is an uncertainty of about $\pm2$, whereas for the other channel this value is lower, this is a hint that the measurements from the latter channel are more statistically significant and allows to achieve a more reliable prediction. However, the performance of SHRED is quite good in both cases with a very accurate reconstruction of the full state of the nuclear reactor.
+
+\subsection{Model Update with Experimental Data}
+The SHRED architecture has been shown to be a powerful tool to reconstruct the state of the reactor using synthetic data and cross-validation; however, the main goal of these algorithms consists in adopting them for the monitoring and control of real reactor dynamics, hence it is important to assess what are the performance when real experimental data are considered. Local observations of quantities provide a true insight of what is occurring inside a nuclear reactor and they can represent our best knowledge on the reality itself. Any model adopted to describe a physical system shows some discrepancy with experimental data, due to assumptions made or uncertainty on physical parameters: as mentioned in Chapter \ref{cha: rom-theory}, DDROM approaches should be able to update the background knowledge of the model used for training and include the additional information provided by the measurements themselves, as reported for GEIM and PBDW in Chapter \ref{cha: model-correction-RMP}. In order to achieve, this section will investigate what is the amount of update/correction the SHRED architecture is able to provide when tested with real experimental data.
+
+The INFN (\textit{Instituto Nazione di Fisica Nucleare}, National Institute of Nuclear Physics) provided some temperature measurements which has been used to validate the CFD model in \cite{INTROINI2023112118}: the experimental campaign was performed in the first half of 2016, with the experimental setup developed and installed in the reactor in 2013 \cite{ChiesaPhd}. In particular, sensors\footnote{Pt1000 Resistance Temperature Detectors.} for the coolant temperature are placed in specific channels of the reactor core; they are mounted on aluminium rods, with 8 detectors each equally spaced in the axial direction (with a distance of 8 cm from the other): they will be labelled TC1 to TC8 from bottom to top. The experimental data collected refers to nominal operating conditions (reactor at 250 kW), following a power transient from the shutdown reactor with forced cooling off. Each sensor has a reported uncertainty of 0.1 $^o$C. Other measurement uncertainties refer to the electronic noise of the data
+acquisition system and to the exact positioning of the aluminium rods: in particular, it is impossible to verify whether the rod remains in position during the reactor operator. The interested reader should refer to \cite{ChiesaPhd, INTROINI2023112118} for more details on the experimental campaign: an important thing to mention is the fact that the time interval is reduced to [0,100] minutes, because when the temperature reaches 40 $^o$C in a location forced cooling is activated and this is not modelled in the CFD simulation.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.6\linewidth]{PhdThesis/Pictures/Chap07_SHRED_StateEstimation/TRIGA/triga-sensor-config.png}
+    \caption{Location of the upper grid holes for the coolant temperature measurement \cite{INTROINI2023112118}. The measurement rods are inserted and withdrawn according to the location under consideration. Note that the core configuration reported here refers to the first configuration, not to the one used in the present work (Figure \ref{fig: triga}).}
+    \label{fig: triga-sensor-config}
+\end{figure}
+
+In this section, two channels have been selected (Hole 3 and Hole 9, refer to Figure \ref{fig: triga-sensor-config}) in which experimental measurements are used for training and testing the SHRED models. Two different setup will be considered: from the 8 available locations of Hole 3, $L=20$ subsets have been extracted (maximum number of possibilities is 56) to train the SHRED models with CFD data, then the experimental data from both channels are used to test the architecture once it has been trained and deployed; then, the second case considers as available positions the ones in Hole 9 and the experimental measures from both are used for testing. The aim of this part is to investigate if there are different correction effects, when the test input data are not from the "same dataset" of the training, namely from the same synthetic simulation and assess if the SHRED architecture can work with real experimental data, for monitoring and control.
+
+\begin{figure}[htbp]
+    \centering
+    \begin{overpic}[width=0.95\linewidth]{Pictures/Chap07_SHRED_StateEstimation/TRIGA/Hole3toHole9/Validation_TCs_Hole3.pdf}
+    \put(95,41){(a)}   
+    \end{overpic}\vspace{0.5cm}
+    \begin{overpic}[width=0.95\linewidth]{Pictures/Chap07_SHRED_StateEstimation/TRIGA/Hole3toHole9/Validation_TCs_Hole9.pdf}
+    \put(95,41){(b)}   
+    \end{overpic}
+    \caption{Dynamical evolution of the temperature at the experimental locations in Hole 3 (a) and Hole 9 (b): the SHRED models have been trained using subsets of sensors from Hole 3. The black line is the experiments, the red one the CFD simulation and the dashed blue the SHRED prediction.}
+    \label{fig: chap07-triga-exp-fromhole3}
+\end{figure}
+
+\begin{figure}[htbp]
+    \centering
+    \begin{overpic}[width=0.95\linewidth]{Pictures/Chap07_SHRED_StateEstimation/TRIGA/Hole9toHole3/Validation_TCs_Hole3.pdf}
+    \put(95,41){(a)}   
+    \end{overpic}\vspace{0.5cm}
+    \begin{overpic}[width=0.95\linewidth]{Pictures/Chap07_SHRED_StateEstimation/TRIGA/Hole9toHole3/Validation_TCs_Hole9.pdf}
+    \put(95,41){(b)}   
+    \end{overpic}
+    \caption{Dynamical evolution of the temperature at the experimental locations in Hole 3 (a) and Hole 9 (b): the SHRED models have been trained using subsets of sensors from Hole 9. The black line is the experiments, the red one the CFD simulation and the dashed blue the SHRED prediction.}
+    \label{fig: chap07-triga-exp-fromhole9}
+\end{figure}
+
+At first, the case in which training sensor measurements come from Hole 3 is considered. Once the SHRED models have been trained, experimental data are used as input to the neural network: the evolution of the temperature field in time is plotted in Figure \ref{fig: chap07-triga-exp-fromhole3}. In Hole 3 (a), most of the experimental data are higher than the CFD counterpart  and the SHRED architecture tends to increase the temperature in the whole domain, understanding that the background misses some information and trying to get it by increasing the temperature in the whole domain, this makes the prediction better from TC1 to TC6, but worse to TC7 and TC8: these two are the closest to the upper pool, which is not modelled by the CFD model and hence they are the locations where more difference between the background model and experimental are expected. For the temperature in Hole 9 (b), the SHRED prediction is slightly increased, for the reasons said above, providing a better estimation of the temperature, closer to the experimental measures.
+
+In the end, considering the case in which SHRED models are trained with sensors in Hole 9, see Figure \ref{fig: chap07-triga-exp-fromhole9}, here a more significant update of the background model is observed for both Hole 3 (unobserved) and 9 (observed). In particular, there is a much better agreement between the SHRED prediction and the experimental data in almost every location, with the exception of TC7 and TC8 in Hole 3 (a), for the missing information of the background model that SHRED is not able to enforce in the updated prediction. The difference in the correction may be related to the fact that the CFD model is more accurate in Hole 3 than Hole 9 and SHRED conceive the difference of the input trajectory as "noise" more than an actual difference; on the other hand, for sensors in Hole 9 the CFD is less accurate and SHRED updates the predictions accordingly.
+
+Another approach, not reported in this work, would be to sample sensors from both channels and provide SHRED more information as possible using measurements covering more regions of the domain.
+
+\section{Application to Molten Salt Fast Reactors}\label{sec: chap07-msfr-shred}
+
+The previous section has analysed the performance of SHRED in reconstruction mode on a CFD model of the TRIGA Mark II reactor, using both synthetic and real measurements. Even though it was not the focus of the previous section, SHRED has been also able to work with constrained sensors without loosing accuracy and able to reconstruct unobservable fields starting from measures of simple observable ones. In this section, the focus will be on the reconstruction capabilities on parametric scenarios for a complex multi-physics simulation of a Molten Salt Fast Reactor. This test case has already been adopted in Chapter \ref{cha: direct-estimate} and \ref{cha: indirect-estimate} and it can be considered an important motivation for the development of DDROM techniques able to handle constrained sensors and estimate unobservable fields \cite{introini_non-intrusive_2023, gong_efficient_2022, cammi_data-driven_2024}. The MP model has been presented in Section \ref{sec: msfr-gov-eqn}, this strongly coupled set of PDEs is solved in OpenFOAM using the solver developed by \cite{aufiero_development_2014}. As already mentioned, this reactor represents a very interesting test case due to the liquid nature of the fuel, which makes in-core sensing a challenging task (see Chapter \ref{cha: direct-estimate} and \ref{cha: indirect-estimate}), and the intrinsic feedback effects between neutronics and thermal-hydraulics. 
+
+In this section, parametric spatial-temporal data are considered: the accidental scenario considered to generate the train and test dataset is the Unprotected Loss of Fuel Flow (ULOFF), in which the flow rate of the pump is decreased exponentially $\sim e^{-t/\tau}$, resulting in a consequent decrease of the velocity magnitude inside the reactor affecting the power-to-flow ratio. Different values of $\tau$, specifically $N_p=21$, have been considered within the range $[1, 10]\,\text{s}$ and each case is being simulated for 30 seconds, with a saving time of 0.05 s resulting in $N_t=600$ snapshots for each instance of the parameter $\tau$. The number of parameters was chosen to have a good balance between computational times to run a single-parameter FOM instance and a reasonable number of parameters. A single FOM simulation takes about 8 hours of wall-clock time using 5 CPUs on High-Performance cluster.
+
+Several fields describe the neutron economy and the thermal-hydraulics of the system: in particular, for this case, six group flux in energy $\{\phi_g\}_{g=1}^6$, eight groups of delayed neutrons $\{c_k\}_{k=1}^8$, the total flux $\Phi$ and the power density $q'''$ are considered for the neutronic side, to which the thermal-hydraulics fields, namely pressure, temperature, velocity and turbulent quantities $(p, p_{rgh}, T, \vec{u}, \kappa, \nu_t)$, must be added. Except for the velocity $\vec{u}$, all the others are scalar fields. Overall, the full-order state space vector $\mathcal{V}$ is represented by 22 different coupled fields, i.e. 
+
+\begin{equation}
+    \mathcal{V} = \left[\phi_1, \dots, \phi_6, c_1, \dots, c_8, \Phi, q''', p, p_{rgh}, T, \vec{u}, \kappa, \nu_t \right] 
+    \label{eqn: chap07-msfr-state-space}
+\end{equation}
+
+Since in real engineering systems, it is not always possible to have access to all quantities of interest \cite{gong_data-enabled_2022, introini_non-intrusive_2023, argaud_sensor_2018}, the SHRED architecture will be used to reconstruct both observable and unobservable quantities starting from the measurements of only one field or the trajectories of particles advected by the fuel in the core or a combination of the two; this is made possible because the MSFR (and more in general, nuclear reactors) is a strongly coupled system, where each field carries some information about the other quantities \cite{introini_non-intrusive_2023}. As already mentioned, this work aims at proposing advanced sensing strategies for the MSFR, thus three different sensing strategies will be considered to reconstruct the entire state space $\mathcal{V}$:
+\begin{enumerate}
+  \item \textbf{Out-of-core sensors}: the sensors are placed in the reflector region, outside the core, and they measure the fast flux $\phi_1$ (the only observable field). Measuring other fields, reflecting the actual availability of sensors, will be investigated in future works, however, measured fields are typically quantities easy to obtain, like fluxes or temperature. It is much harder to have access to quantities like the velocity field. 
+  \item \textbf{Mobile sensors}: the first group of precursors is measured along the trajectory of a particle advected by the flow. Both the concentration of the precursors and the trajectory represent the measurements in this case.
+  \item \textbf{Mobile probes}: inert particles within the liquid core are tracked and only their positions is collected over time.
+\end{enumerate}
+
+Especially for fixed sensors, the fact that SHRED is agnostic to sensor positions \cite{williams_sensing_2023, kutz_shallow_2024, riva2024robuststateestimationpartial} allows for placing sensors in the available regions of the nuclear reactor without losing performance, which is generally not true for other methods like the the Generalised Empirical Interpolation Method \cite{argaud_sensor_2018, cammi_data-driven_2024}.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=1\linewidth]{Pictures/Chap07_SHRED_StateEstimation/MSFR/trajectories_10probes.png}
+    \caption{Example of trajectories of 4 probes inside the liquid core over time at the test parameter $\tau=10.00$ seconds. Starting from the bottom left part of the reactor, the probes are advected by the velocity field in a pure Lagrangian way.}
+    \label{fig: chap07-msfr-probe-traj}
+\end{figure}
+
+Figure \ref{fig: chap07-msfr-probe-traj} shows the trajectories of 4 probes inside the liquid core starting from the bottom region of the domain, either in the central region or in the downcomer; it can be observed an important issue that can actually occur when dealing with particles, that is the deposition on the boundary \cite{DIRONCO2022111739} (as for particle 1 in this case). This fact may affect the performance of SHRED because the signal for the this particle will be constant in time, after a certain point.
+
+As briefly mentioned, the particles for the last two cases will be considered point-wise and they are purely advected by the flow velocity $\vec{u}$, without any decay or interaction with the other fields. A Lagrangian particle tracking approach \cite{versteeg_introduction_2007} is used to track the position of the particles: let $\vec{s}(t)\in\mathbb{R}^2$ be the position of a particle at time $t$, the equation of motion is given by
+\begin{equation}
+    \frac{d\vec{s}(t)}{dt} = \vec{u}(\vec{s}(t), t) \qquad \vec{s}(0) = \vec{s}_0
+\end{equation}
+This equation has been discretised with an Implicit Euler scheme and solved in Python.
+
+To summarise, the dataset adopted for this work consists of $N_p=21$ simulations for different values of $\tau$ within the range $[1,10]$. Then, the data have been divided into train (71.4\%), test (14.3\%) and validation (14.3\%) using random splitting. The number of time instances $N_t$ is 600, whereas the mesh is composed by $\mathcal{N}_h=94611$ hexahedrons. The training dataset is used to generate the SVD basis and to train the SHRED architecture. Focusing on the first step, the snapshots of each field in $\mathcal{V}$ have been organized into stacked matrices, as discussed in Section \ref{sec: chap06-shred-training}. Due to the different magnitudes of the fields, the snapshots have been normalised as follows: the generic field $\psi$ is rescaled with respect to its minimum and maximum value in critical conditions (the initial steady condition, which is common for the whole dataset), so that its range is always $[0,1]$
+\begin{equation}
+    \mathbb{X}_{\psi, ij}^{\boldsymbol{\mu}_p} \longleftarrow \frac{ \psi(\vec{x}_i; t_j, \boldsymbol{\mu}_p) - \min\limits_{\vec{x}\in\Omega}\psi(\vec{x}; 0)}{\max\limits_{\vec{x}\in\Omega}\psi(\vec{x}; 0) - \min\limits_{\vec{x}\in\Omega}\psi(\vec{x}; 0)}
+    \label{eqn: rescaling}
+\end{equation}
+then, the randomised SVD is applied on the stacked matrix $\mathbb{X}_\psi = \left[\mathbb{X}_\psi^{\boldsymbol{\mu}_1}|\mathbb{X}_\psi^{\boldsymbol{\mu}_2}| \dots | \mathbb{X}_\psi^{\boldsymbol{\mu}_{N_p}}\right]$, retrieving a reduced representation of each field in terms of the first $r$ principal components. By looking at the decay of the singular values \cite{rozza_model_2020}, $r$ is taken to be 10 for all the fields, ensuring that at least 99\% of the total information is encoded into the basis functions.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=1\linewidth]{Pictures/Chap07_SHRED_StateEstimation/MSFR/SVD_modes.png}
+    \caption{Decay of the singular values and contour plots of the first 5 SVD modes of velocity $\mathbf{u}$, temperature $T$ and fast flux $\phi_1$, underlining the hierarchical spatial features. The singular values for all the three quantities show an exponential decay, highlighting the fact that low rank modes are the most important.}
+    \label{fig: chap07-msfr-svd-modes}
+\end{figure}
+
+The decay of the singular values for velocity $\mathbf{u}$, temperature $T$ and fast flux $\phi_1$ and the contour plots of the first 4 modes are displayed in Figure \ref{fig: chap07-msfr-svd-modes}. Each singular value from the SVD denotes the amount of retained information contained in the associated spatial mode \cite{brunton_data-driven_2022}: a fast decay means that the majority of information is contained in the first few modes, and therefore that these few modes contains the key spatial dynamics of the system. It is clearly visible how the first mode is more dominant with respect to the others, capturing the overall spatial dynamics of the data, whereas the others show lower and lower scales \cite{sirovich_turbulence_1987-1}. In fact, the singular values show an evident exponential decay, indicating how the first few modes embed the most important spatial features of the starting dataset.
+
+Focusing on the input of SHRED, the fixed sensors can be only placed in the reflector region (Figure \ref{fig: evol-geom}) and their only observable field is the fast flux $\phi_1$, the initial position for  mobile sensors has been chosen to be in the downcomer region (near the heat exchanger) and in addition to the position the concentration of the first group of precursors at the position $\vec{s}(t)$ can be measured; mobile probes can randomly start in the bottom region of the reactor to see how constraints on the initial position affects mobile sensing. For the out-core sensor case, the input dimension for SHRED is $s=3$, as only three sensors are placed to collect information on the fast flux; for a single SHRED architecture, the mobile sensors case follows a single particle tracking its position $\vec{s}(t)\in\mathbb{R}^2$ and measuring the concentration of the first group of precursors $c_1$, thus the input dimension of SHRED remains $s=3$; in the end, the last case with mobile probes, where only the positions of the particles is tracked, follows 3 particles for each SHRED model and the input dimension is $s=6$ (after some short hyperparameter tuning this solution has been proved to be the most effective, instead of following one or two particles at a time). \\
+Let $\vec{y}\in\mathbb{R}^s$ be the input vector for SHRED (the parameter has been omitted for the sake of simplicity), including either the local evaluation of the quantity of interest (either the fast flux or the precursor concentration)or the trajectory of the particle: the local evaluations of either the fast flux or precursors have been synthetically generated from the OpenFOAM data, assuming the sensor to be point-wise (an extension to local averages can be found in \cite{argaud_sensor_2018, cammi_data-driven_2024, riva2024robuststateestimationpartial}), which can be polluted with Gaussian noise $\epsilon\sim \mathcal{N}(0,\sigma^2)$. The measure associated to the generic field $\psi$ (normalised) for the sensor in position $\vec{s}_k(t)$ (either fixed or mobile) is defined as 
+\begin{equation}
+    y_k^{\psi}(\cdot) = (1+\epsilon)\cdot  \int_\Omega \tilde{\psi}(\vec{x}; \cdot) \cdot \delta (\vec{x} - \vec{s}_k(t))\, d\vec{x}
+    \label{eqn: chap07-msfr-sens-def}
+\end{equation}
+given $\delta$ the Dirac delta, representing the point-wise evaluation. Being more specific, for the fixed sensor case, the input vector SHRED is given by the observation of the fast flux in 3 points $[\vec{s}_1, \vec{s}_2, \vec{s}_3]$ in the reflector region, as
+\begin{equation}
+    \vec{y} = \left[ y_1^{\phi_1}, y_2^{\phi_1}, y_3^{\phi_1}\right] \in \mathbb{R}^3  
+\end{equation}
+where $ y_k^{\phi_1}$ is the measurements at the coordinates of the sensors $[\vec{s}_1, \vec{s}_2, \vec{s}_3]$, defined as in Eq. \eqref{eqn: chap07-msfr-sens-def}. For the mobile sensor case, the input vector is given by the concentration of the first group of precursors at the position of the particle and its position
+\begin{equation}
+    \vec{y} = \left[  y_1^{c_1}, s_{x,1}(t), s_{y,1}(t)\right] \in \mathbb{R}^3
+\end{equation}
+In the end, for the mobile probe case, the input vector is given by the position of the particles only
+\begin{equation}
+    \vec{y} = \left[ s_{x,1}(t), s_{y,1}(t), s_{x,2}(t), s_{y,2}(t), s_{x,3}(t), s_{y,3}(t)\right] \in \mathbb{R}^6
+\end{equation} 
+Previous analyses on noisy data have shown that SHRED is robust against random noise, particularly when used in ensemble mode \cite{riva2024robuststateestimationpartial, shredrom} (Section \ref{sec: chap06-shred-flowcyl}. Since the SHRED architecture is quick to train \cite{williams_sensing_2023} and it does not require powerful GPUs, to the point that even personal computers can be used to perform the training phase of the architecture, several SHRED models can be trained with different random selection of sensors, such that different outputs, i.e. different predictions of the reduced state space vector $\vec{v}$, can be produced. From these, the sample mean and the associated standard deviation can be obtained (see Section \ref{sec: shred-ensemble}). 
+
+In terms of computational costs, each SHRED model takes about 15 minutes of wall-clock time for the training phase on a personal computer with Intel Core i7-9800X CPU whose clock speed is 3.80 GHz; to get a new output, the associated computational cost to obtain an estimation from a trained SHRED model is almost null.
+
+\subsection{State Estimation in parametric accidental scenarios from out-core sensors}
+
+In this first subsection, the reconstruction of the full state space from fixed out-core sensors is considered, measuring the fast flux, being the simplest solution to be implemented in a nuclear reactor, following the work from the authors in \cite{riva_stefano_neutron_2024, cammi_data-driven_2024}. At first, the latent dynamics spanned by the reduced coefficients $\vec{v}$ is plotted for the test parameters over time, then, the prediction given by SHRED is projected back in the full space and is compared with the high-fidelity solution of the OpenFOAM model. For this specific case, the input vector $\vec{y}$ is polluted by random noise with standard deviation $\sigma=0.01$. Moreover, for this case $L=10$ different sensors configurations have been used: the positions are displayed in Figure \ref{fig: chap07-outcoresensors-shred}; the sensors have been randomly placed to show the reliability of the SHRED architecture and its capability to provide an accurate state estimation of the whole state space, even when measurements are randomly picked in the domain \cite{riva2024robuststateestimationpartial}.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.75\linewidth]{Pictures/Chap07_SHRED_StateEstimation/MSFR/msfr-shred-outcoresensors.pdf}
+    \caption{Random sensor configurations adopted in this section, placing them in the reflector region only (black zone); the gray area is the actual core. As expected, there is no discernible pattern in the positioning of the sensors in neither direction.}
+    \label{fig: chap07-outcoresensors-shred}
+\end{figure}
+
+\subsubsection{Learning the latent dynamics}
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=1\linewidth]{Pictures/Chap07_SHRED_StateEstimation/MSFR/SHRED_dynamics_test_parameters.pdf}
+    \caption{Comparison of the SHRED reconstruction, normalised to [0,1] of the first 5 SVD coefficients of velocity $\vec{u}$, temperature $T$, fast flux $\phi_1$ (observed field), first precursors group $c_1$ and turbulent kinetic energy $\kappa$,  for each test parameter. Dashed curves represent the mean of the SHRED models, the continuous lines are the ground truth (from the full-order data) and the shaded areas highlight the uncertainty regions for the SHRED models.}
+    \label{fig: chap07-msfr-latent-dyn}
+\end{figure}
+
+At first, the performance of SHRED for the state estimation during parametric accidental scenarios in the MSFR is assessed by comparing the output of SHRED, the latent representation, with the test dataset. Once the architectures have been trained, the output is compared with the test dataset obtaining a average (with respect to time and parameters) relative error (in Euclidian norm) of 4.6\%, highlighting how the SHRED architecture is able to overall reconstruct the latent space. More specifically, Figure \ref{fig: chap07-msfr-latent-dyn} shows the reduced state space vector $\vec{v}$ of the modal SVD coefficients for the test parameters, normalised to $[0,1]$, for the velocity $\vec{u}$, the temperature $T$, the fast-flux $\phi_1$, the first group of precursors $c_1$ and the turbulent kinetic energy $\kappa$. There is a very good agreement between the dashed curves representing the SHRED mean prediction and the ground truth from the starting dataset, especially for the lower ranks which are the ones retaining most of the information content \cite{rozza_model_2020}. The SHRED architecture is able to map the trajectories of the sensor measurements almost correctly to the latent dynamics, thus retrieving the actual dynamics. Moreover, the advantage of fast training of different models allows for a more robust prediction, as it allows retrieving an uncertainty band, making the state estimation more reliable \cite{riva2024robuststateestimationpartial}.
+
+\subsubsection{Decoding to the high-dimensional space}
+
+Once the latent dynamics have been predicted by the SHRED architecture, it is possible to project the output of SHRED back to the high-dimensional space, using the SVD modes associated with each field. The results can be compared with the actual solution of the PDEs to assess if the accuracy is maintained at the full-order level. In particular, the average relative error $\varepsilon_2^\psi$ defined as
+\begin{equation}
+    \varepsilon_2^{\psi} = \frac{1}{N_s^{test}}\sum_{n=1}^{N_s^{test}}\left( \frac{1}{N_t}\sum_{j=1}^{N_t}\frac{\norma{\vec{x}_{\psi,j}^{\boldsymbol{\mu}_n} - \hat{\vec{x}}_{\psi,j}^{\boldsymbol{\mu}_n}}_2}{\norma{\vec{x}_{\psi,j}^{\boldsymbol{\mu}_n}}_2}\right)
+\end{equation}
+in which $\vec{x}_{\psi,j}^{\boldsymbol{\mu}_n}\in\mathbb{R}^{\mathcal{N}_h}$ represent the true state vector for the generic field $\psi$ at time $t_j$ for operating condition/parameter $\boldsymbol{\mu}_n$ and $\hat{\vec{x}}_{\psi,j}^{\boldsymbol{\mu}_n}$ is the correspondent SHRED prediction (averaged with respect to the configurations, see Section \ref{sec: shred-ensemble}).
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.8\linewidth]{Pictures/Chap07_SHRED_StateEstimation/MSFR/fom_relativerrror_bars.pdf}
+    \caption{Average relative error measured in Euclidean norm (spatially) for all the reconstructed fields in the test set: each field presents a discrepancy lower than 2\%. In blue, the label of the measured field $\phi_1$ has been highlighted.}
+    \label{fig: chap07-msfr-outcore-errors}
+\end{figure}
+
+\begin{figure}[htbp]
+    \centering
+    %\includegraphics[width=1\linewidth]{images/fom_shred_QoIcomparison.pdf}
+    \includegraphics[width=1\linewidth]{Pictures/Chap07_SHRED_StateEstimation/MSFR/fom_shred_QoIcomparison_2x2.pdf}
+    \caption{Comparison of the full-order and the SHRED prediction for the spatial average quantities of $T, \phi_1, c_1, \kappa$, with confidence interval 95\%, showing almost perfect agreement.}
+    \label{fig: chap07-msfr-outcore-qoi-dynamics}
+\end{figure}
+
+
+For this specific problem, the most difficult fields to reconstruct are the precursor concentrations and the turbulent quantities, whereas pretty good accuracy is obtained for temperature, power density, velocity and neutron fluxes, which are the quantities typically monitored in nuclear reactors to ensure the overall safety of the system (Figure \ref{fig: chap07-msfr-outcore-errors}); nevertheless, over the test set the error is always below 2\% for all the fields. Figure \ref{fig: chap07-msfr-outcore-qoi-dynamics} shows instead the dynamics of the spatial average of temperature, total flux (directly connected to the power density), the first group of precursors and turbulent kinetic energy: the accuracy of the SHRED prediction is extremely close to the full-order value, showing that this architecture is well suited for online monitoring.
+
+\begin{figure}[htbp]
+    \centering
+        \begin{overpic}[width=0.95\linewidth]{Pictures/Chap07_SHRED_StateEstimation/MSFR/U_FOM_vs_SHRED_30.00}
+        \put(-2.5,32){(a)}   
+        \end{overpic}
+        \begin{overpic}[width=0.95\linewidth]{Pictures/Chap07_SHRED_StateEstimation/MSFR/T_FOM_vs_SHRED_30.00}
+        \put(-2.5,32){(b)} 
+        \end{overpic}
+        \begin{overpic}[width=0.95\linewidth]{Pictures/Chap07_SHRED_StateEstimation/MSFR/flux1_FOM_vs_SHRED_30.00}
+        \put(-2.5,32){(c)} 
+        \end{overpic}
+    \caption{Contour plots at the last time step for the test parameter $\tau^*$ = 4.62 s of the velocity $\vec{u}$ (a), the temperature $T$ (b) and the observed field $\phi_1$ (c). From left to right: full-order solution, mean of the SHRED models and associated standard deviation. The prediction with SHRED provides a correct local state estimation both of the observable and the un-observable quantities; the right-most column, showing the standard deviation field, allows to see the locations with the most uncertainty, highlighting where the estimation is poorer.}
+    \label{fig: chap07-msfr-outcore-contours}
+\end{figure}
+
+
+In the end, the SHRED architecture can reliably produce state estimation of the quantities of interest over the whole domain, which is one of the main advantages, along with their low computational cost, of ROM approaches compared to integral approaches. Figure \ref{fig: chap07-msfr-outcore-contours} shows some contour plots of the SHRED prediction at the last time step for the test parameter $\tau^\star = 4.6$ s for the velocity, the temperature and the fast flux and their standard deviation.
+
+The SHRED model can provide a correct state estimation of both the observable field $\phi_1$ and the unobservable ones, such as temperature $T$ and velocity $\vec{u}$. In particular, the chosen rank of the SVD includes sufficient information to obtain a reliable local state estimation and to predict even some low-scale features, especially for the velocity field: in fact, the remaining part of the recirculation region, near the bottom left corner of the blanket, is seen by the SHRED, even though the smallest scales are discarded by the SVD compression. Training more SHRED architectures also allows to graph the standard deviation of all quantities of interest, highlighting the regions where the uncertainty is higher (and therefore the SHRED reconstruction is poorer). Overall, the SHRED has been proven to be a strong and reliable tool in the state reconstruction problem of quantities of interest (both observable and unobservable) during parametric accidental scenarios. Some videos of the whole transient can be found at this \href{youtube.com/playlist?list=PLSH6dleR9E1Aww0GthCYxVyl7N-VthIJx}{YouTube Playlist}.
+
+\subsection{State Estimation in parametric accidental scenarios from mobile sensors}
+
+TO BE ADDED FROM PARAMETRIC MSFR ARTICLE (under revision)
+
+\section{Verification and Validation of SHRED on a DYNASTY experimental facility}\label{sec: chap07-dynasty-shred}
+
+This last section aims to investigate the application of SHRED to an experimental facility, DYNASTY (see Section \ref{sec: chap03-dyn} for the description of the facility and the FOM), serving both as verification and validation of the reconstruction capabilities of this novel ML architecture, in addition to the analysis of Section \ref{sec: chap07-triga-shred}. In particular, both the Full Order Model, made in R5, and experimental data collected on the physical facility are used as input measurements. The fluid is considered incompressible inside the loop and hence measuring the mass flow rate in a single point allows for a global estimation as well; for this reason, only the TCs will be used. Different cases and sensor positions will be analysed: 
+\begin{enumerate}
+    \item the SHRED surrogate model is first verified using synthetic sensors randomly positioned within the domain to assess its accuracy compared to the background model in case of a parametric dataset (Section \ref{sec: chap07-dyn-verif});
+    \item then, the sensor positions will be constrained to the experimental configuration: the SHRED is still trained using the background knowledge of the model (using parametric snapshots), and the data collected on the facility will be used to reconstruct the state in the whole domain: therefore, the ability to locally correcting the model information with the data will be investigated (Section \ref{sec: chap07-dyn-valid});
+    \item lastly, the forecast capabilities of SHRED for time instants beyond the training dataset are investigated, considering a single transient simulated for a long interval of time. The model knowledge is used for training up to a certain time, and then real data are used to reconstruct the whole state for times outside the training range (Section \ref{sec: chap07-dyn-predict}).
+\end{enumerate}
+
+For all cases, compressive training of SHRED is adopted: instead of mapping the measures to spatial points, the data are reduced with the SVD, adopting rank $r=10$, based on the decay of the singular values of the snapshot matrix \cite{NUTHOS24_pDMD} (not reported for the sake of brevity). The training process of the SHRED models has been performed on a workstation with an Intel Core i7-9800X CPU with clock speed 3.80 GHz. The adopted version of SHRED using compressive training allows for a strong reduction of computational costs, keeping only the dominant features, and minimal hyper-parameter tuning on the architecture \cite{kutz_shallow_2024, riva2024robuststateestimationpartial}. As the RELAP5 model adopts incompressible conditions for the fluid, and experimental data are available for the fluid temperature and the mass flow, the only relevant field that can be used as input data for the SHRED architecture is the fluid temperature.
+
+
+\subsection{Verification for parametric scenarios}\label{sec: chap07-dyn-verif}
+
+The snapshots are generated from the R5 code, considering, for this case, the parameter pair $\boldsymbol{\mu}=[P, h]$ given $P$ (W) the power provided to each control volume of the R5 discretisation and $h\;\left(\frac{\text{W}}{\text{m}^2\text{ K}}\right)$ the heat transfer coefficient at the cooler of the experimental facility; in addition, time $t$ (s) can be considered as a pseudo-parameter for the evolution of the system in the time domain, and thus in the ROM framework it is commonly added to the parametric vector for generalization. The parametric (including time) domain $\mathcal{D}\subset\mathbb{R}^3$ is then defined as the Cartesian product of three intervals pertaining to each parameter
+\begin{equation}
+\begin{split}
+    &t\in[0,2000]\, s\\ 
+    &P\in[25.5, 45.5]\,W\\
+    &h\in [55.0, 75.0]\,\frac{\text{W}}{\text{m}^2\text{ K}}
+\end{split}
+\end{equation}
+For the SHRED training, the trajectories are not split along time, whereas the other parameters are divided into train (75\%), test (12.5\%) and validation (12.5\%) sets using the random split of \textit{sklearn}, as displayed in Figure \ref{fig: chap07-dyn-param-split-verif} and according to standard practices in Machine Learning: therefore, the focus of this work is not on forecast but rather on parameter extrapolation and interpolation: given trajectories for certain parameters, the aim is to retrieve a general SHRED model that can interpolate the missing trajectories pertaining to parameter pairs not belonging to the training set. Among the different parametric cases, experimental data are available for the case with $\boldsymbol{\mu}^{\text{exp}} = \left[35.5\,\text{W}, \; 65.0 \,\frac{\text{W}}{\text{m}^2\text{ K}}\right]$ for the GV1 experiment (for more details on the experimental data, see \cite{benzoni_preliminary_2023}).
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.65\linewidth]{Pictures/Chap07_SHRED_StateEstimation/DYNASTY/parametric_space.pdf}
+    \caption{Train (75\%) -validation (12.5\%) - test (12.5\%) split of the parametric space, composed by the power provided to each control volume $P$ and the  heat transfer coefficient $h$ at the cooler. The experimental configuration at $\boldsymbol{\mu}^{\text{exp}} = \left[35.5\,\text{W}, \; 65.0 \,\frac{\text{W}}{\text{m}^2\text{ K}}\right]$ for the GV1 experiment is also displayed.}
+    \label{fig: chap07-dyn-param-split-verif}
+\end{figure}
+
+For this work, only synthetic data are used for the training phase, that is, data coming from the R5 model: the experimental data are used for the {a-posteriori} testing of the SHRED model, checking if it is as accurate as the R5 model compared to the local measurements; therefore, the parameter pair corresponding to the experimental configuration is excluded from the training set. Sensor positions are then randomly selected in the whole domain: to evaluate the performance of SHRED against random noise and increase its robustness, 10 different random configurations are considered as in \cite{riva2024robuststateestimationpartial}.
+
+The training of each configuration takes approximately 10 minutes, with an average relative error (in $l_2$ Euclidean norm) on the mean prediction of the SVD coefficients for the experimental configuration equal to 5.33\%; for the decoding back to the full-order space, the error is $6\cdot 10^{-3}$ \%, meaning that the reconstruction made by SHRED is the same as the FOM itself.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=1\linewidth]{Pictures/Chap07_SHRED_StateEstimation/DYNASTY/VerificationParam_SHRED_TC_time2000.00.png}
+    \caption{Verification of SHRED using synthetic data only for parametric scenarios at $\boldsymbol{\mu}^{\text{exp}} = \left[35.5\,\text{W}, \; 65.0 \,\frac{\text{W}}{\text{m}^2\text{ K}}\right]$: contour plots of the FOM and SHRED are shown on the left, whereas the dynamical evolution of the temperature at the experimental locations is shown on the right.}
+    \label{fig: chap07-dyn-verif-param-TC}
+\end{figure}
+
+Figure \ref{fig: chap07-dyn-verif-param-TC} shows a comparison between the SHRED reconstruction and the FOM on the whole domain at the final time of the transient, alongside the temperature evolution in the locations of the physical experimental sensors. The main takeaway is that SHRED is as accurate as the FOM, both spatially and temporally. Both the spatial distribution and the temporal evolution of the temperature field predicted by SHRED are in good agreement with the model. The aforementioned figure also shows the time evolution of the experimental measures: these show some discrepancies with the R5 model, which therefore cannot be considered as the 'best possible model' despite providing a good description of the behaviour of transients in the DYNASTY facility (the code validation will be matter of future publication). Therefore, the next step will be the discussion of the model correction capabilities of a SHRED model trained with R5 and tested with experimental data as an additional input.
+
+
+\subsection{Validation for parametric scenarios}\label{sec: chap07-dyn-valid}
+
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=1\linewidth]{Pictures/Chap07_SHRED_StateEstimation/DYNASTY/ValidationParametric_SHRED_TC_time1991.00.png}
+    \caption{Validation of SHRED using real data for parametric scenarios at $\boldsymbol{\mu}^{\text{exp}} = \left[35.5\,\text{W}, \; 65.0 \,\frac{\text{W}}{\text{m}^2\text{ K}}\right]$: contour plots of the FOM and SHRED are shown on the left, whereas the dynamical evolution of the temperature at the experimental locations is shown on the right.}
+    \label{fig: chap07-dyn-valid-param-TC}
+\end{figure}
+
+This second case includes the experimental data as an additional input during the online phase, serving as a validation of the SHRED model. The snapshots are the same as Section \ref{sec: chap07-dyn-verif}, and the same random split of Figure \ref{fig: chap07-dyn-param-split-verif} is used. The available experimental sensors are four thermocouples, thus, a single configuration is considered: the temperature from R5 from 3 TCs positions are used to train the neural network; during the test phase, experimental data from three out of four  thermocouples are used as additional input of SHRED, with the unselected one used as a validation point for the estimation. In the following, TC1-TC3-TC4 will be used for training and TC2 for validation; comparable results have been obtained for the other cases. The training procedure is similar to the previous section, obtaining similar errors both at the reduced and high-dimensional levels. 
+
+The experimental data are then used in the online phase to validate the SHRED model. It is worth stressing that also in this case, the parameter pair corresponding to the experimental configuration is not included in the training, therefore it is an 'unknown' configuration for SHRED. Figure \ref{fig: chap07-dyn-valid-param-TC} presents the contour plots of the FOM and the SHRED in the DYNASTY loop at the last time step of the FOM and the dynamics of the measures of both models and real data: the SHRED follows the evolution of the input experimental measures (TC1, TC3 and TC4) and it can be observed that the SHRED model locally corrects the background knowledge, preferring the information of the real data compared to the model; for the unselected thermocouple (TC2) the correction capabilities are less evident, even though the ramp between 10 and 15 minutes is better predicted by the SHRED compared to the FOM itself; on the other hand, the SHRED underestimates the temperature in TC2 for the last minutes, underlying that there is a local correction but for a global improvement of the estimation more sensors might be necessary.
+
+This investigation shows that the SHRED architecture is a mature data-driven technique which can be adopted with real data: even if the background knowledge of the FOM is not perfect but still sufficiently close to reality, SHRED is able to locally correct the model and to produce accurate estimations (within the experimental uncertainty) locally better than the starting FOM, as similarly observed in \cite{taddei_model_2016}. Extensions of SHRED to handle imperfect modelling even outside the locations where sensors are available are currently under study.
+
+
+\subsection{Prediction in Time}\label{sec: chap07-dyn-predict}
+
+
+\begin{figure}[htbp]
+    \centering
+    \begin{overpic}[width=0.95\linewidth]{Pictures/Chap07_SHRED_StateEstimation/DYNASTY/VerificationForecasting_SHRED_TC_time8550.png}
+    \put(-4,1){(Verification)}   
+    \end{overpic}
+    \begin{overpic}[width=0.95\linewidth]{Pictures/Chap07_SHRED_StateEstimation/DYNASTY/ValidationForecasting_SHRED_TC_time8418.png}
+    \put(-4,1){(Validation)} 
+    \end{overpic}
+    \caption{Verification and Validation of SHRED using real data for forecasting scenarios for long times at $\boldsymbol{\mu}^{\text{exp}} = \left[35.5\,\text{W}, \; 65.0 \,\frac{\text{W}}{\text{m}^2\text{ K}}\right]$: contour plots of the FOM and SHRED are shown on the left, whereas the dynamical evolution of the temperature at the experimental locations is shown on the right.}
+    \label{fig: chap07-dyn-predict-param-tc}
+\end{figure}
+
+In this last case, instead of focusing on the ability of SHRED to handle parametric datasets, the focus is on its ability to reconstruct the state of the system outside the time range of training for a specific configuration. For this analysis, the transient for $\boldsymbol{\mu}^{\text{exp}} = \left[35.5\,\text{W}, \; 65.0 \,\frac{\text{W}}{\text{m}^2\text{ K}}\right]$ is simulated with the R5 code for 8550 seconds, with the same saving time of 10 seconds, and the time domain $\mathcal{T}=[0,8550]$ s is split as follows (train 75\%, valid 15\% and test 10\%):
+\begin{equation}
+\begin{split}
+    \Xi_{\text{train}} &= [0, 6413]\,s\\
+    \Xi_{\text{valid}} &= [6413, 7695]\,s\\
+    \Xi_{\text{test}} &= [7695, 8550]\,s
+\end{split}
+\end{equation}
+such that $\Xi_{\text{train}}\cup\Xi_{\text{valid}}\cup\Xi_{\text{test}} = \mathcal{T}$. In this case, the amount of data input to SHRED is definitely lower compared to the parametric scenario, roughly 10 times less: this affects the training time by reducing it to less than 1 minute.
+
+In this last case, the same sensor configuration of the previous section is adopted, with TC1-TC3-TC4 used as input of SHRED and TC2 as validation point. Figure \ref{fig: chap07-dyn-predict-param-tc} depicts the contour plots of the R5 model and the SHRED reconstruction at the end of the considered time interval, alongside the local predictions at the sensor locations when using synthetic data as input and when using experimental measures as additional input in the online phase. The former case shows that for a perfect model, the dynamics are correctly described by SHRED: results are in good agreement with the FOM even for the validation point. On the other hand, some discrepancy can be observed when real data are used: the local prediction of the input thermocouples shows again how SHRED can locally correct (where measures are collected) and can predict future states outside the training range; conversely, the results for the validation point of TC2 show an underestimation of temperature. This result shows that SHRED cannot entirely account for unmodelled physics \cite{maday_parameterized-background_2014}, especially when data outside the training range are considered. Nevertheless, the SHRED architecture provides a viable solution to obtain a general estimation of the state of the system in forecasting/prediction scenarios.
 
 \section{Concluding Remarks}
 
+This chapter presents a in-depth investigation of the Shallow Recurrent Decoder network for the state estimation of observable and unobservable quantities of interest in nuclear reactors and experimental facilities, in reconstruction, prediction and parametric mode. SHRED is a novel architecture able to map sparse measurements to the full state of a system, composed by a recurrent unit and a shallow decoder.
+
+Three different systems have been analysed: the TRIGA Mark II reactor, considering both synthetic and real measurements, the MSFR, for parametric scenarios and the DYNASTY experimental facility. \\
+In the first one, a CFD model of the reactor is used to train the SHRED architecture and its reconstruction capabilities from constrained sensors of the temperature field are discussed: the results obtained are outstanding, showing accurate state estimation, with good robustness against random noise. Moreover, the performance when real measurements are employed has been investigated to assess if the SHRED architecture is able to update the prediction when there is some discrepancy with the background model. Some improvements are actually observed, highlighting that this neural network can update the background information of the training model and produce a prediction generally more coherent with the measurements. \\
+Then, this chapter has analysed the application of SHRED to the MSFR; this reactor itself is a complex engineering system posing several challenges both for design and monitoring point of view, especially because of the liquid nature of the fuel, making in-core sensing a nearly impossible task. Three different sensing strategies have been discussed: fixed sensors in the solid out-core reflector region measuring the fast flux in three random locations, tracking a mobile sensor and keeping its position and the concentration of the first group of precursors along the trajectory and tracking three mobile probes in the liquid core by measuring only their positions over time. The SHRED architecture is used to reconstruct the whole state for these different strategies; the Unprotected Loss of Fuel Flow accidental scenario is analysed for different values of the decay constant of the pump velocity, showing how the SHRED can be naturally used for parametric problems as well with minimal modification of the network. The results obtained are very good and promising: in fact, there is a good agreement between the SHRED prediction and the simulation data, both in terms of latent dynamics and high-dimensional estimation, even for parameters not included in the training database. This is especially true for the out-core sensing, which has been shown to be superior to in-core mobile sensors and probes; even though, the results are promising for each setting. Moreover, the relatively low training time (even for parametric cases) allows for obtaining an ensemble of different models, making the prediction more robust with respect to random noise, by producing a mean value and an associated standard deviation for the estimation. \\
+In the end, this chapter focuses on the application of SHRED to an experimental facility, investigating and assessing its performance not only when synthetic data are used but also when real data collected on the system are used as additional input, thus assessing if SHRED can extrapolate/correct the background information provided by the model as for the TRIGA reactor. DYNASTY, a natural circulation loop at Politecnico di Milano, born to study the dynamics of the Molten Salt Fast Reactor, has been selected as the case study, given the presence of experimental data and a model with quite fast computational times. This work then has a two-fold objective, verifying and validating the capabilities of SHRED both for parametric datasets and for temporal forecasts. SHRED can correctly reconstruct the state of the system even for parameter pairs not included in the training set, compared to the starting FOM. However, the hypothesis of 'perfect model' is not always valid, as models are inherently affected by uncertainty either related to the knowledge of parameters (such as thermophysical properties) or simplifying assumptions. Therefore, the possibility of correcting the SHRED prediction obtained from the use of synthetic model data, by adding the sensor measurements as additional inputs during the online phase, has been assessed as well. The architecture has been analysed in 2 different cases, for parametric and forecast scenarios. The former shows that SHRED can accurately follow and update the background knowledge of the model with experimental measures, especially near the locations of the physical sensors. On the other hand, the latter shows good accuracy overall, even though some discrepancies are found far away from the sensors. 
+
+In the end, SHRED can be considered a mature data-driven architecture for state estimation in engineering systems, due to its simple configuration, its extremely cheap training times, its capability of integrating experimental data, and the ability to produce reliable and efficient surrogate models, useful for control and monitoring. 
+
+
 \clearpage
+\input{Chapters/Symbols/06_shred_uq_symbol}
 
 % bibtex
 %\renewcommand\bibname{Chapter Bibliography}

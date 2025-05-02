@@ -7,15 +7,15 @@
 {\footnotesize
 The main results of this chapter have been or will be published in:
 \begin{itemize}
-    \item \textbf{\underline{Stefano Riva}}, C. Introini, A. Cammi, and J. N. Kutz, \textit{Robust state estimation from partial out-core measurements with shallow recurrent decoder for nuclear reactors}, 2024. under review at ...
-    \item \textbf{\underline{Stefano Riva}}, C. Introini, A. Cammi, and J. N. Kutz, \textit{Nureth MSFR}, 2024. under review at ...
+    \item \textbf{\underline{Stefano Riva}}, C. Introini, A. Cammi, and J. N. Kutz, “Robust State Estimation from Partial Out-Core Measurements with Shallow Recurrent Decoder for Nuclear Reactors,” \textit{under review at Progress in Nuclear Energy}, 2024. preprint available at https://arxiv.org/abs/2409.12550.
+    \item \textbf{\underline{Stefano Riva}}, C. Introini, J. N. Kutz, and A. Cammi, “Towards Efficient State Estimation in Circulating Fuel Reactors with Shallow Recurrent Decoder Networks,” \textit{in preparation to Physics of Fluids}, 2025. preprint available at https://arxiv.org/abs/2503.08904.
 \end{itemize}
 }
 \clearpage
 
 \section{A Novel Pillar in Computational Sciences}
 
-Data-Driven Reduced Order Modelling techniques, described in Part \ref{part:ddrom}, have been presented as a promising tool for state estimation and sensor placement in nuclear reactors, being them able to handle constraints on forbidden regions, to provide an estimate of the state in a efficient, reliable and accurate way. Moreover, techniques like the Generalized Empirical Interpolation Method \cite{maday_generalized_2015} and the Parameterized-Background Data-Weak \cite{maday_parameterized-background_2014} have been shown to be able to even correct and update the background model using sparse measurements \cite{haik_real-time_2023,riva_multi-physics_2024}. The main limitations of these techniques are related to the need of a proper sensor placement, which is crucial for the state estimation capabilities of the model, and to the extension to indirect inference of un-observable fields, which is not straightforward, even though, in some cases, it has been shown to be possible (see Chapter \ref{cha: indirect-estimate}). 
+\lettrine[lines=3]{D}{ata-Driven} Reduced Order Modelling techniques, described in Part \ref{part:ddrom}, have been presented as a promising tool for state estimation and sensor placement in nuclear reactors, being them able to handle constraints on forbidden regions, to provide an estimate of the state in a efficient, reliable and accurate way. Moreover, techniques like the Generalized Empirical Interpolation Method \cite{maday_generalized_2015} and the Parameterized-Background Data-Weak \cite{maday_parameterized-background_2014} have been shown to be able to even correct and update the background model using sparse measurements \cite{haik_real-time_2023,riva_multi-physics_2024}. The main limitations of these techniques are related to the need of a proper sensor placement, which is crucial for the state estimation capabilities of the model, and to the extension to indirect inference of un-observable fields, which is not straightforward, even though, in some cases, it has been shown to be possible (see Chapter \ref{cha: indirect-estimate}). 
 
 Until few years ago, computational sciences were characterised by three different pillars: mathematical modelling \cite{salsa_partial_2016, duderstadt_nuclear_1976,  davidson_turbulence_2015}, computer science \cite{WhatISComputerScience} and 
 scientific computing or numerical methods \cite{quarteroni_numerical_2007,quarteroni_numerical_2016, KutzBook2013, ackroyd_finite_1997,versteeg_introduction_2007}. The reduced basis basis and intrusive reduced order modelling approaches can be classified in third pillar, as they were directly derived from a discretisation of the governing equations. Non-intrusive ROM approaches can be considered as a bridge with the four pillar, recently introduced in the world of computational sciences: Data-Driven Modelling and Machine Learning (ML) \cite{goodfellow_deep_2016,brunton_data-driven_2022}. These techniques are getting a huge attraction these days due to the large availability of data onto which surrogate models can be trained. The DDROM methodologies presented in Part \ref{part:ddrom} can be classified in the broad world of Artificial Intelligence and Machine Learning \cite{cuomo_scientific_2022}, since they encode the most dominant physical features of the system in a low-dimensional space, which is then used to reconstruct the high-dimensional state. The scheme shown in Figure \ref{fig: chap02-tie-fighter} can be adopted to classify also machine learning methodologies: the first step in which an encoded representation of the data is obtained does not change and it is already data-driven, while the second step in which the estimation is provided from sensor measurements is performed through a ML surrogate model. The combination of SVD/POD with ML approaches has become a very promising pathway to obtain a fully data-driven reliable and efficient framework for state estimations in engineering systems. In particular, the data compression provided by the SVD allows for a much lower training cost of the ML models, hereby requiring fewer data compared to the high-dimensional training \cite{gong_data-enabled_2022, kutz_shallow_2024}. Among the different ML techniques available in the literature, this second part of the thesis focuses on Neural Networks (NN) \cite{goodfellow_deep_2016, LeCun2015aa}. These architectures are designed to learn non-linear maps between input and output quantities, and they represent a very flexible and powerful tool for state estimation problems due to their strong approximation capabilities \cite{HORNIK1989359}. The most popular NN architecture is represented by feedforward NN or multilayer perceptrons \cite{goodfellow_deep_2016}: their goal is to approximate a function $f$ describing the relationship between the input $\vec{x}$ and the output $\vec{y}$, i.e. $\vec{y}=f(\vec{x})\simeq f_{\boldsymbol{\theta}}(\vec{x})$. The NN learns a set of parameters $\boldsymbol{\theta}$ that results in the best approximation given a set of training data. These techniques are called networks because they are composed by a set of interconnected nodes, called neurons, which are arranged in layers. 
@@ -39,7 +39,7 @@ in which the matrix $\mathbb{W}^{(1)}$ represents a set of weights and $\vec{b}^
 and it can be observed how the concept of composition of function becomes important. Proceeding by induction, the output $\hat{\vec{y}}$ can be written as for network with $L$ layers
 \begin{equation}
     \begin{split}
-    \hat{\vec{y}} &= \sigma^{(L)}\left(\mathbb{W}^{(L)}\cdot \sigma^{(L-1)}\left(\mathbb{W}^{(L-1)}\sigma^{(L-2)}(\dots) +vec{b}^{(L-1)}\right)+\vec{b}^{(L)}\right) \\
+    \hat{\vec{y}} &= \sigma^{(L)}\left(\mathbb{W}^{(L)}\cdot \sigma^{(L-1)}\left(\mathbb{W}^{(L-1)}\sigma^{(L-2)}(\dots) +\vec{b}^{(L-1)}\right)+\vec{b}^{(L)}\right) \\
     &= \hat{f}(\vec{x}; \mathbb{W}^{(1)}, \mathbb{W}^{(2)},\dots, \mathbb{W}^{(L)}, \vec{b}^{(1)}, \vec{b}^{(2)}, \dots, \vec{b}^{(L)} )\\
     &=\hat{f}_{\boldsymbol{\theta}}(\vec{x})
     \end{split}
@@ -54,7 +54,7 @@ One of the most adopted loss function is the mean square error between the predi
 \end{equation}
 In the past few years, lots of efforts have been made to provide suitable optimisation algorithms able to obtain a solution to this non-convex problem \cite{goodfellow_deep_2016}, and one of the most adopted is the ADAM, based on the Stochastic Gradient Descent method.
 
-The previous paragraphs aim at providing a brief overview on how a neural network works. Nowadays, implementing a neural network has been quite accessible to everybody due to the availability of open-source packages like PyTorch or TensorFlow (???): they have both gained a lot of popularity both in academia and industries. Neural Networks are extremely flexible methodologies for regression or classification tasks, due to their significant capabilities in learning input-output relationship between quantities; nevertheless, they are also affected by important shortcomings. The architecture of the network, i.e. the number of layers and neurons, is usually the result of an hyperparameter tuning process, in which many architectures are built and the best-one in terms of performance or according to some metrics is picked. The landspace of the loss function is highly non-convex, characterised by tons of local minima which can cause the failure of the optimisation process. In the end, they are typically poor in generalisation: meaning that they perform well for data within the training range but they can provide unrealistic/unphysical results outside of it (see the sine example in \cite{KutzBook2013, brunton_data-driven_2022}). 
+The previous paragraphs aim at providing a brief overview on how a neural network works. Nowadays, implementing a neural network has been quite accessible to everybody due to the availability of open-source packages like PyTorch \cite{NEURIPS2019_9015} or TensorFlow \cite{tensorflow2015-whitepaper}: they have both gained a lot of popularity both in academia and industries. Neural Networks are extremely flexible methodologies for regression or classification tasks, due to their significant capabilities in learning input-output relationship between quantities; nevertheless, they are also affected by important shortcomings. The architecture of the network, i.e. the number of layers and neurons, is usually the result of an hyperparameter tuning process, in which many architectures are built and the best-one in terms of performance or according to some metrics is picked. The landspace of the loss function is highly non-convex, characterised by tons of local minima which can cause the failure of the optimisation process. In the end, they are typically poor in generalisation: meaning that they perform well for data within the training range but they can provide unrealistic/unphysical results outside of it (see the sine example in \cite{KutzBook2013, brunton_data-driven_2022}). 
 
 Nowadays, there are several kinds of neural networks designed for many different purposes \cite{goodfellow_deep_2016}. In Part \ref{part:ddrom}, the DDROM algorithms were designed to provide an estimation of the state of the system exploiting some training solutions of FOM, suitably compressed with dimensionality reduction techniques, and some sparse measurements collected on the system. Therefore, the architectures of interest for this second part are the ones able to learn an input-output relation between sparse measurements and the reduced/full state space. In the literature, different possibilities are available falling: \cite{Nair_Goza_2020} proposed a POD-based deep state estimation, \cite{Luo2023_PODAE} worked on a POD-enhanced autoencoder structure, then, it worths mentioning the POD-DeepONet operator learning strategies \cite{LU2022114778} or the POD-DL-ROM architecture \cite{fresca_comprehensive_2021,fresca_pod-dl-rom_2022} as promising strategies for ROM in the Deep Learning framework. In this second part, a new promising architecture will be investigated based on a decoding only strategy, without any requirement in computing inverse pairs (encoder-decoder pair): in fact, since the early days in scientific computing, it has been well known that the computation of the inverse of a matrix is highly unstable and non-robust \cite{Croz1992, Grund1979}. This architecture is known as SHallow REcurrent Decoder (SHRED) network \cite{williams_sensing_2023,ebers_leveraging_2023, kutz_shallow_2024, riva2024robuststateestimationpartial, gao_sparse_2025, shredrom, riva2025_parametricMSFR}, mapping the sparse measurements to the full state space of the system. As it will be later shown this architecture comes with important advantage compared to other strateges. In this chapter, SHRED will be discussed as a reconstruction technique for both observable and unobservable fields.
 
@@ -107,7 +107,7 @@ In a similar way to the separation of variables, in the linear limit, the soluti
 
 Even though these statements cannot be considered as a rigorous proof, they lay the foundations of the SHRED architecture and provide a solid theoretical background when adopting this proxy model to state estimation problems from sparse measurements. More details about the derivations for coupled PDEs and parametric problems are available in \cite{shredrom}.
 
-\subsection{SHRED architecture and compressive training}
+\subsection{SHRED architecture and compressive training}\label{sec: chap06-shred-training}
 The SHRED architecture has been conceived to reconstruct a high-dimensional state space starting from few sparse sensors. Instead of mapping the state space $\vec{u}(t_k)$ from a single set of measurements $\vec{y}^s(t_k)$ at time $t_k$, as in \cite{Nair_Goza_2020, Luo2023_PODAE, zhang2025operatorlearningreconstructingflow}, the temporal history of the measurements is exploited to reconstruct the full state space. The SHRED architecture is composed by two main blocks: a Long Short-Term Memory network \cite{hochreiter1997long} and a Shallow Decoder Network \cite{erichson2020shallow}. The LSTM network is used to capture the temporal dynamics of the measurements, while the SDN is used to decode the latent space to the full state space.
 
 Let $\vec{f}_R$ be the function representing the recurrent neural network, such as the LSTM, encoding the measures over a time window $[t_{k-L}, t_k]$ into a latent representation $\vec{z}_k$ of dimension $N_l$, i.e.
@@ -207,7 +207,7 @@ The data can then be split into train, valid and test sets for parameters $\Xi_{
 \label{eqn: chap06-shred-loss-compr-param}
 \end{equation}
 
-\subsection{Ensembling SHRED for noisy data}
+\subsection{Ensembling SHRED for noisy data}\label{sec: shred-ensemble}
 
 In the previous sections, the SHRED architecture has been presented a valuable technique for state estimation purposes starting from sparse sensors. In contrast to DDROM techniques presented in Part \ref{part:ddrom}, like GEIM \cite{maday_generalized_2015} or the PBDW \cite{maday_parameterized-background_2014}, SHRED is \textbf{agnostic} to sensor positions: this is crucial when constraints are imposed on the sensor placement, as in the case of nuclear reactors \cite{argaud_sensor_2018}. In fact, the role of sensor placement changes and their optimal configuration cannot be searched according to the state estimation capabilities of GEIM/PBDW, but rather it should include the points where the most important information lies, adopting methods based on the Value of Information \cite{cannarile_novel_2018,cannarile_novel_2020} for instance. The SHRED architecuture then completely decouples the problem of sensor positioning with state estimation in a data assimilatio context, making it a very flexible. Furthermore, as already highlighted, SHRED comes with important advantages \cite{williams_sensing_2023,kutz_shallow_2024}:
 \begin{itemize}
@@ -235,7 +235,7 @@ The ensemble strategy for SHRED is depicted in Figure \ref{fig: chap06-ensemble-
 
 In this way, instead of having a single prediction the ensemble strategy provides a more robust estimation of the state space, which is particularly useful in presence of noisy data, allowing to improve the performance of SHRED and obtain more reliable results \cite{riva2024robuststateestimationpartial}.
 
-\section{Flow Over Cylinder: Vortex Shedding}
+\section{Flow Over Cylinder: Vortex Shedding}\label{sec: chap06-shred-flowcyl}
 The flow over cylinder is one of the most adopted test cases for CFD, ROM and ML techniques \cite{faraji_data-driven_2024, faraji_data-driven_2024-1, lorenzi_pod-galerkin_2016, lorenzi_reduced_2017, luo_cfdbench_2024, stabile_pod-galerkin_2017, shredrom}, as even for low values of the Reynolds number (i.e., in the laminar flow regime), the dynamics are non-trivial due to the oscillations of the vortex shedding. For the first test case for SHRED, a channel of width 1.1 m with an obstacle of radius $\delta=0.05$ m placed at $x=0.2$ and $y=0.5$ m is considered (from the lower wall), see Figure \ref{fig: chap06-geom-flow-cyl}.
 
 \begin{figure}[htbp]
@@ -296,68 +296,146 @@ Let us observe the reducibility of the problem considering the dataset for the r
     \label{fig: chap06-flowcyl-modes}
 \end{figure}
 
-Figure \ref{fig: chap06-flowcyl-modes} shows the first 6 SVD modes for the velocity $\vec{u}$ and pressure $p$: the first mode describe the mean field, then the second to fourth present the oscillations of the vortex shedding, following the Von Karman instabilities occurring in this system. This interpretability property is very important for SVD and it is a significant advantage with respect to other techniques.
+Figure \ref{fig: chap06-flowcyl-modes} shows the first 6 SVD modes for the velocity $\vec{u}$ and pressure $p$: the first mode describe the mean field, then the second to fourth present the oscillations of the vortex shedding, following the Von Karman instabilities occurring in this system. This interpretability property is very important for SVD and it is a significant advantage with respect to other techniques. These preliminary steps are necessary to compress the important information from (parametric) spatial-temporal snapshots of velocity and pressure, a rank $r=20$ for each field has been selected, meaning that the output for SHRED has dimension 40.
 
 \subsection{Reconstruction Mode}
+The first assessment on this new methodology consists in the reconstruction capabilities of the architecture. As said above, the Reynolds number has been fixed to 600 thus only spatial-temporal data are considered and the time interval $\mathcal{T}$ is divided into train, test and valid using random split: no future state predictions are sought in this case.
 
 \begin{figure}[htbp]
     \centering
     \includegraphics[width=0.85\linewidth]{Pictures/Chap06_SHRED_theory/FlowCyl/FlowCyl_sensors.png}
-    \caption{Caption}
+    \caption{Example of placement of sensor configurations in the channel, the positions are randomly selected in the whole domain: this setting allows for the ensemble strategy for SHRED, improving the performance against random noise.}
     \label{fig: chap06-flowcyl-rec-sensor}
 \end{figure}
+
+SHRED is generally robust against random noise \cite{kutz_shallow_2024}, however, the fact that only 3 sensors may be used to obtain a prediction and the relatively low training time motivate the use of an ensemble strategy: instead of taking 30 sensors for the pressure field $p$ and training a single SHRED model, 10 different configurations have been obtained (supposing mutually exclusive positions), the placement has been performed with random selected of the points (Figure \ref{fig: chap06-flowcyl-rec-sensor}). In this case, the overall number of sensors is indeed "high", but this can be greatly reduced if the hypothesis of mutually exclusive configuration is removed (as shown in Section \ref{sec: chap07-triga-shred}). Focusing on the behaviour of each SHRED configuration to investigate the individual robustness against noise, Table \ref{tab: chap06-shred-error-perconfig} shows that the performance of SHRED are indeed independent by the sensor placement since the mean relative error $\varepsilon$, defined as $\varepsilon = \|\vec{v} - \hat{\vec{v}}\|_2 / \| \vec{v}\|_2$ for any $\vec{v}$ in the test set with $\hat{\vec{v}}$ as its SHRED prediction, is statistically independent of the sensor positions. 
+
+\begin{table}[htbp]
+\centering
+    \begin{tabular}{c|c|c|c|c|c|c|c|c|c|c}
+        \toprule
+        \textbf{Configuration} & 1 & 2 & 3 & 4 & 5 & 6 & 7 & 8 & 9 & 10 \\
+        \midrule
+        \textbf{ $\varepsilon$ (\%)} & 5.43 & 3.41 & 3.24 & 4.01 & 3.62 & 3.77 & 4.29 & 3.84 & 3.43 & 3.78 \\
+        \bottomrule
+    \end{tabular}
+    \caption{Mean Relative Error $\varepsilon$ (euclidean) on the test set for each SHRED configuration.}
+\label{tab: chap06-shred-error-perconfig}
+\end{table}
+
+Moreover, for interested reader, an analysis on the independence of the number of sensors and the time-delay lags has been presented by Tomasetto et al. \cite{shredrom}.
 
 \begin{figure}[htbp]
     \centering
     \includegraphics[width=1\linewidth]{Pictures/Chap06_SHRED_theory/FlowCyl/Reconstruction/FlowOverCyl_74.png}
-    \caption{Caption}
+    \caption{Reconstruction of the pressure $p$ (left column) and velocity $\vec{u}$ (right column): the first row is the FOM, represented by the finite element model; the second row is the SHRED mean prediction; the third row the residual field and the last one is the standard deviation associated with the prediction.}
     \label{fig: chap06-flowcyl-rec-contour-74}
 \end{figure}
 
-\subsection{Forecasting Mode}
+Figure \ref{fig: chap06-flowcyl-rec-contour-74} shows the reconstruction of the pressure $p$ and velocity $\vec{u}$ fields at the final time instant in the test set. The reconstruction is outstanding showing a very good agreement with the high-fidelity solution and quite low residual field (third row). The standard deviation (last row) provides an important information on what are the most complex physics to reconstruct: in this case, the small scales structures are indeed the most difficult ones, as expected; overall, the reconstruction of SHRED of the flow flow is very accurate.
 
+\subsection{Prediction Mode}
+
+In this section, the ability of SHRED to predict future time instants will be investigated, for a fixed Reynolds number equal to 600. Prediction mode means that the SHRED model is trained until a time $\bar{t}_p$ and the state is reconstructed for $t>\bar{t}_p$, given measurements available for the whole time span $\mathcal{T}$. This mode is different from a pure forecasting mode in which even the measurements can be predicted for future time instants (using a Dynamic Mode Decomposition model \cite{schmid_dynamic_2010, KutzBook2013, optdmd2018, demo_pydmd_2018} for instance), but this mode is out of the scope of this work.
 
 \begin{figure}[htbp]
     \centering
     \includegraphics[width=0.9\linewidth]{Pictures/Chap06_SHRED_theory/FlowCyl/Prediction/LatentDynamics.pdf}
-    \caption{Caption}
+    \caption{Evolution of the first 5 SVD coefficients for times in the test set, $t\geq \bar{t}_p$ for the pressure $p$ (left column) and velocity field $\vec{u}$ (right column). The agreement between the ground-truth and the SHRED mean prediction is very good.}
     \label{fig: chap06-flowcyl-pred-latentdyn}
 \end{figure}
+
+In the previous result section, only the high-dimensional fields have been visualised, however, some important information can be extracted also from the latent/reduced dynamics, i.e. the SVD coefficients. Figure \ref{fig: chap06-flowcyl-pred-latentdyn} shows the first five SVD reduced coefficients for the pressure and the velocity field, normalised to $[0,1]$ for future time instants in the test set: the agreement between SHRED and the ground-truth is very good, and the effect of the ensemble strategy can be better observed: in fact, the shaded area shows a confidence interval at 95\%, in which the true state lies and the mean prediction of SHRED accurately reconstruct it.
 
 \begin{figure}[htbp]
     \centering
     \includegraphics[width=1\linewidth]{Pictures/Chap06_SHRED_theory/FlowCyl/Prediction/FlowOverCyl_59.png}
-    \caption{Caption}
+    \caption{Prediction of the pressure $p$ (left column) and velocity $\vec{u}$ (right column) for a future time instant: the first row is the FOM, represented by the finite element model; the second row is the SHRED mean prediction; the third row the residual field and the last one is the standard deviation associated with the prediction.}
     \label{fig: chap06-flowcyl-pred-contour-59}
 \end{figure}
 
+In the end, it is important to have a look at the prediction capabilities at the high-dimensional level in Figure \ref{fig: chap06-flowcyl-pred-contour-59}. The mean prediction of SHRED is very close to the FOM itself, and it is able to reach a similar accuracy to the underlying SVD (be aware that adopting a rank $r=20$, it is not possible to go below the accuracy of the projected state). This transient case is rather "easy" to predict due to the perfect periodic behaviour of the flow, however this is generally true for all forecasting/prediction methods: in fact, for purely chaotic systems it becomes hard for data-driven methods to obtain an accurate state estimation for unseen scenarios.
 
 \subsection{Parametric Mode}
+
+Finally, after having analysed spatial-temporal datasets, this last section extends the SHRED architecture to parametric data. This kind of datasets come into play in any multi-query or sensitivity analysis scenarios, thus it becomes crucial to investigate how SHRED performs in this case and how the basic structure should be eventually modified. Section \ref{sec: chap06-shred-training} has presented the compressive training for SHRED and how to handle parametric data. As a recap, the LSTM already takes multiple trajectories even for a single spatial-temporal dataset due to the time-delay embedding, hence the extension to parametric trajectories is straightforward: there is no need to modify at all the neural network architecture, when preparing the data for training it is sufficient to stack the different trajectories related to different parameters following the time-delay embedding.
 
 \begin{figure}[htbp]
     \centering
     \includegraphics[width=0.85\linewidth]{Pictures/Chap06_SHRED_theory/FlowCyl/FlowOverCyl_train_test_valid.pdf}
-    \caption{Caption}
+    \caption{Train, Test and Validation splitting for the parameter, the Reynolds number $Re$ in this case using random division with ratio 75\%, 12.5\% and 12.5\% (train, test, valid).}
     \label{fig: chap06-flowcyl-parametric-split}
 \end{figure}
+
+The different Reynolds numbers in the interval $[60,600]$ have divided into train, test and valid as in Figure \ref{fig: chap06-flowcyl-parametric-split}. Even though, the values are all in the laminar regime, the vortex shedding and the oscillations that will be established in the flow over cylinder make this problem a nice benchmark for data-driven algorithms, to be used as a first test and assessment.
+
+When dealing with parametric data, clearly the training process for SHRED becomes heavier from the computational point of view because more data will have to handled, nevertheless, the minimal hyper-parameter tuning needed still allows to use laptop to train the SHRED architecture.
+ 
+\begin{table}[htbp]
+    \centering
+    \begin{tabular}{c|ccc}
+        \toprule
+         & Reconstruction & Prediction & Parametric \\ \midrule
+        Computational Time (min) & $0.98\pm 0.42$ &  $0.89\pm 0.31$ & $11.62\pm 1.93$\\
+        Training Data Points $N_p\cdot N_t$ & $1\cdot 250$ & $1\cdot 320$ & $37\cdot 400$\\
+        Comp. Time per trajectory (min/traj) & 0.0039 & 0.0028 &  0.0008\\ \bottomrule
+    \end{tabular}
+    \caption{Comparison of the computational times (performed on a MacBook Pro M4) to train the SHRED architecture and the number of training points for each mode - reconstruction, prediction and parametric. In all cases, a laptop level training can be performed either on CPU or GPU, depending on the machine.}
+    \label{tab: chap06-shred-comptimes}
+\end{table}
+
+Table \ref{tab: chap06-shred-comptimes} shows the computational time (in terms of wall-clock time on a MacBook Pro M4) for each mode and the associated number of training data required to obtain a good reconstruction. As already mentioned, the architecture is always the same for all the different settings, and the computational time increases for a parametric scenario due to the much larger amount of data to handle. Nevertheless, this is "beneficial" because the overall time per each trajectory is decreasing as the amount of data increases: this shows that if SHRED is provided with a suitable amount of data it can rapidly converge to an optimal setting, underlying a "well-behaved" landscape for the loss function. For some problems, it has been observed it to be convex \cite{gao_sparse_2025}.
 
 \begin{figure}[htbp]
     \centering
     \includegraphics[width=1\linewidth]{Pictures/Chap06_SHRED_theory/FlowCyl/Parametric/LatentDynamics.pdf}
-    \caption{Caption}
+    \caption{Comparison of the SHRED reconstruction, normalised to [0,1] of the first 5 SVD coefficients of pressure $p$ and velocity $\vec{u}$ for some test parameters $[\boldsymbol{\mu}_8, \boldsymbol{\mu}_{14}, \boldsymbol{\mu}_{27}, \boldsymbol{\mu}_{35}]$. Dashed curves represent the mean of the SHRED models, the continuous lines are the ground truth (from the full-order data) and the shaded areas highlight the uncertainty regions for the SHRED models.}
     \label{fig: chap06-flowcyl-parametric-latentdyn}
 \end{figure}
+
+The output of SHRED is represented by the latent dynamics, i.e. the first reduced coefficients of each field in the state vector (pressure and velocity for this problem), thus it is important to see how well these coefficients can be reconstructed by SHRED in parametric mode. Figure \ref{fig: chap06-flowcyl-parametric-latentdyn} shows the first 5 SVD coefficients (normalised to $[0,1]$) for pressure (left column) and velocity (right column) for 4 different parameters $\boldsymbol{\mu}_i$ in the test set. The SHRED mean prediction (dashed lines) is very close the ground-truth, the projected coefficients from the FOM (continuous lines), and the shaded area certifies that the truth is statically close the mean prediction for SHRED.
 
 \begin{figure}[htbp]
     \centering
     \includegraphics[width=1\linewidth]{Pictures/Chap06_SHRED_theory/FlowCyl/Parametric/FlowOverCyl_399.png}
-    \caption{Caption}
+    \caption{Reconstruction of the pressure $p$ (left column) and velocity $\vec{u}$ (right column) for a test parameter: the first row is the FOM, represented by the finite element model; the second row is the SHRED mean prediction; the third row the residual field and the last one is the standard deviation associated with the prediction.}
     \label{fig: chap06-flowcyl-param-contour-399}
 \end{figure}
 
+In the end, Figure \ref{fig: chap06-flowcyl-param-contour-399} shows the contour plots of the FOM, the SHRED mean prediction, the associated residual and standard deviation. As already said for the reconstruction and prediction mode, the SHRED reconstruction is quite close to the high-dimensional solution. This shows that SHRED is not only able to handle spatial-temporal data, but it stands as a powerful technique able to extract the most important parametric features from multiple trajectories and parametric spatial-temporal datasets.
+Even though this dataset can seem a simple dataset, the use of the flow over cylinder represents the first steps when a new method is being proposed as in \cite{lorenzi_pod-galerkin_2016, pDMD_2025, luo_cfdbench_2024, shredrom, RAISSI2019686, gao_sparse_2025} due to the complex nature of the oscillations, following the Von Karman instabilities. Still having an algorithm able to reproduce almost perfectly this dynamics is far from trivial. In Section \ref{sec: chap08-shred-turb}, this methodology will be applied to highly turbulent flow over cylinder simulated with Large Eddy Simulations \cite{davidson_turbulence_2015} using Spectral Elements in SOD2D code \cite{GASPARINO2024109067}.
+
+\section{SHRED Landscape}
+Training a neural networks results in searching for an optimal configuration of parameters $\boldsymbol{\theta}$, i.e. weights of the net, in a very wide space. Typically, the optimal values are found at the ones minimizing a user-defined loss function $\mathcal{J}$, provided $n$ training pairs $(\vec{x}_i,\vec{y}_i)$ such that
+\begin{equation}
+    \boldsymbol{\theta}^\star = \argmin\limits_{\boldsymbol{\theta}}\mathcal{J}(\boldsymbol{\theta})= \argmin\limits_{\boldsymbol{\theta}} \frac{1}{n}\sum_{i=1}^n\mathcal{L}(\vec{x}_i, \vec{y}_i;\boldsymbol{\theta})
+\end{equation}
+given $\mathcal{L}$ a suitable criterion (such as mean square error) \cite{goodfellow_deep_2016}. The loss function for SHRED has been discussed in Eq. \eqref{eqn: chap06-shred-loss-compr-param}. Neural nets contain many parameters, and so their loss functions live in a very high-dimensional space. Nevertheless, there are some methods able to close this dimensionality gap and exploit 2D (surface) visualisation \cite{visualloss}.
+
+The first simple way to plot loss functions is to choose two sets of parameters $\boldsymbol{\theta}_1$ and $\boldsymbol{\theta}_2$ and plot the evaluations of the loss function along the line connecting them. A simple parametrization of the line can be introduced by selecting a scalar parameter $\alpha$, such that any parameter $\boldsymbol{\theta}$ in the middle is defined as
+\begin{equation}
+    \boldsymbol{\theta}(\alpha)=(1-\alpha)\cdot \boldsymbol{\theta}_1+\alpha\cdot \boldsymbol{\theta}_2
+\end{equation}
+This strategy allows then to plot $f(\alpha)=\mathcal{J}(\boldsymbol{\theta}(\alpha))$, see \cite{Goodfellow2014QualitativelyCN}. However, 1D visualisation is affected by some weakness \cite{visualloss}: it is hard to find non-convexities and batch normalisation is not considered. This can lead to incorrect conclusions. This is why it is better to work in 2D landscapes: given a centre point $\boldsymbol{\theta}_0$, two direction vectors $\vec{r}_1$ and $\vec{r}_2$ and two scalar factors\footnote{A typical choice for the domain $\mathcal{A}$ for $(\alpha, \beta)$ is $[0,1]^2$.} $(\alpha,\beta)\in\mathcal{A}\subset\mathbb{R}^2$, such that the landscape $f(\alpha, \beta)$ can be defined
+\begin{equation}
+    f(\alpha, \beta)=\mathcal{J}(\boldsymbol{\theta}_0+\alpha \cdot \vec{r}_1+\beta\cdot \vec{r}_2)
+\end{equation}
+This methodology has been presented in \cite{visualloss} and it is quite popular within the Machine Learning community as a way to visualise the landscape of neural networks. Gao et al. \cite{gao_sparse_2025} showed that SHRED presents a very convex landscape, in this section the \textbf{losscape} package, \url{https://github.com/alxndrTL/losscape}, has been used to visualise the one from a trained SHRED network for the Flow Over Cylinder case (reconstruction mode).
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=1\linewidth]{Pictures/Chap06_SHRED_theory/shred_landscape_flowCyl.png}
+    \caption{Landscape of the SHRED network for the Flow Over Cylinder case: on the left, the $z-$axis is linear, whereas on the right a logarithmic scale is used.}
+    \label{fig: chap06-shred-cyl-landscape}
+\end{figure}
+
+The landscape $f(\alpha,\beta)$ has been visualised in Figure \ref{fig: chap06-shred-cyl-landscape}: on the left a linear scale is used, conversely a logarithmic one is used on the right. There is a clear convex behaviour, this fact is an important theoretical results that shows why this same architecture is versatile to different datasets and geometry, meaning that a smooth and convex behaviour of the loss function allows to reach an optimum in an easy way without being stuck in a local minimum.
+
 \section{Concluding Remarks}
+This chapter lays the theoretical foundations for Shallow Recurrent Decoder networks as a promising architecture to map sparse measurements to the high-dimensional state. This novel machine learning technique is based on separation of variables and it can be considered as a generalisation of the Singular Value Decomposition and the Dynamic Mode Decomposition. This architecture comes with important advantages compared to other Deep Learning techniques, including agnosticism with respect to sensor placement, minimal hyperparameter tuning and relatively low training time, allowing a laptop level training. Furthermore, this network enhances its potentialities in compressive training mode, when the output of the architecture are the reduced coefficients of the SVD ensuring a dimension of the output much lower than the high-dimensional field. The technique is also, generically, robust against random noise but an ensemble strategy can be used to produce predictions in terms of mean and standard deviation, empowering uncertainty quantification capabilities; in the end, this network is able to handle in an easy way the problem of unobservable quantities, because the network learns the coupling physics directly from the measurements. As a test case, a Flow Over Cylinder for laminar flows has been selected, investigating reconstruction, prediction and parametric mode for SHRED. In all these situations, the architecture is able to provide an outstanding capability of obtaining an approximation of the ground-truth and hence of the high-dimensional field. For this particular problem, sparse pressure measurements have been collected in the whole domain (positions are randomly selected) and both the pressure and velocity field have been predicted with a very good agreement with the full-order solution.
 
 \clearpage
+\input{Chapters/Symbols/05_shredTheory_symbol}
 
 % bibtex
 %\renewcommand\bibname{Chapter Bibliography}
