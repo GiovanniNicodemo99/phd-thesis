@@ -1,6 +1,6 @@
 \chapter{Reduced Order Modelling methods} \label{cha: rom-theory}
 
-\chapabstract{ This chapter lays the theoretical foundation for the Reduced Order Modelling (ROM) techniques employed throughout this thesis. ROM methods are essential for efficiently approximating complex multi-physics problems while preserving key dynamical features. The chapter begins by introducing the necessary mathematical background, including function spaces and projection-based model reduction techniques, with a focus on Proper Orthogonal Decomposition, the Generalized Empirical Interpolation Method and the Parameterised-Background Data-Weak formulation. Particular attention is given to the stabilization of GEIM in the presence of noise, where Tikhonov regularization is explored as an effective strategy. Additionally, this chapter presents PyForce, a Python framework developed to facilitate data-driven reduced order modelling for multi-physics problems. The methodologies discussed here serve as the basis for the advanced ROM techniques applied in later chapters. }
+\chapabstract{ This chapter lays the theoretical foundation for the Reduced Order Modelling (ROM) techniques employed throughout this thesis. ROM methods are essential for efficiently approximating complex multi-physics problems while preserving key dynamical features. The chapter begins by introducing the necessary mathematical background, including function spaces and some basics of model reduction techniques.  A focus on Proper Orthogonal Decomposition, the Generalized Empirical Interpolation Method and the Parameterised-Background Data-Weak formulation will be made due to their importance in the combination of models and measurements. Particular attention is given to the stabilization of GEIM in the presence of noise, where Tikhonov regularization is explored as an effective strategy. Additionally, this chapter presents \texttt{pyForce}, a Python framework developed to facilitate data-driven reduced order modelling for multi-physics problems. The methodologies discussed here serve as the basis for the ROM techniques applied in later chapters.}
 
 \mbox{}
 \vfill
@@ -16,7 +16,7 @@ The main contributions to this chapter have been or will be published in:
 
 \section{General mathematical background}
 
-\lettrine[lines=3]{B}{y} the way of preliminaries, some notation that will be used throughout the thesis is going to be introduced. Let $\Omega\subset \mathbb{R}^d$, with $d=\{1,2,3\}$, be the spatial domain onto which the functional space $L^2(\Omega)$ is defined. This is a Hilbert Space endowed with an inner product and the induced norm
+\lettrine[lines=3]{B}{y} the way of preliminaries, some notation, definitions and fundamental theoretical results that will be used throughout the thesis are going to be introduced. Let $\Omega\subset \mathbb{R}^d$, with $d=\{1,2,3\}$, be the spatial domain onto which the functional space $L^2(\Omega)$ is defined. This is a Hilbert Space endowed with an inner product and the induced norm \cite{ferrero_elements_2015}
 \begin{equation}
 	\scalarprod{u_1}{u_2}_{L^2(\Omega)} = \int_\Omega u_1\cdot u_2\,d\Omega \qquad\qquad \norma{u}_{L^2(\Omega)} = \sqrt{ \scalarprod{u}{u}_{L^2(\Omega)}}
 \end{equation}
@@ -24,15 +24,15 @@ for any $ u_1, u_2\in L^2(\Omega)$. Subsequently, the Sobolev Space $H^1(\Omega)
 \begin{equation}
 	\scalarprod{u_1}{u_2}_{H^1(\Omega)} = \int_\Omega \nabla u_1\cdot \nabla u_2\,d\Omega +\int_\Omega u_1\cdot u_2\,d\Omega\qquad \norma{u}_{H^1(\Omega)} = \sqrt{ \scalarprod{u}{u}_{H^1(\Omega)}}
 \end{equation}
-where the derivatives have to be considered in a weak sense \cite{ferrero_elements_2015}.
+where the derivatives have to be considered in a weak sense \cite{ferrero_elements_2015}, within the broad theory of distributions.
 
-Let $\mathcal{U}\subset L^2(\Omega)$ be an Hilbert Space endowed with a proper inner product and induced norm, usually referred to as the \textit{solution manifold}\footnote{The choice of $L^2$ is made to make the considerations general considering square-integrable functions, whether or not their derivate can be defined.}. In this context, a specific problem can be studied and modelled by a parametrized PDE in space-time as
+Let $\mathcal{U}\subset L^2(\Omega)$ be an Hilbert Space endowed with a proper inner product and induced norm, usually referred to as the \textit{solution manifold}\footnote{The choice of $L^2$ is made to make the considerations general considering square-integrable functions, whether or not their derivate can be defined.}. In this context, a specific problem can be studied and modelled by a parametrized PDE in space-time, similar to the single-physics problems presented in previous chapter (see Eq. \eqref{eqn: chap01-sp-eqn}), i.e.
 \begin{equation}
 	\dpart{u}{t} + \mathcal{G}(u; \vec{x}, t, \boldsymbol{\mu})=f(\vec{x}; t, \boldsymbol{\mu})\qquad\qquad
     \vec{x}\in\Omega,\; t\in\mathcal{T}
 	\label{eqn-chap2: PDE}
 \end{equation}
-where $\mathcal{G}$ is a differential (or integro-differential) operator, $f$ is the forcing term, $\mathcal{T}\in\mathbb{R}^+_0$ is the time interval and $\boldsymbol{\mu}$ represents the parameters sampled in the domain $\mathcal{D}\subseteq\mathbb{R}^p$ ($p\geq 1$). This differential problem will be sometimes referred to as the \textit{best-knowledge} problem or \textit{background model}, whose solution lives in $\mathcal{U}$. Even though, this PDE describes the dynamics of a single field $u$, similar considerations apply to a multi-physics problem in which the state vector is $l-dimensional$, i.e. $\vec{u}\in \mathcal{U}\subset [L^2(\Omega)]^l$ with the governing PDEs
+where $\mathcal{G}$ is a differential (or integro-differential) operator, $f$ is the forcing term, $\mathcal{T}\in\mathbb{R}^+_0$ is the time interval and $\boldsymbol{\mu}$ represents the parameters\footnote{This term indicates any input of the system like reactivity in a nuclear reactor, boundary conditions as the inlet velocity in a flow over cylinder or some physical quantities like thermal diffusion or cross sections.} sampled in the domain $\mathcal{D}\subseteq\mathbb{R}^p$ ($p\geq 1$). This differential problem will be sometimes referred to as the \textit{best-knowledge} problem or \textit{background model}, whose solution lives in $\mathcal{U}$. Even though, this PDE describes the dynamics of a single field $u$, similar considerations apply to a multi-physics problem in which the state vector is $l-dimensional$, i.e. $\vec{u}\in \mathcal{U}\subset [L^2(\Omega)]^l$ with the governing PDEs
 \begin{subequations}
 \begin{align}
 \frac{\partial}{\partial t}
@@ -55,7 +55,7 @@ where $\mathcal{G}$ is a differential (or integro-differential) operator, $f$ is
 \end{subequations}
 given $\boldsymbol{\mathcal{G}}$ the differential operator for the whole state $\vec{u}$ which takes into account of the different non-linear coupling between the equations and $\vec{f}$ as the forcing term.
 
-The set of PDEs in Eq. \eqref{eqn: mp-pde} can be considered a general representation of the governing equations inside a nuclear reactor in which different physics are coupled, i.e. neutronics and thermal-hydraulics \cite{demaziere_6_2020}.
+The set of PDEs in Eq. \eqref{eqn: mp-pde} can be considered a general representation of the governing equations inside a nuclear reactor in which different physics are coupled, i.e. neutronics and thermal-hydraulics \cite{demaziere_6_2020}, presented in Chapter \ref{cha: intro}.
 
 \subsection{Approximability of the solution manifold} 
 
@@ -68,14 +68,14 @@ The solution manifold $\mathcal{U}$ is usually infinite-dimensional and usually 
     \label{fig: chap02-rom-spaces}
 \end{figure}
 
-The reduced space is spanned by the basis functions $\{\varphi_i(\vec{x}\}_{i=1}^N$, describing the dominant spatial physics of the problem under study. In particular, any solution $u(\vec{x}; \boldsymbol{\mu})$, belonging to the solution manifold $\mathcal{U}$, can be simply expressed as a linear combination of the basis functions \cite{quarteroni_reduced_2015, rozza_model_2020}
+Adopting a geometrical analogy, the solution manifold $\mathcal{U}$ can be visualise as a non-planar surface and the snapshots are some known points on this surface, the reduced basis allows to find the optimal plane that best fits the different points. The reduced space is spanned by the basis functions $\{\varphi_i(\vec{x}\}_{i=1}^N$, describing the dominant spatial physics of the problem under study. In particular, any solution $u(\vec{x}; \boldsymbol{\mu})$, belonging to the solution manifold $\mathcal{U}$, can be simply expressed as a linear combination of the basis functions \cite{quarteroni_reduced_2015, rozza_model_2020}
 \begin{equation}
     u(\vec{x}; \boldsymbol{\mu}) \simeq \sum_{i=1}^N \alpha_i(\boldsymbol{\mu}) \cdot \varphi_i(\vec{x})
     \label{eqn: chap02-rom-linear-exp}
 \end{equation}
 in which the parametric (including the temporal dynamics) is embedded in the coefficients $\{\alpha_i(\boldsymbol{\mu})\}_{i=1}^N$, sometimes called \textbf{reduced coefficients} or \textbf{latent dynamics}.
 
-It is important to ask ourselves how well the solution manifold $\mathcal{U}$ can be approximated by a finite-dimensional subspace of prescribed dimension. This question can be answered introducing the concept of \textit{Kolmogorov $n-$width} \cite{bachmayr_kolmogorov_2016, bachmayr_kolmogorov_2017}.
+It is important to ask ourselves how well the solution manifold $\mathcal{U}$ can be approximated by a finite-dimensional subspace of prescribed dimension. This question can be answered introducing the concept of \textit{Kolmogorov $n-$width} \cite{bachmayr_kolmogorov_2016, bachmayr_kolmogorov_2017}, which provides a theoretical measure of the reducibility of a certain solution manifold.
 
 \begin{definition}{Kolmogorov $n$-width}{}
 Let $\mathcal{U}$ be a subset of some Banach (or Hilbert) Space $\mathcal{X}$ and let $X_n$ be a generic $n$-dimensional subset of $\mathcal{X}$. Let us define the distance between an element $x\in\mathcal{X}$ and $X_n$ as
@@ -93,16 +93,16 @@ The Kolmogorov $n-$width of $\mathcal{U}$ in $\mathcal{X}$ is given by
 \end{equation*}
 \end{definition}
 
-This $n-$width thus measures to what extent the space $\mathcal{U}$ can be approximated by a $n-$dimensional subspace of $\mathcal{X}$. The main idea behind reduced basis methods relies on the possibility to suitably describe the function of the manifold as a linear combination of a few elements, Eq. \eqref{eqn: chap02-rom-linear-exp}: the notion of Kolmogorov $n-$width allows to see to what extent this approximation is good.
+This $n-$width thus measures to what extent the space $\mathcal{U}$ can be approximated by a finite-dimensional subspace of $\mathcal{X}$. The main idea behind reduced basis methods relies on the possibility to suitably describe the function of the manifold as a linear combination of a few elements, Eq. \eqref{eqn: chap02-rom-linear-exp}: the notion of Kolmogorov $n-$width allows to see to what extent this approximation is good.
 
-For real-world scenarios, it is not easy to find a true measure of this quantity; however, estimates can be provided through a well-known linear algebra technique, which is the Singular Value Decomposition (SVD) \cite{quarteroni_reduced_2015, brunton_data-driven_2022} and the closely related Proper Orthogonal Decompositon (POD) \cite{rozza_model_2020, sirovich_turbulence_1987-1}, which will be discussed in the next sections.
+For real-world scenarios, it is not easy to find a true measure of this quantity; however, estimates can be provided through a well-known linear algebra technique, which is the Singular Value Decomposition (SVD) \cite{quarteroni_reduced_2015, brunton_data-driven_2022} and the closely related Proper Orthogonal Decomposition (POD) \cite{rozza_model_2020, sirovich_turbulence_1987-1}, which will be discussed in the next sections.
 
 \subsection{Riesz Representation and dual spaces}\label{sec: chap02-Riesz}
 Before presenting the dimensionality reduction approaches employed in this work, some definitions and properties of the Riesz representation of functionals and dual spaces will be provided due to their strong connection with the measurement procedure, and hence the mathematical representation of sensors.
 
-Let $\mathcal{U}'$ be the dual space of and Hilbert space $\mathcal{U}$, representing the solution manifold in this context, containing the continuous linear functionals $v:\mathcal{U}\rightarrow \mathbb{R}$. Each functional takes as input an element $u$ of the solution manifold and results a real number, which can be interpreted as the local evaluation of that field. This is why these functionals are the mathematical expression of the experimental sensors.
+Let $\mathcal{U}'$ be the dual space of and Hilbert space $\mathcal{U}$, representing the solution manifold in this context, containing the continuous linear functionals $v:\mathcal{U}\rightarrow \mathbb{R}$. Each functional takes as input an element $u$ of the solution manifold and results a real number, which can be interpreted as the local evaluation of that field. This is why these functionals are the mathematical expression of the experimental sensors: in fact, detectors takes the local observation of a spatially distributed fields and returns a numerical value.
 
-A key theorem in functional analysis allows the connection between elements of the dual space $\mathcal{U}'$ and the elemnents of the $\mathcal{U}$: this is Riesz representation theorem \cite{salsa_partial_2016}
+A key theorem in functional analysis allows the connection between elements of the dual space $\mathcal{U}'$ and the elements of the $\mathcal{U}$: this is Riesz representation theorem \cite{salsa_partial_2016}.
 
 \begin{theo}{Riesz Representation}{}
 Let $\mathcal{U}$ an Hilbert space and $\mathcal{U}'$ its dual, endowed with proper norms. Then, $\forall v\in\mathcal{U}'$ there exists uniquely $g\in\mathcal{U}$ s.t.
@@ -205,7 +205,7 @@ As an example, Figure \ref{fig: chap02-riesz-repr} provides some plots of what R
 
 \subsection{Application to Data Assimilation}
 
-The Data Assimilation (DA) {\cite{lorenc_analysis_1986, rabier_variational_2003, carrassi_data_2018} is a general mathematical framework providing the theoretical background behind the integration of background models and real data. A general variational formulation can be given, also known as the DA statement: the aim consists in obtaining the optimal state estimation $u^\star$ able to minimize the distance with the background model $u^{bk}$ and the real observations $\vec{y}^{obs}$, i.e. 
+The Data Assimilation (DA) {\cite{lorenc_analysis_1986, rabier_variational_2003, carrassi_data_2018} is a general mathematical framework providing the theoretical background behind the integration of background models and real data. This framework provides a theoretical background for the state estimation problem formulated in Chapter \ref{cha: intro}. A general variational formulation can be given, also known as the DA statement: the aim consists in obtaining the optimal state estimation $u^\star$ able to minimize the distance with the background model $u^{bk}$ and the real observations $\vec{y}^{obs}$, i.e. 
 
 \begin{equation}
 	u^\star = \argmin\limits_{u\in\mathcal{U}}\xi \norma{u-u^{bk}}_{L^2}^2+\frac{1}{M}\sum_{m=1}^M\left(v_m(u)-y_m^{obs}\right)^2,
@@ -214,7 +214,7 @@ The Data Assimilation (DA) {\cite{lorenc_analysis_1986, rabier_variational_2003,
 
 where {$\xi\in[0,+\infty)$} is called the regularising parameter, which weights the relative importance of the background (mathematical model) compared to the experimental data: in particular, its optimal value depends on the model error and the noise level. The optimisation problem \eqref{eqn: DA-variational} looks for an estimation close enough to the mathematical model and enriched with the novel information of the data.
 
-Due to the computational costs associated to the solution of this optimisation problem, especially caused by the multiple evaluations of the background model, meaning several solution of non-linear PDEs. This is one of the main reasons that the optimisation problem is not feasible for online solution; therefore, the use of surrogate modelling methods becomes necessary \cite{cheng_torchda_2025}, either with linear dimensionality reduction methods \cite{rozza_model_2020} or Neural Networks \cite{goodfellow_deep_2016}. For several applications, the former is a more reliable solution because of their higher interpretability of the basis functions, the less requirements for the amount of data during the training process and less computational costs. These methods allow for representing the system into a different coordinate system, called \textbf{latent space}, in which the DA can take place with intrinsically lower computational costs. This framework will be called, throughout the thesis, Data-Driven Reduced Order Modelling (DDROM) \cite{riva_multi-physics_2024, cammi_data-driven_2024, pyforce2024}.
+Due to the computational costs associated to the solution of this optimisation problem, especially caused by the multiple evaluations of the background model, meaning several solution of non-linear PDEs. This is one of the main reasons that the optimisation problem is not feasible for online solution; therefore, the use of surrogate modelling methods becomes necessary \cite{cheng_torchda_2025}, either with linear dimensionality reduction methods \cite{rozza_model_2020} or Neural Networks \cite{goodfellow_deep_2016}. For several applications, the former is a more reliable solution because of their higher interpretability of the basis functions, the less requirements for the amount of data during the training process and less computational costs. These methods allow for representing the system into a different coordinate system, called \textbf{latent/reduced space}, in which the DA can take place with intrinsically lower computational costs. This framework will be called, throughout the thesis, Data-Driven Reduced Order Modelling (DDROM) \cite{riva_multi-physics_2024, cammi_data-driven_2024, pyforce2024}.
 
 \begin{figure}[htbp]
     \centering
@@ -454,7 +454,7 @@ The greedy algorithm requires as input a set of training snapshots, coming from 
 
 The first generating snapshot for the first magic function is selected among the training set as follows
 \begin{equation}
-    u^{(1)} = \argmax\limits_{u_i \mbox{ for }\boldsymbol{\mu}_i\in\Xi_{\text{train}}} \norma{u_i(\vec{x})}_{{L}^2(\Omega)}
+    u^{(1)} = \argmax\limits_{u_i \text{ for }\boldsymbol{\mu}_i\in\Xi_{\text{train}}} \norma{u_i(\vec{x})}_{{L}^2(\Omega)}
 \end{equation}
 and the first magic sensor is the one that maximises the first generating function with the highest energy norm
 \begin{equation}
@@ -731,11 +731,11 @@ with $m,m'=1,\dots M$ and $n=1,\dots, N$. The overall online procedure is summar
 	\label{Algo: PBDW-Online}
 \end{algorithm}
 
-\section{\textit{pyforce}: open-source Python package}
+\section{\texttt{pyforce}: open-source Python package}
 
 Within this thesis work, the \textit{pyforce} package has been developed \cite{pyforce2024}, standing for Python Framework for data-driven model Order Reduction of multi-physiCs problEms. The techniques described before have been implemented upon the dolfinx package (currently v0.6.0) \cite{baratta_dolfinx_2023, alnaes_unified_2014, scroggs_basix_2022, scroggs_construction_2022}, part of the \href{https://fenicsproject.org/}{FEniCSx project}, to handle mesh generation, integral calculation and functions storage.  This package is aimed to be a valuable tool for other researchers, engineers, and data scientists working in various fields, not only restricted to the nuclear engineering world. The package is openly available on \href{https://github.com/ERMETE-Lab/ROSE-pyforce}{ROSE-pyforce} under the MIT license, including supporting tutorials explaing how the package can be use within this framework.
 
-The package pyforce comprises 3 subpackages: \textit{offline}, \textit{online} and \textit{tools}. The first two collect the main functionalities, in particular the different DDROM techniques; whereas, the last includes importing and storing functions (from dolfinx directly or mapping from OpenFOAM), some back-end classes for the snapshots and the calculation of integrals/norms.
+The package pyforce comprises 3 subpackages: \textit{offline}, \textit{online} and \textit{tools}. The first two collect the main functionalities for the different DDROM techniques; whereas, the last one includes importing and storing functions (from dolfinx directly or mapping from OpenFOAM), some back-end classes for the snapshots and the calculation of integrals/norms.
 
 Open-source software plays a crucial role in advancing scientific research by fostering transparency, and reproducibility. By making computational tools publicly available, researchers can validate results, build upon existing work, and accelerate innovation across disciplines \cite{hoffman_oss2024}. In particular, the open-source nature of \textit{pyforce} aligns with the principles of open science, enabling a broader scientific community to access, modify, and contribute to its development. The package has been designed to be user-friendly and accessible, with a focus on providing clear documentation and examples.
 

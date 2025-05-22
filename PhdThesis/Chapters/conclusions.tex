@@ -1,4 +1,15 @@
 \chapter{Conclusions and future developments}\label{cha: conclusions}
 
-\lipsum[1]
-\lipsum[2]
+This PhD thesis work investigates different data-driven reduced order modelling methodologies for the analysis of reactor dynamics and their monitoring and control. These approaches are designed to combine together the background information of mathematical models and the sparse information of measurements, in order to ensure a quick, efficient and accurate estimation of the state of the reactor. This work spans different data-driven techniques, both falling into the classical ROM world, descending directly from the numerical mathematics world, and or ML framework, due to the huge interest in the use of these methods in engineering. In this context, this thesis wants to investigate both theoretical aspects and practical problems arising from the application of such methods to real systems; in addition, focuses on code implementation and on the development of open-source routines and packages to have them published, openly available,
+within the laboratory organisation \href{https://github.com/ERMETE-Lab}{github.com/ERMETE-Lab}.\\
+Overall, this PhD thesis work aims at providing a comprehensive framework for state estimation of quantities of interest in nuclear reactors, with a focus on dealing with engineering problems arising from the community.
+
+The state estimation task, which is the main focus of the work, poses different challenges when dealing with real systems:
+\begin{enumerate}
+    \item the online procedure must be efficient and cheap, ensuring an execution even on small devices without the need of powerful machines;
+    \item the search for an optimal selection of the sensor positions to extract as much information as possible from the physical system;
+    \item the reconstruction of unobservable quantities, of which measurements are not possible;
+    \item the correction of mathematical models through local observations/measurements.
+\end{enumerate}
+
+Each of these have been investigated in this thesis work, by analysing suitable data-driven methodologies able to tackle them.

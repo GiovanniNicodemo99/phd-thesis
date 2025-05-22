@@ -1,6 +1,6 @@
 \chapter{State Reconstruction with SHRED} \label{cha: shred-uq}
 
-\chapabstract{ Lorem Ipsum }
+\chapabstract{The recent developments in data-driven methods have paved the way for new methodologies to provide accurate spatial and temporal state reconstruction of engineering systems under any operating conditions. This chapter leverages the novel Shallow Recurrent Decoder architecture to infer the entire state vector of a TRIGA Mark II reactor, a circulating fuel reactor and a real thermal-hydraulic experimental facility: in particular, the chapter presents an overview of possible innovative sensing strategies in nuclear reactors, including constrained sensors alone, in-core sensing measuring a quantity of interest or mobile probes advected by the flow. The accurate reconstruction of every characteristic field in real-time makes this approach suitable for monitoring and control purposes in the framework of reactor digital twins.}
 
 \mbox{}
 \vfill
@@ -170,12 +170,12 @@ Several fields describe the neutron economy and the thermal-hydraulics of the sy
 
 Since in real engineering systems, it is not always possible to have access to all quantities of interest \cite{gong_data-enabled_2022, introini_non-intrusive_2023, argaud_sensor_2018}, the SHRED architecture will be used to reconstruct both observable and unobservable quantities starting from the measurements of only one field or the trajectories of particles advected by the fuel in the core or a combination of the two; this is made possible because the MSFR (and more in general, nuclear reactors) is a strongly coupled system, where each field carries some information about the other quantities \cite{introini_non-intrusive_2023}. As already mentioned, this work aims at proposing advanced sensing strategies for the MSFR, thus three different sensing strategies will be considered to reconstruct the entire state space $\mathcal{V}$:
 \begin{enumerate}
-  \item \textbf{Out-of-core sensors}: the sensors are placed in the reflector region, outside the core, and they measure the fast flux $\phi_1$ (the only observable field). Measuring other fields, reflecting the actual availability of sensors, will be investigated in future works, however, measured fields are typically quantities easy to obtain, like fluxes or temperature. It is much harder to have access to quantities like the velocity field. 
-  \item \textbf{Mobile sensors}: the first group of precursors is measured along the trajectory of a particle advected by the flow. Both the concentration of the precursors and the trajectory represent the measurements in this case.
-  \item \textbf{Mobile probes}: inert particles within the liquid core are tracked and only their positions is collected over time.
+  \item \textbf{Out-of-core sensors}: sensors are placed in the reflector region, outside the core, and they measure the fast flux $\phi_1$ (the only observable field). The possibility of measuring different fields as well, reflecting the actual availability of sensors, will be investigated in future works; as a rule of thumb, measured fields are typically quantities easy to obtain, like fluxes or temperature. It is much harder to have access to quantities like the velocity field. 
+  \item \textbf{Mobile sensors}: the first group of precursors is measured along the trajectory of a particle advected by the flow. Both the concentration of the precursors and the trajectory represent the measurements in this case: this case simulated the possibility to track the emission of a particular radionuclide within the core.
+  \item \textbf{Mobile probes}: inert particles within the liquid core are tracked, and only their positions are collected over time (akin to a buoy).
 \end{enumerate}
 
-Especially for fixed sensors, the fact that SHRED is agnostic to sensor positions \cite{williams_sensing_2023, kutz_shallow_2024, riva2024robuststateestimationpartial} allows for placing sensors in the available regions of the nuclear reactor without losing performance, which is generally not true for other methods like the the Generalised Empirical Interpolation Method \cite{argaud_sensor_2018, cammi_data-driven_2024}.
+Especially for fixed sensors, the fact that SHRED is agnostic to sensor positions \cite{williams_sensing_2023, kutz_shallow_2024, riva2024robuststateestimationpartial} allows for placing sensors in the available regions of the nuclear reactor without losing performance, which is generally not true for other methods like the the Generalised Empirical Interpolation Method \cite{argaud_sensor_2018, cammi_data-driven_2024}, in which there is a deterioration of the \textit{a-priori} error estimation due to the constraints on the sensor positions \cite{maday_convergence_2016}.
 
 \begin{figure}[htbp]
     \centering
@@ -184,7 +184,7 @@ Especially for fixed sensors, the fact that SHRED is agnostic to sensor position
     \label{fig: chap07-msfr-probe-traj}
 \end{figure}
 
-Figure \ref{fig: chap07-msfr-probe-traj} shows the trajectories of 4 probes inside the liquid core starting from the bottom region of the domain, either in the central region or in the downcomer; it can be observed an important issue that can actually occur when dealing with particles, that is the deposition on the boundary \cite{DIRONCO2022111739} (as for particle 1 in this case). This fact may affect the performance of SHRED because the signal for the this particle will be constant in time, after a certain point.
+Figure \ref{fig: chap07-msfr-probe-traj} shows the trajectories of 3 probes inside the liquid core starting from the bottom region of the core domain, in the central region; from these trajectories, an important issue related to mobile probes arises, that is, the deposition on the boundary of the tracked particle \cite{DIRONCO2022111739} (as for particle 1 in this case). This fact may affect the performance of SHRED because the signal for this particle will be constant after a certain time instant: nevertheless, the ensemble strategy could help in identifying these particles ensuring, up to a certain point, some self-correction capabilities. More developments on this task are foreseen in future works.
 
 As briefly mentioned, the particles for the last two cases will be considered point-wise and they are purely advected by the flow velocity $\vec{u}$, without any decay or interaction with the other fields. A Lagrangian particle tracking approach \cite{versteeg_introduction_2007} is used to track the position of the particles: let $\vec{s}(t)\in\mathbb{R}^2$ be the position of a particle at time $t$, the equation of motion is given by
 \begin{equation}
@@ -199,6 +199,8 @@ To summarise, the dataset adopted for this work consists of $N_p=21$ simulations
 \end{equation}
 then, the randomised SVD is applied on the stacked matrix $\mathbb{X}_\psi = \left[\mathbb{X}_\psi^{\boldsymbol{\mu}_1}|\mathbb{X}_\psi^{\boldsymbol{\mu}_2}| \dots | \mathbb{X}_\psi^{\boldsymbol{\mu}_{N_p}}\right]$, retrieving a reduced representation of each field in terms of the first $r$ principal components. By looking at the decay of the singular values \cite{rozza_model_2020}, $r$ is taken to be 10 for all the fields, ensuring that at least 99\% of the total information is encoded into the basis functions.
 
+The decay of the singular values for velocity $\mathbf{u}$, temperature $T$ and fast flux $\phi_1$ and the contour plots of the first 4 modes are displayed in Figure \ref{fig: chap07-msfr-svd-modes}. Each singular value from the SVD denotes the amount of information contained in the associated spatial mode \cite{brunton_data-driven_2022}: a fast decay means that the majority of information is contained in the first few modes, which therefore contains the key spatial dynamics of the system. It is visible how the first mode is more dominant compared to the others, capturing the overall spatial dynamics of the data, whereas higher-order modes show lower and lower scales \cite{sirovich_turbulence_1987-1}. The singular values show an exponential decay, indicating how the first few modes embed the most important spatial features of the starting dataset and, overall, that the problem is indeed reducible.
+
 \begin{figure}[htbp]
     \centering
     \includegraphics[width=1\linewidth]{Pictures/Chap07_SHRED_StateEstimation/MSFR/SVD_modes.png}
@@ -206,10 +208,8 @@ then, the randomised SVD is applied on the stacked matrix $\mathbb{X}_\psi = \le
     \label{fig: chap07-msfr-svd-modes}
 \end{figure}
 
-The decay of the singular values for velocity $\mathbf{u}$, temperature $T$ and fast flux $\phi_1$ and the contour plots of the first 4 modes are displayed in Figure \ref{fig: chap07-msfr-svd-modes}. Each singular value from the SVD denotes the amount of retained information contained in the associated spatial mode \cite{brunton_data-driven_2022}: a fast decay means that the majority of information is contained in the first few modes, and therefore that these few modes contains the key spatial dynamics of the system. It is clearly visible how the first mode is more dominant with respect to the others, capturing the overall spatial dynamics of the data, whereas the others show lower and lower scales \cite{sirovich_turbulence_1987-1}. In fact, the singular values show an evident exponential decay, indicating how the first few modes embed the most important spatial features of the starting dataset.
-
-Focusing on the input of SHRED, the fixed sensors can be only placed in the reflector region (Figure \ref{fig: evol-geom}) and their only observable field is the fast flux $\phi_1$, the initial position for  mobile sensors has been chosen to be in the downcomer region (near the heat exchanger) and in addition to the position the concentration of the first group of precursors at the position $\vec{s}(t)$ can be measured; mobile probes can randomly start in the bottom region of the reactor to see how constraints on the initial position affects mobile sensing. For the out-core sensor case, the input dimension for SHRED is $s=3$, as only three sensors are placed to collect information on the fast flux; for a single SHRED architecture, the mobile sensors case follows a single particle tracking its position $\vec{s}(t)\in\mathbb{R}^2$ and measuring the concentration of the first group of precursors $c_1$, thus the input dimension of SHRED remains $s=3$; in the end, the last case with mobile probes, where only the positions of the particles is tracked, follows 3 particles for each SHRED model and the input dimension is $s=6$ (after some short hyperparameter tuning this solution has been proved to be the most effective, instead of following one or two particles at a time). \\
-Let $\vec{y}\in\mathbb{R}^s$ be the input vector for SHRED (the parameter has been omitted for the sake of simplicity), including either the local evaluation of the quantity of interest (either the fast flux or the precursor concentration)or the trajectory of the particle: the local evaluations of either the fast flux or precursors have been synthetically generated from the OpenFOAM data, assuming the sensor to be point-wise (an extension to local averages can be found in \cite{argaud_sensor_2018, cammi_data-driven_2024, riva2024robuststateestimationpartial}), which can be polluted with Gaussian noise $\epsilon\sim \mathcal{N}(0,\sigma^2)$. The measure associated to the generic field $\psi$ (normalised) for the sensor in position $\vec{s}_k(t)$ (either fixed or mobile) is defined as 
+Focusing on the input of SHRED, the fixed sensors can be placed only in the reflector region (Figure \ref{fig: evol-geom}) and their only observable field is the fast flux $\phi_1$; the initial position for mobile sensors has been chosen to be in the downcomer region (near the heat exchanger) and in addition to the position the concentration of the first group of precursors at the position $\vec{s}(t)$ can be measured; mobile probes can randomly start in the bottom region of the reactor to see how constraints on the initial position affects mobile sensing: in the current design, helium bubbles will be injected from the bottom right corner of the core, for fission product removal and potentially reactivity control, thus the selection of this region for the possible starting position of sensors/probes. For the out-core sensor case, the input dimension for SHRED is $s=3$; for a single SHRED architecture, the mobile sensor follows a single particle, tracking its position $\vec{s}(t)\in\mathbb{R}^2$ and measuring the concentration of the first group of precursors $c_1$, thus the input dimension of SHRED remains $s=3$; for the case with mobile probes, where only the positions of the particles is tracked, three probes, each following one particle, are considered, thus having an input dimension of $s=6$ (this solution, instead of following one or two particles at a time, has been proved to be the most effective according to the numerical experience of the authors).  \\
+Let $\vec{y}\in\mathbb{R}^s$ be the input vector for SHRED (the parameter has been omitted for the sake of notation simplicity), including either the local evaluation of the quantity of interest (the fast flux or the precursor concentration) or the trajectory of the particle: the local evaluations of either the fast flux or precursors have been synthetically generated from the OpenFOAM data, assuming the sensor to be point-wise (an extension to local averages can be found in \cite{argaud_sensor_2018, cammi_data-driven_2024, riva2024robuststateestimationpartial}), and polluted with Gaussian noise $\epsilon\sim \mathcal{N}(0,\sigma^2)$. The measure associated to the generic field $\psi$ (normalised) for the sensor in position $\vec{s}_k(t)$ (either fixed or mobile) is defined as 
 \begin{equation}
     y_k^{\psi}(\cdot) = (1+\epsilon)\cdot  \int_\Omega \tilde{\psi}(\vec{x}; \cdot) \cdot \delta (\vec{x} - \vec{s}_k(t))\, d\vec{x}
     \label{eqn: chap07-msfr-sens-def}
@@ -226,13 +226,40 @@ In the end, for the mobile probe case, the input vector is given by the position
 \begin{equation}
     \vec{y} = \left[ s_{x,1}(t), s_{y,1}(t), s_{x,2}(t), s_{y,2}(t), s_{x,3}(t), s_{y,3}(t)\right] \in \mathbb{R}^6
 \end{equation} 
-Previous analyses on noisy data have shown that SHRED is robust against random noise, particularly when used in ensemble mode \cite{riva2024robuststateestimationpartial, shredrom} (Section \ref{sec: chap06-shred-flowcyl}. Since the SHRED architecture is quick to train \cite{williams_sensing_2023} and it does not require powerful GPUs, to the point that even personal computers can be used to perform the training phase of the architecture, several SHRED models can be trained with different random selection of sensors, such that different outputs, i.e. different predictions of the reduced state space vector $\vec{v}$, can be produced. From these, the sample mean and the associated standard deviation can be obtained (see Section \ref{sec: shred-ensemble}). 
 
-In terms of computational costs, each SHRED model takes about 15 minutes of wall-clock time for the training phase on a personal computer with Intel Core i7-9800X CPU whose clock speed is 3.80 GHz; to get a new output, the associated computational cost to obtain an estimation from a trained SHRED model is almost null.
+
+Previous analyses on noisy data have shown that SHRED is robust against random noise, particularly when used in ensemble mode \cite{riva2024robuststateestimationpartial, shredrom}  (Section \ref{sec: chap06-shred-flowcyl}). Since the SHRED architecture is quick to train \cite{williams_sensing_2023} and it does not require powerful GPUs, to the point that even personal computers can be used to perform the training phase, several SHRED models can be trained with different random positioned sensors to produce different outputs, i.e. different predictions of the reduced state space vector $\vec{v}$. From these, the sample mean and the associated standard deviation can be obtained (see Section \ref{sec: shred-ensemble}). 
+
+In terms of computational costs, each SHRED model takes about 15 minutes of wall-clock time for the training phase on a personal computer with Intel Core i7-9800X CPU, whose clock speed is 3.80 GHz; to get a new output, the associated computational cost to obtain an estimation from a trained SHRED model is on the order of seconds.
 
 \subsection{State Estimation in parametric accidental scenarios from out-core sensors}
 
-In this first subsection, the reconstruction of the full state space from fixed out-core sensors is considered, measuring the fast flux, being the simplest solution to be implemented in a nuclear reactor, following the work from the authors in \cite{riva_stefano_neutron_2024, cammi_data-driven_2024}. At first, the latent dynamics spanned by the reduced coefficients $\vec{v}$ is plotted for the test parameters over time, then, the prediction given by SHRED is projected back in the full space and is compared with the high-fidelity solution of the OpenFOAM model. For this specific case, the input vector $\vec{y}$ is polluted by random noise with standard deviation $\sigma=0.01$. Moreover, for this case $L=10$ different sensors configurations have been used: the positions are displayed in Figure \ref{fig: chap07-outcoresensors-shred}; the sensors have been randomly placed to show the reliability of the SHRED architecture and its capability to provide an accurate state estimation of the whole state space, even when measurements are randomly picked in the domain \cite{riva2024robuststateestimationpartial}.
+In this first subsection, the reconstruction of the full state space from fixed out-core sensors, measuring the fast flux, is considered, following the work from the authors in \cite{riva_stefano_neutron_2024, cammi_data-driven_2024}. At first, the latent dynamics spanned by the reduced coefficients $\vec{v}$ are plotted for the test parameters over time; then, the prediction given by SHRED is projected back to the full space and compared with the high-fidelity solution of the OpenFOAM model. For this case, the input vector $\vec{y}$ is polluted by random noise with standard deviation $\sigma=0.01$ as in \cite{riva2024robuststateestimationpartial}: preliminary investigations on the effect of noise have been performed showing that adopting the ensemble mode the state can be accurately reconstructed, a more accurate analysis will be done in the future. Moreover, $L=10$ different sensor configurations have been used: the number of SHRED models $L$ adopted can be actually quite low and it generally depends on the number of sensors available, in this work $L$ has been taken equal to 10 following a sensitivity analysis on the uncertainties and theoretical calculations on the variance of the mean estimator (see Section \ref{sec: shred-ensemble}).
+
+\begin{table}[htbp]
+\centering
+\begin{tabular}{c|c|c}
+\toprule
+\textbf{\# Config.} & \textbf{Std. Dev. $\xi_L$} & \textbf{Norm. Std. Dev. $\xi_L/\xi_L^{\mathrm{max}}$} \\
+\midrule
+2  & 0.0133 & 0.7790 \\
+4  & 0.0093 & 0.5424 \\
+6  & 0.0073 & 0.4253 \\
+8  & 0.0079 & 0.4604 \\
+10 & 0.0069 & 0.4060 \\
+12 & 0.0070 & 0.4081 \\
+14 & 0.0065 & 0.3818 \\
+15 & 0.0067 & 0.3941 \\
+20 & 0.0063 & 0.3709 \\
+25 & 0.0058 & 0.3394 \\
+30 & 0.0053 & 0.3109 \\
+\bottomrule
+\end{tabular}
+\caption{Standard deviation and normalized standard deviation of $\xi_L$ for selected numbers of configurations.}
+\label{tab: chap07-msfrsensitivity-ensemble}
+\end{table}
+
+As said, SHRED is used in ensemble mode, thus $L$ different models has been trained. The output of each model is used to get a mean and standard deviation of the prediction. Let $\xi_L$ be standard deviation of the mean estimator, from Eqn. \eqref{eqn: chap06-ensemble-std} (averaged with respect to parameters/time and size of the output of SHRED, i.e. reduced space), Table \ref{tab: chap07-msfrsensitivity-ensemble} reports the results of a sensitivity analysis on the number of SHRED models $L$: it is important to notice that for $L>10$, the value of $\xi_{L}$ decreases less from $0.007$, whereas with respect to the worst case ($L=2$) the decrease is less dominant. This means that after 10 models there is not significant improvement in the estimation of the uncertainty, making a good value for this problem.
 
 \begin{figure}[htbp]
     \centering
@@ -250,15 +277,19 @@ In this first subsection, the reconstruction of the full state space from fixed 
     \label{fig: chap07-msfr-latent-dyn}
 \end{figure}
 
-At first, the performance of SHRED for the state estimation during parametric accidental scenarios in the MSFR is assessed by comparing the output of SHRED, the latent representation, with the test dataset. Once the architectures have been trained, the output is compared with the test dataset obtaining a average (with respect to time and parameters) relative error (in Euclidian norm) of 4.6\%, highlighting how the SHRED architecture is able to overall reconstruct the latent space. More specifically, Figure \ref{fig: chap07-msfr-latent-dyn} shows the reduced state space vector $\vec{v}$ of the modal SVD coefficients for the test parameters, normalised to $[0,1]$, for the velocity $\vec{u}$, the temperature $T$, the fast-flux $\phi_1$, the first group of precursors $c_1$ and the turbulent kinetic energy $\kappa$. There is a very good agreement between the dashed curves representing the SHRED mean prediction and the ground truth from the starting dataset, especially for the lower ranks which are the ones retaining most of the information content \cite{rozza_model_2020}. The SHRED architecture is able to map the trajectories of the sensor measurements almost correctly to the latent dynamics, thus retrieving the actual dynamics. Moreover, the advantage of fast training of different models allows for a more robust prediction, as it allows retrieving an uncertainty band, making the state estimation more reliable \cite{riva2024robuststateestimationpartial}.
+At first, the performance of SHRED for the state estimation during parametric accidental scenarios in the MSFR is assessed. Once all $L=10$ architectures have been trained, the output is compared with the full-order test dataset. Given $\hat{\mathbb{V}}^{\boldsymbol{\mu}_i}_L$ the ensembled SHRED prediction and $\mathbb{V}^{\boldsymbol{\mu}_i}$ be the associated truth (the reduced/latent dynamics) for test parameter $\boldsymbol{\mu}_i$, recalling that the rows represents the reduced coefficients and the columns the time instances. The overall SHRED test error on the output is defined as
+\begin{equation}
+    e = \frac{1}{N_s^{test}}\sum_{n=1}^{N_s^{test}}\left( \frac{1}{N_t}\sum_{j=1}^{N_t}\frac{\norma{\hat{\mathbb{V}}^{\boldsymbol{\mu}_n}_{L,j}- \mathbb{V}^{\boldsymbol{\mu}_n}_j}_2}{\norma{\mathbb{V}^{\boldsymbol{\mu}_n}_j}_2}\right)
+\end{equation}
+with the subscript $j$ indicating the correspondent column of the matrices. This is an average (to time and parameters) relative error (in Euclidean norm) measuring the overall performance of SHRED: for trained architecture a value of 4.6\% is obtained, highlighting how the SHRED architecture can reconstruct the overall latent space. More specifically, Figure \ref{fig: chap07-msfr-latent-dyn} shows the reduced state space vector $\vec{v}$ of the modal SVD coefficients for the test parameters, normalised to $[0,1]$, for the velocity $\vec{u}$, the temperature $T$, the fast-flux $\phi_1$, the first group of precursors $c_1$ and the turbulent kinetic energy $\kappa$. There is an excellent agreement between the dashed curves representing the SHRED mean prediction and the ground truth from the starting dataset, especially for the lower ranks, which are the ones retaining most of the information content \cite{rozza_model_2020}. The SHRED architecture can map the trajectories of the sensor measurements almost correctly to the latent dynamics, thus retrieving the actual dynamics. Moreover, the advantage of fast training of different models allows for a more robust prediction, as it allows retrieving an uncertainty band, making the state estimation more reliable \cite{riva2024robuststateestimationpartial}.
 
 \subsubsection{Decoding to the high-dimensional space}
 
-Once the latent dynamics have been predicted by the SHRED architecture, it is possible to project the output of SHRED back to the high-dimensional space, using the SVD modes associated with each field. The results can be compared with the actual solution of the PDEs to assess if the accuracy is maintained at the full-order level. In particular, the average relative error $\varepsilon_2^\psi$ defined as
+Once the latent dynamics have been predicted by the SHRED architecture, it is possible to project the output of SHRED back to the high-dimensional space, using the SVD modes associated with each field. The results can be compared with the actual solution of the PDEs to assess if the accuracy is maintained at the full-order level. In particular, the average relative error $\varepsilon_2^\psi$ is defined as
 \begin{equation}
     \varepsilon_2^{\psi} = \frac{1}{N_s^{test}}\sum_{n=1}^{N_s^{test}}\left( \frac{1}{N_t}\sum_{j=1}^{N_t}\frac{\norma{\vec{x}_{\psi,j}^{\boldsymbol{\mu}_n} - \hat{\vec{x}}_{\psi,j}^{\boldsymbol{\mu}_n}}_2}{\norma{\vec{x}_{\psi,j}^{\boldsymbol{\mu}_n}}_2}\right)
 \end{equation}
-in which $\vec{x}_{\psi,j}^{\boldsymbol{\mu}_n}\in\mathbb{R}^{\mathcal{N}_h}$ represent the true state vector for the generic field $\psi$ at time $t_j$ for operating condition/parameter $\boldsymbol{\mu}_n$ and $\hat{\vec{x}}_{\psi,j}^{\boldsymbol{\mu}_n}$ is the correspondent SHRED prediction (averaged with respect to the configurations, see Section \ref{sec: shred-ensemble}).
+in which $\vec{x}_{\psi,j}^{\boldsymbol{\mu}_n}\in\mathbb{R}^{\mathcal{N}_h}$ represents the true state vector for the generic field $\psi$ at time $t_j$ for the operating condition/parameter $\boldsymbol{\mu}_n$ and $\hat{\vec{x}}_{\psi,j}^{\boldsymbol{\mu}_n}$ is the correspondent SHRED prediction (averaged with respect to the configurations, see Section \ref{sec: shred-ensemble}).
 
 \begin{figure}[htbp]
     \centering
@@ -275,8 +306,7 @@ in which $\vec{x}_{\psi,j}^{\boldsymbol{\mu}_n}\in\mathbb{R}^{\mathcal{N}_h}$ re
     \label{fig: chap07-msfr-outcore-qoi-dynamics}
 \end{figure}
 
-
-For this specific problem, the most difficult fields to reconstruct are the precursor concentrations and the turbulent quantities, whereas pretty good accuracy is obtained for temperature, power density, velocity and neutron fluxes, which are the quantities typically monitored in nuclear reactors to ensure the overall safety of the system (Figure \ref{fig: chap07-msfr-outcore-errors}); nevertheless, over the test set the error is always below 2\% for all the fields. Figure \ref{fig: chap07-msfr-outcore-qoi-dynamics} shows instead the dynamics of the spatial average of temperature, total flux (directly connected to the power density), the first group of precursors and turbulent kinetic energy: the accuracy of the SHRED prediction is extremely close to the full-order value, showing that this architecture is well suited for online monitoring.
+For this specific problem, the most difficult fields to reconstruct are the precursor concentrations and the turbulent quantities, whereas pretty good accuracy is obtained for temperature, power density, velocity and neutron fluxes: this is probably due to slower decay of the SVD singular values, which can be observed in the complementary Github repository, which are the quantities typically monitored in nuclear reactors to ensure the overall safety of the system (Figure \ref{fig: chap07-msfr-outcore-errors}); nevertheless, over the test set the error is always below 2\% for all the fields. Figure \ref{fig: chap07-msfr-outcore-qoi-dynamics} shows instead the dynamics of the spatial average of temperature, total flux (directly connected to the power density), the first group of precursors and turbulent kinetic energy: the accuracy of the SHRED prediction is extremely close to the full-order value, showing that this architecture is well suited for online monitoring.
 
 \begin{figure}[htbp]
     \centering
@@ -295,12 +325,80 @@ For this specific problem, the most difficult fields to reconstruct are the prec
 
 
 In the end, the SHRED architecture can reliably produce state estimation of the quantities of interest over the whole domain, which is one of the main advantages, along with their low computational cost, of ROM approaches compared to integral approaches. Figure \ref{fig: chap07-msfr-outcore-contours} shows some contour plots of the SHRED prediction at the last time step for the test parameter $\tau^\star = 4.6$ s for the velocity, the temperature and the fast flux and their standard deviation.
-
-The SHRED model can provide a correct state estimation of both the observable field $\phi_1$ and the unobservable ones, such as temperature $T$ and velocity $\vec{u}$. In particular, the chosen rank of the SVD includes sufficient information to obtain a reliable local state estimation and to predict even some low-scale features, especially for the velocity field: in fact, the remaining part of the recirculation region, near the bottom left corner of the blanket, is seen by the SHRED, even though the smallest scales are discarded by the SVD compression. Training more SHRED architectures also allows to graph the standard deviation of all quantities of interest, highlighting the regions where the uncertainty is higher (and therefore the SHRED reconstruction is poorer). Overall, the SHRED has been proven to be a strong and reliable tool in the state reconstruction problem of quantities of interest (both observable and unobservable) during parametric accidental scenarios. Some videos of the whole transient can be found at this \href{youtube.com/playlist?list=PLSH6dleR9E1Aww0GthCYxVyl7N-VthIJx}{YouTube Playlist}.
+The SHRED model can provide a correct state estimation of the observable field $\phi_1$ and the unobservable ones, such as temperature $T$ and velocity $\vec{u}$. In particular, the chosen rank of the SVD includes sufficient information to obtain a reliable local state estimation and to predict even some low-scale features of the SVD compression, especially for the velocity field: in fact, the remaining part of the recirculation region, near the bottom left corner of the blanket, is seen by the SHRED. If lower scale structures are present, which can play a significant role in highly turbulent flows (modelled with large eddy simulations), these can be estimated by increasing the rank to include low scales features, or adopting some non-linear compression techniques as in \cite{Eiximeno2024}. Training more SHRED architectures also allows visually reporting the standard deviation of all quantities of interest, highlighting the regions where the uncertainty is higher (and therefore the SHRED reconstruction is poorer). Future works will focus on leveraging the SHRED results to develop greedy-like sensor positioning techniques. Overall, the SHRED has been proven to be a strong and reliable tool in the state reconstruction problem of quantities of interest (both observable and unobservable) during parametric accidental scenarios. Some videos of the whole transient can be found at this \href{youtube.com/playlist?list=PLSH6dleR9E1Aww0GthCYxVyl7N-VthIJx}{YouTube Playlist}.
 
 \subsection{State Estimation in parametric accidental scenarios from mobile sensors}
+In this section, the reconstruction capabilities of SHRED when measurements are taken from mobile sensors and probes, following their definition from Section \ref{sec: chap07-msfr-shred}, are going to be discussed and compared with the fixed out-of-core sensors strategy presented before. In this work, the mobile sensors/probes strategy is investigated from a numerical point of view, without entering into the details on how to design suitable sensors that can address this task. If suitable and well-performing, future research will focus on the practical application of these sensing strategies.
 
-TO BE ADDED FROM PARAMETRIC MSFR ARTICLE (under revision)
+\begin{table}[htbp]
+    \centering
+    \renewcommand{\arraystretch}{1.2}
+    \begin{tabular}{|c|ccc|}
+        \specialrule{1.2pt}{0pt}{0pt}  
+        \multicolumn{4}{|c|}{\textbf{Average Relative Error} $\varepsilon_2$} \\
+        \specialrule{1.2pt}{0pt}{0pt}  
+        Field & Out-Core & Mobile Sensors & Mobile Probes \\
+        \specialrule{1.2pt}{0pt}{0pt}  
+        $\mathbf{u}$ & \cellcolor{green!20} 0.001558 & 0.003515 & \cellcolor{red!20} 0.004102 \\
+        $T$ & \cellcolor{green!20} 0.013003 & 0.017279 & \cellcolor{red!20} 0.020116 \\
+        $\Phi$ & \cellcolor{green!20} 0.004057 & 0.023735 & \cellcolor{red!20} 0.039459 \\
+        $\phi_1$ & \cellcolor{green!20} 0.004025 & 0.023763 & \cellcolor{red!20} 0.039601 \\
+        $\phi_2$ & \cellcolor{green!20} 0.004032 & 0.023687 & \cellcolor{red!20} 0.039527 \\
+        $\phi_3$ & \cellcolor{green!20} 0.004036 & 0.023771 & \cellcolor{red!20} 0.039503 \\
+        $\phi_4$ & \cellcolor{green!20} 0.004044 & 0.023745 & \cellcolor{red!20} 0.039651 \\
+        $\phi_5$ & \cellcolor{green!20} 0.004035 & 0.023753 & \cellcolor{red!20} 0.039464 \\
+        $\phi_6$ & \cellcolor{green!20} 0.004078 & 0.023785 & \cellcolor{red!20} 0.039595 \\
+        $c_1$ & \cellcolor{green!20} 0.018081 & 0.022004 & \cellcolor{red!20} 0.057373 \\
+        $c_2$ & \cellcolor{green!20} 0.023064 & 0.032723 & \cellcolor{red!20} 0.078103 \\
+        $c_3$ & \cellcolor{green!20} 0.022638 & 0.032848 & \cellcolor{red!20} 0.074036 \\
+        $c_4$ & \cellcolor{green!20} 0.017847 & 0.028164 & \cellcolor{red!20} 0.058571 \\
+        $c_5$ & \cellcolor{green!20} 0.012552 & 0.023663 & \cellcolor{red!20} 0.047684 \\
+        $c_6$ & \cellcolor{green!20} 0.012538 & 0.023689 & \cellcolor{red!20} 0.047703 \\
+        $c_7$ & \cellcolor{green!20} 0.005338 & 0.022993 & \cellcolor{red!20} 0.039377 \\
+        $c_8$ & \cellcolor{green!20} 0.004655 & 0.023984 & \cellcolor{red!20} 0.039761 \\
+        $p$ &\cellcolor{green!20} 0.000882 &  0.002337 & \cellcolor{red!20} 0.002799 \\
+        $p_{\text{rgh}}$ & \cellcolor{green!20} 0.006197 & 0.020865 & \cellcolor{red!20} 0.023499 \\
+        $\kappa$ & \cellcolor{green!20} 0.024885 & \cellcolor{red!20} 0.121615 & 0.110423 \\
+        $\nu_t$ & \cellcolor{green!20} 0.020472 & 0.043081 & \cellcolor{red!20} 0.051927 \\
+        $q'''$ & \cellcolor{green!20} 0.004104 & 0.023765 & \cellcolor{red!20} 0.039917 \\
+        \specialrule{1.2pt}{0pt}{0pt}  
+    \end{tabular}
+    \caption{Comparison of the relative error $\varepsilon_2$ for each field in the state vector $\mathcal{V}$, for the different sensing strategies (out-core, mobile sensors and mobile probes). The green colouring indicates the lowest relative error for that field, whereas the red one the highest. It is clear that measurements of the flux from the solid reflector region is by far the best option in this context, with respect to use in-core mobile sensors/probes.}
+    \label{tab: chap07-msfr-errors-sens-strategies}
+\end{table}
+
+For each SHRED configuration, the mobile sensor follows 1 "particle", from which the position and the value of the first group of precursors concentration along the trajectory are collected as time-series measurements; for the mobile probe case, each configuration track 3 particles and their positions represents the measures acting as input for SHRED. Table \ref{tab: chap07-msfr-errors-sens-strategies} shows the relative error $\varepsilon_2^\psi$ on the test set for every field in the state space $\mathcal{V}$ for the three different strategies. The best option is measuring the flux in the out-core reflector region, instead of using in-core mobile probes: the main reason to this behaviour may be due to the fact the positions of the sensors may overlap with previous time history, not allowing SHRED to properly distinguish between two different states; on the other hand, the fast flux has a monotonic exponential decay in this accidental scenario, thus avoiding the problem of bifurcation, hence showing a unique dynamical evolution which helps in the learning process of SHRED.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.85\linewidth]{Pictures/Chap07_SHRED_StateEstimation/MSFR/MobileComparison/comparison_averages.pdf}
+    \caption{Comparison of the full-order and the SHRED prediction (mean) for the spatial average quantities of $T, \phi_1, c_1$ for the different sensing strategies at $\tau^\star=4.6 $ s.}
+    \label{fig: chap07-msfr-averages-mobile-dynamics}
+\end{figure}
+
+
+This behaviour can be further observed in Figure \ref{fig: chap07-msfr-averages-mobile-dynamics}: the average value (in space) of the temperature, fast flux and first group of precursors are plotted against time for the test parameter $\tau^\star=4.6$ seconds. The out-core sensing strategy follows almost perfectly the dynamics of the average fields; on the other hand, the mobile sensors and probes strategies suffer a bit, especially from time $t>12$ seconds: in particular, the latter becomes inaccurate at the end of the transient due to possible non-unique behaviour, i.e. same input can produce different outputs. Nevertheless, these sensing strategies still represent an interesting and novel option for in-core monitoring of nuclear reactors, because, supposing to be able to track the trajectory and the emission of a specific radionuclide or set of radionuclides, for example by counting the gamma ray emission from outside the primary loop, the reconstruction error is around 5-10\% as shown in Table \ref{tab: chap07-msfr-errors-sens-strategies}. Between the two mobile sensing strategies, having in the input vector for SHRED a direct measure of a quantity of interest is beneficial, especially in this "circular-system", where the particle can be in the same position at different times; the trajectory of the particle can be considered as an indirect measure of the velocity field. Moreover, as already said, particles can deposit at the boundary and get stuck, producing a constant and thus useless (for SHRED) signal.
+
+\begin{figure*}[tp]
+    \centering
+        \begin{overpic}[width=0.8\linewidth]{Pictures/Chap07_SHRED_StateEstimation/MSFR/MobileComparison/U/SHREDcomparison_time599}
+        \put(-4,32){(a)}   
+        \end{overpic}
+        \begin{overpic}[width=0.8\linewidth]{Pictures/Chap07_SHRED_StateEstimation/MSFR/MobileComparison/T/SHREDcomparison_time599}
+        \put(-4,32){(b)} 
+        \end{overpic}\vspace{0.05cm}
+        \begin{overpic}[width=0.8\linewidth]{Pictures/Chap07_SHRED_StateEstimation/MSFR/MobileComparison/flux1/SHREDcomparison_time599}
+        \put(-4,32){(c)} 
+        \end{overpic}
+        \begin{overpic}[width=0.8\linewidth]{Pictures/Chap07_SHRED_StateEstimation/MSFR/MobileComparison/prec1/SHREDcomparison_time599}
+        \put(-4,32){(d)} 
+        \end{overpic}
+    \caption{Contour plots at the last time step for the test parameter $\tau^*$ = 4.60 s of the velocity $\vec{u}$ (a), the temperature $T$ (b) and the observed field $\phi_1$ (c). The different sensing strategies (out-core, mobile sensors and mobile probes) are compared and the prediction (mean) of the SHRED models is quite close to the ground truth, represented by the FOM: even though the mobile strategies show some more evident discrepancy, with respect to the out-core one.}
+    \label{fig: chap07-msfr-mobile-contours}
+\end{figure*}
+
+
+In the end, the reconstruction of the velocity, temperature and fast flux are compared to the ground-truth, i.e. the FOM, in Figure \ref{fig: chap07-msfr-mobile-contours} at the final time for the test parameter $\tau^\star=4.6$ s. The temperature is very well reconstructed by all the strategies, showing a quite good agreement with the FOM, whereas the velocity field and the precursors are not entirely accurately estimated by the mobile strategies: in fact, for the former there are some low scale structures that are not present in the FOM and for the latter the mobile probes overestimates a bit the average value, as already highlighted in Figure \ref{fig: chap07-msfr-averages-mobile-dynamics}.
 
 \section{Verification and Validation of SHRED on a DYNASTY experimental facility}\label{sec: chap07-dynasty-shred}
 

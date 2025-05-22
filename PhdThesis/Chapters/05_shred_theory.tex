@@ -225,12 +225,18 @@ Among these, the first point is particularly important in the nuclear engineerin
     \label{fig: chap06-ensemble-shred}
 \end{figure}
 
-The ensemble strategy for SHRED is depicted in Figure \ref{fig: chap06-ensemble-shred}: the sparse measurements are collected and lagged for each sensor configuration $(l)$, obtaining $\left[\vec{y}^{s,\boldsymbol{\mu}_i, (l)}_{k}, \dots , \vec{y}^{s,\boldsymbol{\mu}_i, (l)}_{k-L}\right]$ for $l=1, \dots, L$ and the SHRED models $f_D^{(l)}\left(f_R^{(l)}(\cdot)\right)$ are trained and they produce L outputs for the SVD coefficients $\mathbb{V}^{\boldsymbol{\mu}_i, (l)}$. The ensemble output is then computed as the average of the L outputs
+The ensemble strategy for SHRED is depicted in Figure \ref{fig: chap06-ensemble-shred}: the sparse measurements are collected and lagged for each sensor configuration $(l)$, obtaining $\left[\vec{y}^{s,\boldsymbol{\mu}_i, (l)}_{k}, \dots , \vec{y}^{s,\boldsymbol{\mu}_i, (l)}_{k-L}\right]$ for $l=1, \dots, L$ and the SHRED models $f_D^{(l)}\left(f_R^{(l)}(\cdot)\right)$ are trained and they produce L outputs for the SVD coefficients $\mathbb{V}^{\boldsymbol{\mu}_i, (l)}$. The prediction of each SHRED model can be treated as a random variable represented as the sum of two contributions, a mean $\mathbb{V}^{\boldsymbol{\mu}_i}$ (being the generally unknown truth) and some disturbances\footnote{This accounts for the variances introduced by the sensor positions, the noise of the input measurements and any uncertainty related to the training dataset.} ${\Sigma}_{(l)}^{\boldsymbol{\mu}_i}$ such that $\mathbb{V}^{\boldsymbol{\mu}_i, (l)} = \mathbb{V}^{\boldsymbol{\mu}_i}+{\Sigma}_{(l)}^{\boldsymbol{\mu}_i}$. The ensemble mode for $L$ SHRED models allows to produce a prediction $\hat{\mathbb{V}}^{\boldsymbol{\mu}_i}_L$ by averaging the different SHRED models, i.e.
 \begin{equation}
-\begin{split}
-    \hat{\mathbb{V}}^{\boldsymbol{\mu}_i}  &= \frac{1}{L}\sum_{l=1}^{L}\mathbb{V}^{\boldsymbol{\mu}_i, (l)}\\
-    \hat{\Sigma}_{\mathbb{V}}^{\boldsymbol{\mu}_i} &= \sqrt{\frac{1}{L}\sum_{l=1}^{L} \left(\mathbb{V}^{\boldsymbol{\mu}_i, (l)} - \hat{\mathbb{V}}^{\boldsymbol{\mu}_i}\right)^2}
-\end{split}
+    \hat{\mathbb{V}}^{\boldsymbol{\mu}_i}_L  = \frac{1}{L}\sum_{l=1}^{L}\mathbb{V}^{\boldsymbol{\mu}_i, (l)} =  \mathbb{V}^{\boldsymbol{\mu}_i}+\frac{1}{L}\sum_{l=1}^{L}{\Sigma}_{(l)}^{\boldsymbol{\mu}_i}
+\end{equation}
+which tends to the truth $\mathbb{V}^{\boldsymbol{\mu}_i}$ for $L\rightarrow +\infty$. The disturbances ${\Sigma}_{(l)}^{\boldsymbol{\mu}_i}$ are uncorrrelated zero-mean random variables, this accounts for the variances introduced by the sensor positions, the noise of the input measurements and any uncertainty related to the training dataset. This quantity can be estimated using the sample variance estimator
+\begin{equation}
+    \hat{\Sigma}_{\mathbb{V},L}^{\boldsymbol{\mu}_i} = \sqrt{\frac{1}{L-1}\sum_{l=1}^{L} \left(\mathbb{V}^{\boldsymbol{\mu}_i, (l)} - \hat{\mathbb{V}}^{\boldsymbol{\mu}_i}\right)^2}
+\end{equation}
+Therefore, the variance associated with the prediction can be directly computed as
+\begin{equation}
+    \text{Var}\left[\hat{\mathbb{V}}^{\boldsymbol{\mu}_i}_L\right] =\xi_L^2\approx \frac{\left(\hat{\Sigma}_{\mathbb{V},L}^{\boldsymbol{\mu}_i}\right)^2}{L}
+    \label{eqn: chap06-ensemble-std}
 \end{equation}
 
 In this way, instead of having a single prediction the ensemble strategy provides a more robust estimation of the state space, which is particularly useful in presence of noisy data, allowing to improve the performance of SHRED and obtain more reliable results \cite{riva2024robuststateestimationpartial}.
