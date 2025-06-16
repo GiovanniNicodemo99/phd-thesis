@@ -29,7 +29,7 @@ To this aim, this Chapter considers some nuclear benchmark MP cases, such as the
 
 \subsection{Data-Driven Model Bias Correction}\label{cha05: sec-model-corr}
 
-The PBDW has been designed to provide an estimate based on the \textit{projection-by-data}, introducing the update term $\eta_M$ to correct model bias \cite{haik_real-time_2023}, whereas the GEIM algorithm can introduce information through the interpolation condition and is more suitable when the number of sensors is limited \cite{riva_hybrid_2023-1, riva_hybrid_2023-2}. Nevertheless, the latter can be seen as a special case of the former \cite{taddei_model_2016} with perfect data ($\xi=0$), when the reduced and the update spaces are generated with the GEIM greedy procedure and the number of measurements is equal to the dimension of the reduced space. Some theoretical results on the \textit{a-priori} error estimate of these methods have been derived in \cite{maday_adaptive_2019} and have been reported in \ref{sec: model-bias-theory-errors} to strengthen the logic behind their application in the context of MP model bias correction.
+The PBDW has been designed to provide an estimate based on the \textit{projection-by-data}, introducing the update term $\eta_M$ to correct model bias \cite{haik_real-time_2023}, whereas the GEIM algorithm can introduce information through the interpolation condition and is more suitable when the number of sensors is limited \cite{riva_hybrid_2023-1, riva_hybrid_2023-2}. Nevertheless, the latter can be seen as a special case of the former \cite{taddei_model_2016} with perfect data ($\xi=0$), when the reduced and the update spaces are generated with the GEIM greedy procedure and the number of measurements is equal to the dimension of the reduced space. Some theoretical results on the \textit{a-priori} error estimate of these methods have been derived in \cite{maday_adaptive_2019} and have been reported in Section \ref{sec: model-bias-theory-errors} to strengthen the logic behind their application in the context of MP model bias correction.
 
 \begin{figure}[htbp]
     \centering
@@ -71,7 +71,7 @@ On the other hand, the thermal part involves the heat diffusion without fluid dy
     \rho c_p \dpart{T}{t} = \nabla\cdot (k\nabla T)+q'''
     \label{eqn: heat-equation}
 \end{equation}
-in which $\rho$ is the density, $c_p$ the specific heat capacity at constant pressure, $k$ the thermal conductivity and $q'''$ the power density coming from the fission event. The PDE is completed with fixed temperature (Dirichlet BC) or convective heat transfer (Robin BC) and symmetry boundary conditions. These equations are coupled through the temperature dependence of the absorption cross sections and the diffusion coefficients through the fission power density:
+in which $\rho$ is the density, $c_p$ the specific heat capacity at constant pressure, $k$ the thermal conductivity and $q'''$ the power density coming from the fission event. The PDE is completed with fixed temperature (Dirichlet BC) or convective heat transfer (Robin BC) and symmetry boundary conditions. These equations are coupled through the temperature dependence of the absorption cross sections $\Sigma_{a,g}$ and the diffusion coefficients $D_g$ through the fission power density:
 \begin{equation}
     \left\{
         \begin{aligned}
@@ -99,7 +99,7 @@ The solution of the fully coupled system of PDE represents the \textit{truth}, i
 
 This approximation scheme assures a first-order convergence with the time step size \cite{quarteroni_numerical_2016}.
 
-\subsubsection{Approximated Full Order Model: External Picard Coupling}\label{sec: aFOM-coupling}
+\subsubsection{Approximated Full Order Model: external Picard coupling}\label{sec: aFOM-coupling}
 
 The single-physics codes for the approximated FOM are the neutronic and thermal solver. In a pure single-physics framework, they cannot interact while advancing in time, meaning that the output of one cannot directly act as input to the other. However, it is necessary to enforce some information about the coupling effects inside the system to perform correction at the reduced level, as seen in Figure \ref{fig: rom-mp}; hence, the temperature profile and the power density must be given as "boundary conditions" to the neutronics and heat equations respectively. Nevertheless, the POD with Interpolation (POD-I) \cite{brunton_data-driven_2022, demo_complete_2019} can be exploited to create this "boundary condition" per each solver, in a sort of surrogate modelling for external physics. In this way, for instance, the time-dependent power density is represented in a reduced coordinate system, and it can be inserted as external input without increasing the computational burden of the solution\footnote{The spatial behaviour is caught by the POD modes $\{\zeta_n\}$, whereas the time/parametric dependence is hidden in the modal coefficients $\{\alpha_n\}$. As stated in Chapter \ref{cha: indirect-estimate}, the POD-I algorithm requires a map between $\boldsymbol{\mu}$ and the coefficients $\{\alpha_n\}$, using interpolants as in Section \ref{sec: chap04-ir-cavalleri} or machine learning techniques as in Section \ref{sec: chap04-ir-gpr} The former strategy is adopted in this work}. This idea is reported in Figure \ref{fig: POD-training-aFOM}: in this way, the solvers do not interact directly but only through the reduced representation.
 
@@ -113,7 +113,7 @@ The single-physics codes for the approximated FOM are the neutronic and thermal 
 
 This strategy has been chosen due to its similarity with the Picard iteration: the POD-I is crucial to generate a surrogate model serving as a boundary condition to the neutronic and/or thermal-hydraulic solver. In this chapter, only two iterations of the weak coupling loop are performed; this scheme allows obtaining a low-fidelity solution acting as an initial guess, which will be corrected with the knowledge of the data in the online phase. This way of proceeding allows the saving of computational resources which would be otherwise needed to get a fully converged solution by a Picard iteration \cite{demaziere_6_2020}. This approach of generating the snapshots will be referred to as \textbf{aFOM}.
 
-\subsubsection{Linearised Full Order Model: Linear Coupling Dependence}\label{sec: lFOM-coupling}
+\subsubsection{Linearised Full Order Model: linear coupling dependence}\label{sec: lFOM-coupling}
 
 Assuming now that the single-physics codes can be directly interfaced as in the FOM (Section \ref{sec: FOMcoupling}), this second way of generating the snapshots considers an approximated functional dependence for the absorption cross sections and diffusion coefficients through a linear approximation:
 \begin{equation}
@@ -127,7 +127,7 @@ Assuming now that the single-physics codes can be directly interfaced as in the 
 \end{equation}
 given $m$ as the slope of the line and $q$ its intercept. This model will be labelled \textbf{LcFOM}, standing for Linearised Coupling Full Order Model. This approximation is introduced to analyse whether or not a MP model with a wrong coupling can be corrected using data from the \textit{ground-truth}, i.e. few solutions of the fully-coupled MP model or experimental data.
 
-\subsection{IAEA 2D PWR benchmark}\label{sec-IAEA2D-case-study}
+\subsection{IAEA 2D PWR Benchmark}\label{sec-IAEA2D-case-study}
 
 This case study is based on the ANL11-A2 benchmark from \cite{argonne_benchmark_1977}, which has been extended to time-dependent problems with thermal feedback to simulate an MP system. The geometry is reported in Figure \ref{fig: pwr2d-regions}, and it consists of a one-octave of a 2D-PWR core in which there are four regions with different materials: two different fuels in regions 1 and 2, a homogeneous mixture of fuel type-2 and control rod in region three, and the reflector in region four. 
 
@@ -152,7 +152,7 @@ given ${H}(t)$ the Heaviside step function. The coefficient 0.9 serves as a redu
 \end{equation}
 given $T^{\text{ref}}=600\,$K, $\gamma_{D,1}=\gamma_{D,2} = 3\cdot 10^{-3}\,$cm and $\gamma_{a,1} = \gamma_{a,2} = 2.034\cdot 10^{-3}\,$cm$^{-1}$. All the other physical parameters of this problem are reported in \cite{riva_multi-physics_2024}.
 
-\subsection{TWIGL2D benchmark}\label{sec-TWIGL2D-case-study}
+\subsection{TWIGL2D Benchmark}\label{sec-TWIGL2D-case-study}
 
 The two-dimensional TWIGL reactor kinetics problem was first presented in \cite{hageman_comparison_1969, yasinsky_twigl_1968}, and it is a useful benchmark to assess the reliability and the efficiency of numerical solvers for transient neutronics \cite{Zachary2016, Zhang2014}. The system is composed of two different fuel regions (Figure \ref{fig: twigl-regions}), the seed regions 1 and 2, and the blanket zone, labelled as region 3. The seed regions share the same material properties and they differ in the reactivity inserted during the transient. For this problem, $G=2$ energy groups are considered (1 = fast, 2 = thermal), with $J=1$ group of precursors.
 
@@ -185,7 +185,7 @@ given $T^{\text{ref}}=600\,$K, $\gamma_{D_1} = \gamma_{D_2} = 2\cdot 10^{-2}$ an
 
 \section{Numerical Results}\label{sec: num-res}
 
-This section discusses the main numerical results regarding the application of the TR-GEIM and PBDW to the MP case studies presented in the previous section. The correction and the model improvement depend strongly on the available data and on how they are collected; in particular, the uncertainty in the measurement procedure can be quite important, especially in hostile environments such as that of nuclear reactors \cite{ cammi_indirect_2023,cammi_data-driven_2024}. This work considers only synthetic data polluted by random noise, assumed to be distributed as a normal with null mean and standard deviation $\sigma = \left\{0.5\,\text{K} 0.01\,\frac{\text{n}}{cm^2\,s}, 0.01\,\frac{\text{n}}{cm^2\,s}\right\}$ for temperature $T$, fast flux $\phi_1$ and thermal flux $\phi_2$ respectively. The general shape of the sensor has been given in Eq. \eqref{eqn: chap02-sens-def}, and the kernel function $\mathcal{K}\left(\|\vec{x}-\vec{x}_m\|_2, s\right)$ is a normalised Gaussian:
+This section discusses the main numerical results regarding the application of the TR-GEIM and PBDW to the MP case studies presented in the previous section. The correction and the model improvement depend strongly on the available data and on how they are collected; in particular, the uncertainty in the measurement procedure can be quite important, especially in hostile environments such as that of nuclear reactors \cite{ cammi_indirect_2023,cammi_data-driven_2024}. This work considers only synthetic data polluted by random noise, assumed to be distributed as a normal with null mean and standard deviation $\sigma = \left\{0.5\,\text{K},\, 0.01\,\frac{\text{n}}{cm^2\,s}, 0.01\,\frac{\text{n}}{cm^2\,s}\right\}$ for temperature $T$, fast flux $\phi_1$ and thermal flux $\phi_2$ respectively. The general shape of the sensor has been given in Eq. \eqref{eqn: chap02-sens-def}, and the kernel function $\mathcal{K}\left(\|\vec{x}-\vec{x}_m\|_2, s\right)$ is a normalised Gaussian:
 \begin{equation}
     \mathcal{K}\left(\|\vec{x}-\vec{x}_m\|_2, s\right) =
     \frac{e^{\frac{-\|\vec{x}-\vec{x}_m\|_2^2}{2s^2}}}{\displaystyle\int_\Omega e^{\frac{-\|\vec{x}-\vec{x}_m\|_2^2}{2s^2}}\,d\Omega}
@@ -208,7 +208,7 @@ In this section, the numerical results related to the case in which the codes ca
 \end{equation}
 given $\Xi^{\text{predict}}\subset\mathcal{D}$ a subset of the parameter space containing unseen data.
 
-\subsubsection{IAEA 2D PWR Benchmark}
+\subsubsection{IAEA 2D PWR benchmark}
 
 The problem described in Section \ref{sec-IAEA2D-case-study} considers time $t$ as the only parameter $\boldsymbol{\mu}$, sampled in the parameter space $\mathcal{D}=[0, 2]\subset \mathbb{R}^+$ every 0.01 seconds, from which the training and predict/test sets are defined as $\Xi^{\text{train}} \subset [0, 1]$ and $\Xi^{\text{predict}} \subset (1, 2]$; the number of training snapshots used to generate the basis is therefore $N_s = \text{dim}\left(\Xi^{\text{train}}\right)=101$. These are used to generate the magic functions and sensors from the GEIM algorithm, and then the reduced space $Z_N$ for the PBDW is created with the POD: it has been decided to use $N=5$ because it provides a good approximation of the background model while ensuring the stability of the algorithm by keeping it low-dimensional \cite{taddei_model_2016}, in particular this can be observed by looking at the decay of the singular value of the POD because they measure the reducibility of data, see Chapter \ref{cha: rom-theory}. Moreover, the hyper-parameter $\xi$ has been tuned using a cross-validation procedure on a small validation set sampled in $\Xi^{\text{predict}}$, optimising the reconstruction error $\varepsilon_M$.
 
@@ -256,7 +256,7 @@ An assessment of the reconstruction error in terms of $E_M$ and $\varepsilon_M$,
 
 In the end, the absolute and relative errors of TR-GEIM and PBDW using 15 sensors are compared with the error of the aFOM in Figure \ref{fig: aFOM-ANL-BarPlot}. For every field, the improvements are important, showing that the knowledge of the data is correctly combined within the reduced representation, providing an update of the knowledge in the physical system: this correction step does not influence the computational costs during the online phase, still running in few seconds on a personal computer. 
 
-\subsubsection{TWIGL2D Benchmark}
+\subsubsection{TWIGL2D benchmark}
 
 The problem TWIGL2D-A described in Section \ref{sec-TWIGL2D-case-study} has the feedback effects only present in the absorption cross-section of group 1, Eq. \eqref{eqn: TWIGL-A-feedback}. The parameter $\boldsymbol{\mu}$ now includes time $t$ and the feedback coefficients $\gamma_{a,1}$; in particular, $\boldsymbol{\mu}=[t,\gamma_{a,1}]^T\in\mathcal{D} = [0, 2]\times [10^{-3},10^{-2}]\subset\mathbb{R}^2$. The parameter space of time is divided into two sets: a training one $\Xi^{\text{train}}_t\subset(0,1]$ and a predict one $\Xi^{\text{predict}}_t\subset(1,2]$, sampled every 0.02 seconds in each subset. On the other hand, the training parameters of the feedback coefficient $\gamma_{a,1}$ are sampled in the whole interval, uniformly selecting 20 values for training, i.e. $\Xi^{\text{train}}_{\gamma_{a,1}}=[10^{-3}: 4.7\cdot 10^{-4}:10^{-2}]$; 6 test parameters are then sampled outside the training set, namely  $\Xi^{\text{predict}}_{\gamma_{a,1}}=[1\cdot 10^{-3} : 2.6\cdot 10^{-3}:1\cdot 10^{-2}]$. 
 

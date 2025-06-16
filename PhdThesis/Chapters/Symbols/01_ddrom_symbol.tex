@@ -1,13 +1,87 @@
 \section*{List of Symbols}
 
-%% Greek first with latinBG
-\CategorySymbolsTable{Greek Symbols}{latinBG}{%
-  $\alpha$ & Absorption coefficient & –\\
-  $\rho$ & Density & kg/m$^3$\\
+%% Greek first with greekBG
+\CategorySymbolsTable{Greek Symbols}{greekBG}{%
+  $\alpha$ & Generic reduced coefficient/Coefficient of the background space in PBDW & –\\
+  $\beta$ & Reduced coefficient of GEIM & –\\
+  $\beta_{N,M}$ & \textit{Inf-sup} constant for $Z_N$ and $U_M$ & –\\
+  $\delta$ & Dirac's/Kronecker's delta & –\\
+  $\epsilon$ & Random noise & –\\
+  $\eta_M$ & Update term with $M$ dimension & –\\
+  $\epsilon_{SVD}$ & Tolerance of the SVD projection error & –\\
+  $\lambda$ & POD eigenvalue/TR-GEIM regularisation parameter & –\\
+  $\mu$ & Mean value for the GP & -\\
+  $\phi$ & Generic observable field & -\\
+  $\sigma$ & SVD singular value/Standard deviation for random noise & -\\
+  $\sigma_{\beta_m}$ & Standard deviation of the training $\boldsymbol{\beta}$ coefficients & -\\
+  $\theta$ & Coefficient of the update space in PBDW & –\\
+  $\varphi$ & Generic reduced basis function & -\\
+  $\xi$ & Regularisation parameter & -\\
+  $\zeta$ & Basis function of the reduced space in PBDW context & -\\
+  $\Lambda_M$ & Lebesgue constant with $M$ sensors & –\\
+  $\Omega$ & Spatial Domain & -\\
+  $\Sigma$ & Matrix of the SVD singular values & \\
+  $\Upsilon$ & Library of sensors/functional & \\
+  $\Xi$ & Subset of the parameter space $\mathcal{D}$ & -\\
+  $\boldsymbol{\beta}$ & Vector of reduced coefficients for GEIM & -\\
+  $\boldsymbol{\eta}$ & POD eigenvector & -\\
+  $\boldsymbol{\mu}$ & Parameters & -\\
+  $\boldsymbol{\theta}$ & Hyper-parameters of the GPR & -\\
+  $\boldsymbol{\varphi}$ & Discrete reduced basis function & -\\
 }
 
-%% Latin next with greekBG
-\CategorySymbolsTable{Latin Symbols}{greekBG}{%
-  $a$ & Speed of sound & m/s\\
-  $b$ & Magnetic flux density & T\\
+%% Latin next with latinBG
+\CategorySymbolsTable{Latin Symbols}{latinBG}{%
+  $f$ & Scalar torcing term/Generic function to approximate & -\\
+  $g$ & Riesz representation of a functional/Basis function of the update space $U_M$ & -\\
+  $p$ & Conditional density function for GP & -\\
+  $q$ & Magic function of GEIM & -\\
+  $r$ & Truncation rank of the SVD & -\\
+  $s$ & Point-spread of functionals & -\\
+  $t$ & Time & s\\
+  $u$ & Generic scalar field & -\\
+  $v$ & Linear Functional & -\\
+  $y$ & Measure & -\\
+  $y_i$ & Output data for the GPR & -\\
+  $z_N$ & Background term with $N$ dimension & -\\
+  $E_m$ & Absolute error in $\|\cdot \|_{L^2}$ norm with $m$ basis functions & -\\
+  $K$ & Normalisation constant & -\\
+  $I$ & Relative information/energy content of the SVD basis & -\\
+  $M$ & Generic number of measures & -\\
+  $N$ & Generic dimension of a reduced space & -\\
+  $N_s$ & Number of snapshots/parameter evaluations & -\\
+  $U_M$ & Finite dimensional update space of dimension $M$ & -\\
+  $X_N$ & Generic finite dimensional space space of dimension $N$ & -\\
+  $Z_N$ & Reduced space of dimension $N$ & -\\
+  $\vec{f}$ & Vectorial Forcing term & -\\
+  $\vec{u}$ & Generic vector field/Generic discrete vector field & -\\
+  $\vec{v}$ & SVD reduced coefficient vector & -\\
+  $\vec{x}$ & Space Coordinate & m\\
+  $\vec{x}_i$ & Input data for the GPR & -\\
+  $\vec{x}_m$ & Centre of the $m$-th sensor & -\\
+  $\vec{y}$ & Vector of measures/output for GPR & -\\
+  $\mathbb{A}$ & Matrix used to define the Lebesgue constant/Update matrix for $U_M$ in PBDW & -\\
+  $\mathbb{B}$ & Matrix of the GEIM linear system & -\\
+  $\mathbb{C}$ & Correlation matrix & -\\
+  $\mathbb{K}$ & Evaluation of the kernel functions of GPR/Cross matrix in PBDW for $Z_N$ and $U_M$ in PBDW & -\\
+  $\mathbb{P}$ & Matrix of the PBDW linear system & -\\
+  $\mathbb{S}$ & Snapshot matrix & -\\
+  $\mathbb{T}$ & Tikhonov matrix for the TR-GEIM linear system & -\\
+  $\mathbb{U}$ & Matrix of the SVD spatial modes & -\\
+  $\mathbb{V}$ & Matrix of the SVD reduced coefficients & -\\
+  $\mathbb{X}$ & Matrix of  input vector for GPR & -\\
+  $\mathbb{Z}$ & Background matrix for $Z_N$ in PBDW & -\\
+  $\mathcal{D}$ & Parameter Domain & -\\
+  $\mathcal{F}$ & Interpolation map & -\\
+  $\mathcal{G}$ & Scalar (integro-)differential operator & -\\
+  $\mathcal{K}$ & Kernel function of the functional/GP & -\\
+  $\mathcal{I}_M$ & Interpolant of GEIM with $M$ sensors & -\\
+  $\mathcal{N}_h$ & Dimension of the spatial grid & -\\
+  $\mathcal{T}$ & Time domain & -\\
+  $\mathcal{T}_h$ & Discretisation of the spatial domain & -\\
+  $\mathcal{U}$ & Solution manifold & -\\
+  $\mathcal{U'}$ & Dual space of the solution manifold & -\\
+  $\mathcal{U}_h$ & Discrete version of the solution manifold & -\\
+  $\mathcal{X}$ & Training Data for the GPR & -\\
+  $\boldsymbol{\mathcal{G}}$ & Vectorial (integro-)differential operator & -\\
 }

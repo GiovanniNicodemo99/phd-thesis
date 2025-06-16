@@ -1,4 +1,4 @@
-\chapter{Reduced Order Modelling methods} \label{cha: rom-theory}
+\chapter{Reduced Order Modelling Methods} \label{cha: rom-theory}
 
 \chapabstract{This chapter lays the theoretical foundation for the Reduced Order Modelling (ROM) techniques employed throughout this thesis. The chapter begins by introducing the necessary mathematical background, including the definition of function spaces and the basic premises of model reduction techniques. An in-depth description of the Proper Orthogonal Decomposition, the Generalized Empirical Interpolation Method and the Parameterised-Background Data-Weak formulation will then be provided due to their importance in the combination of models and measurements and their use within the thesis work. Additionally, this chapter presents \texttt{pyForce}, an open-source Python package developed during this thesis work to facilitate the application of data-driven reduced order modelling to multi-physics problems. The methodologies discussed here will serve as foundations for their application in later chapters, hence the importance in explaining their mathematical background alongside that behind the Reduced Order Modelling framework.}
 
@@ -15,7 +15,7 @@ The main contributions to this chapter have been or will be published in:
 }
 \clearpage
 
-\section{General mathematical background}
+\section{General Mathematical Background}
 
 \lettrine[lines=3]{B}{efore} delving into the mathematics behind the techniques used within this thesis work, some notation, definitions and fundamental theoretical results will be introduced. Let $\Omega\subset \mathbb{R}^d$, with $d=\{1,2,3\}$, be the spatial domain onto which the functional space $L^2(\Omega)$ is defined. This is a Hilbert Space endowed with an inner product and the induced norm \cite{ferrero_elements_2015}:
 \begin{equation}
@@ -58,7 +58,7 @@ given $\boldsymbol{\mathcal{G}}$ the differential operator for the whole state $
 
 The set of PDEs in Eq. \eqref{eqn: mp-pde} can be considered as a general representation of the governing equations inside a nuclear reactor, presented in Chapter \ref{cha: intro}, in which different physics, such as neutronics and thermal-hydraulics \cite{demaziere_6_2020}, are coupled.
 
-\subsection{Approximability of the solution manifold} 
+\subsection{Approximability of the Solution Manifold} 
 
 The solution manifold $\mathcal{U}$ is usually infinite-dimensional and unknowable; typically, the available information consists of a collection of solutions for some values of the parameters\footnote{Time plays a special role among the "parameters" since typically time-dependent derivatives are present within the starting equations, nevertheless is usually accounted among the parameters $\boldsymbol{\mu}$. Through the thesis, if $time$ is omitted from the notation it means that it is included in the parameter vector $\boldsymbol{\mu}$.} $(t, \boldsymbol{\mu})$, called \textit{snapshots} \cite{quarteroni_reduced_2015}. The aim of linear dimensionality reduction approaches, onto which ROM methods are built, consists of constructing an optimal finite-dimensional representation of $\mathcal{U}$, called \textbf{reduced space} or \textbf{latent space} \cite{brunton_data-driven_2022} and indicated with $X_N$, from the information contained in the snapshots. The basic idea of this linear dimensionality reduction is reported in Figure \ref{fig: chap02-rom-spaces}.
 
@@ -90,7 +90,7 @@ This $n-$width thus measures to what extent the space $\mathcal{U}$ can be appro
 
 For real-world scenarios, it is not easy to find a true measure of this quantity; however, estimates can be provided through a well-known linear algebra technique, which is the Singular Value Decomposition (SVD) \cite{brunton_data-driven_2022, quarteroni_reduced_2015} and the closely related Proper Orthogonal Decomposition (POD) \cite{rozza_model_2020, sirovich_turbulence_1987-1}, which will be discussed in the following sections.
 
-\subsection{Riesz Representation and dual spaces}\label{sec: chap02-Riesz}
+\subsection{Riesz Representation and Dual Spaces}\label{sec: chap02-Riesz}
 
 Before presenting the dimensionality reduction approaches employed in this thesis work, some definitions and properties of the Riesz representation of functionals and dual spaces will be provided, as they have a strong connection with the measurement procedure and, consequently, the mathematical representation of sensors. In fact, let $\mathcal{U}'$ be the dual space of a Hilbert space $\mathcal{U}$, representing the solution manifold in this context, containing the continuous linear functionals $v:\mathcal{U}\rightarrow \mathbb{R}$. Each functional takes as input an element $u$ of the solution manifold and returns a real number, which can be interpreted as the local evaluation of $u$. This is why these functionals are the mathematical expression of the experimental sensors: in fact, detectors take the local observation of spatially distributed fields and return a numerical value.
 
@@ -213,7 +213,7 @@ This general framework includes different methods operating under the same parad
 
 \section{Proper Orthogonal Decomposition}
 
-The Proper Orthogonal Decomposition (POD) method was proposed by Sirovich \cite{sirovich_turbulence_1987-1, sirovich_turbulence_1987-2, sirovich_turbulence_1987-3}, in 1987 as a useful tool to study turbulence structures. Nowadays, it has become the state-of-the-art technique for linear dimensionality reduction \cite{berkooz_proper_1993, lassila_model_2014, quarteroni_reduced_2015, rozza_model_2020}. There are some important advantages of this method compared to others: it is rather simple, it is mathematically robust, allowing for selecting the minimum possible number of basis functions, hereby referred to as \textbf{modes}, it ensures their interpretability, and it is data-driven. This technique lies its foundation in a linear algebra technique for matrix factorisation, namely the Singular Value Decomposition (SVD) \cite{brunton_data-driven_2022}: in the following, both will be discussed, highlighting their similarities and focusing on their application to ROM.
+The Proper Orthogonal Decomposition method was proposed by Sirovich \cite{sirovich_turbulence_1987-1, sirovich_turbulence_1987-2, sirovich_turbulence_1987-3}, in 1987 as a useful tool to study turbulence structures. Nowadays, it has become the state-of-the-art technique for linear dimensionality reduction \cite{berkooz_proper_1993, lassila_model_2014, quarteroni_reduced_2015, rozza_model_2020}. There are some important advantages of this method compared to others: it is rather simple, it is mathematically robust, allowing for selecting the minimum possible number of basis functions, hereby referred to as \textbf{modes}, it ensures their interpretability, and it is data-driven. This technique lies its foundation in a linear algebra technique for matrix factorisation, namely the Singular Value Decomposition \cite{brunton_data-driven_2022}: in the following, both will be discussed, highlighting their similarities and focusing on their application to ROM.
 
 The solution of parametric PDEs like Eqs. \eqref{eqn: mp-pde} necessarily involves numerical approaches \cite{quarteroni_numerical_2016}, such as Finite Element or Finite Volumes: in particular, the spatial domain is mapped onto a discrete mesh $\mathcal{T}_h\subset \Omega$ composed by $\mathcal{N}_h$ elements; hence, a generic field $u(\mathbf{x}; \boldsymbol{\mu})$ will be represented as a vector\footnote{The snapshots are assumed to be complex for the sake of generality, however, throughout most of the thesis only real vectors will be considered.} $\vec{u}(\boldsymbol{\mu})\in\mathbb{C}^{\mathcal{N}_h}$. As highlighted previously, the starting point consists of a collection of solutions of the mathematical model, known as \textit{snapshots}, for specific values of the parameter $\boldsymbol{\mu}_k$; these snapshots are arranged into a matrix $\mathbb{S}$, defined as:
 \begin{equation}
@@ -264,7 +264,7 @@ The Singular Value Decomposition provides a unique matrix decomposition method f
     in which $\hat{\mathbb{U}} = \left[\boldsymbol{\varphi}_1, \dots, \boldsymbol{\varphi}_{{N}_s}\right]\in\mathbb{C}^{{\mathcal{N}_h}\times {{N}_s}}$ and $\hat{\Sigma} = \mbox{diag}(\sigma_1, \dots, \sigma_{N_s})$. The columns of $\hat{\mathbb{U}}^\perp$ span a vector space that is orthogonal to the one spanned by the columns of $\hat{\mathbb{U}}$.
 \end{definition}
 
-The numbers $\left\{\sigma_i\right\}_{i=1}^r$ are the singular values of $\mathbb{S}$, and $\left\{\boldsymbol{\varphi}_j\right\}_{j=1}^{\mathcal{N}_h}$ and $\left\{\boldsymbol{\psi}_k\right\}_{k=1}^{N_s}$ are the left and right singular vectors of $\mathbb{S}$, respectively. The singular vectors of $\mathbb{S}$ can be linked to the eigenvalues of the correlation matrix $\mathbb{S}^T\mathbb{S}$ \cite{quarteroni_reduced_2015} and they are a generalisation for non-square matrices of the concept of eigenvalues. In practice, the SVD provides a hierarchy of low-rank approximations due to the fact that the singular values are ranked from the most to the least important (in terms of magnitude): a simple and interpretable way of approximating $\mathbb{S}$, and hence the associated snapshots, can be obtained:
+The numbers $\left\{\sigma_i\right\}_{i=1}^r$ are the singular values of $\mathbb{S}$, and $\left\{\boldsymbol{\varphi}_j\right\}_{j=1}^{\mathcal{N}_h}$ and $\left\{\vec{v}_k\right\}_{k=1}^{N_s}$ are the left and right singular vectors of $\mathbb{S}$, respectively. The singular vectors of $\mathbb{S}$ can be linked to the eigenvalues of the correlation matrix $\mathbb{S}^T\mathbb{S}$ \cite{quarteroni_reduced_2015} and they are a generalisation for non-square matrices of the concept of eigenvalues. In practice, the SVD provides a hierarchy of low-rank approximations due to the fact that the singular values are ranked from the most to the least important (in terms of magnitude): a simple and interpretable way of approximating $\mathbb{S}$, and hence the associated snapshots, can be obtained:
 \begin{equation}
     \mathbb{S} = \sum_{i=1}^{{N}_s}\sigma_i \boldsymbol{\varphi}_i\vec{v}_i^* 
 \end{equation}
@@ -323,7 +323,7 @@ In the end, some insights about the columns of $\widetilde{\mathbb{U}}$, i.e. th
 
 As an example, Figure \ref{fig: chap02-flowcyl-modes-dyn} reports the first 6 SVD modes and the latent dynamics, for a single value of the parameter (the inlet boundary condition in this case), considering the parametric flow over a cylinder, taken from the CFDBench dataset \cite{luo_cfdbench_2024}. It can be observed how the modes describe the flow in a hierarchical manner based on their energy, from the dominant ones representing transport from left to right to the smallest scales in which the kinetic energy is dissipated; on the other hand, the temporal dependence is included inside the coefficients, describing either the steady condition or the oscillatory behaviour, typical of the Von-Karman vortex shedding phenomenon \cite{davidson_turbulence_2015}.
 
-\subsection{Construction of reduced spaces by POD}
+\subsection{Construction of Reduced Spaces by POD}
 
 The Proper Orthogonal Decomposition is closely related to the SVD: it is a powerful technique able to reduce the dimensionality of a given dataset by projecting it onto an orthonormal basis, which is optimal in a least-squares sense \cite{quarteroni_reduced_2015}. The original variables are turned into a new set of uncorrelated (i.e., orthogonal) \textit{POD modes}, with the first ones retaining most of the \textit{energy} present in the original variables \cite{berkooz_proper_1993}.
 
@@ -348,7 +348,7 @@ recalling that the eigenvalues are sorted hierarchically as $\lambda_1\geq \lamb
 
 In the previous section, the snapshots have been treated as vectors of $\mathbb{C}^{\mathcal{N}_h}$; however, rigorously they belong to $\mathcal{U}_h\subset \mathcal{U}\subset L^2(\Omega)$ (where $\mathcal{U}_h$ is the discrete version of $\mathcal{U}$, see for instance the Galerkin formulation \cite{quarteroni_numerical_2016, quarteroni_numerical_2007}). Therefore, it would be interesting to find the POD basis minimizing the error in $L^2-$norm in the continuous formulation instead of the $l^2$-norm in the discrete formulation \cite{volkwein2008, volkwein2012}. In particular, a different version of the correlation matrix can be defined based on the inner\footnote{Also called the energy inner product.} product in $L^2$:
 \begin{equation}
-	C_{nn'} = \scalarprod{u_n}{u_{n'}}_{L^2(\Omega)} = \int_\Omega u_n(\vec{x})\cdot u_{n'}(\vec{x})\, d\Omega \qquad n, n' = 1, \dots N_s
+	\mathbb{C}_{nn'} = \scalarprod{u_n}{u_{n'}}_{L^2(\Omega)} = \int_\Omega u_n(\vec{x})\cdot u_{n'}(\vec{x})\, d\Omega \qquad n, n' = 1, \dots N_s
 \end{equation}
 given $u_n = u(\vec{x}; \boldsymbol{\mu}_n)$. By following the same procedure as before, the POD basis can be defined (the Schmidt-Eckart-Young theorem can be extended to problems endowed with an energy norm, as $\norma{\cdot }_{L^2}$ \cite{quarteroni_reduced_2015}). Again, a key role is played by the eigenvalues $\{\lambda_k\}_{k=1}^{r}$ of this matrix, listed in decreasing order, given $r$ as the dimension of the POD reduced basis. These eigenvalues enter the definition of the POD modes as:
 \begin{equation}
@@ -521,7 +521,7 @@ which can be upper-bounded with the pessimistic bound $\Lambda_M \leq 2^{M-1}\,\
 \end{theo}
 
 
-These results hold for $\mathcal{U}$ being a Banach space; hence, they are general. However, since Hilbert spaces are the ones considered in this thesis work (recall that $\mathcal{U}\subset L^2$), a better estimation of $\Lambda_M$ can be introduced. Let $g_j$ be the Riesz representation in $L^2(\Omega)$ of the magic sensors $v_j$: by construction, the sensors are linearly independent, and so are their Riesz representations. In this context, the GEIM algorithm can be seen as an oblique projection on $X_M$ \cite{maday_generalized_2015} and, subsequently, the Lebesgue constant can be computed as the solution of the following \textit{inf-sup} problem:
+These results hold for $\mathcal{U}$ being a Banach space; hence, they are general. However, since Hilbert spaces are the ones considered in this thesis work (recall that $\mathcal{U}\subset L^2$), a better estimation of $\Lambda_M$ can be introduced. Let $g_j$ be the Riesz representation in $L^2(\Omega)$ of the magic sensors $v_j$: by construction, the sensors are linearly independent, and so are their Riesz representations, they span $U_M$ knwon as update space. In this context, the GEIM algorithm can be seen as an oblique projection on $X_M$ \cite{maday_generalized_2015} and, subsequently, the Lebesgue constant can be computed as the solution of the following \textit{inf-sup} problem:
 \begin{equation}
     \frac{1}{\Lambda_M} = \inf\limits_{\varphi\in X_M}\sup\limits_{g\in {U}_M} \frac{\scalarprod{g}{\varphi}_{L^2(\Omega)}}{\norma{g}_{L^2(\Omega)}\cdot \norma{\varphi}_{L^2(\Omega)}}
 \end{equation}
@@ -562,13 +562,13 @@ In the ROM framework, the online phase must return the full-order state estimati
     y_m = v_m (u^{\text{true}})+\epsilon_m \qquad m = 1, \dots, M,
     \label{eqn: sec2-online-measure}
 \end{equation}
-with $\epsilon_m$ representing external disturbances (such as noise), which is usually supposed to be a stochastic quantity with zero-mean Gaussian distribution $\$\epsilon_m\sim \mathcal{N}(0, \sigma^2$, being $\sigma$ its standard deviation. Then, the coefficients $\boldsymbol{\beta}\in\mathbb{R}^M$ are obtained as the solution of the interpolation condition:
+with $\epsilon_m$ representing external disturbances (such as noise), which is usually supposed to be a stochastic quantity with zero-mean Gaussian distribution $\epsilon_m\sim \mathcal{N}(0, \sigma^2)$, being $\sigma$ its standard deviation. Then, the coefficients $\boldsymbol{\beta}\in\mathbb{R}^M$ are obtained as the solution of the interpolation condition:
 \begin{equation}
     \sum_{m'=1}^{M}\mathbb{B}_{mm'}\cdot \beta_{m'} = y_m\qquad \forall m=1, \dots, M.
     \label{eqn: sec2-geim-online}
 \end{equation}
 
-Assuming clean data (i.e., $\epsilon_m = 0$), the matrix $\mathbb{B}$ is lower-triangular, thus ensuring the well-posedness of the GEIM procedure  \cite{maday_convergence_2016}: the interpolant exists and is unique. By removing the assumption of clean data, the error bound increases as more sensors are added{, as theoretically and numerically proved in \cite{argaud_stabilization_2017, introini_stabilization_2023},}; indeed, in its standard formulation, the GEIM is not robust against noise \cite{argaud_stabilization_2017} and it requires stabilisation. This work uses the stabilisation proposed by the authors in \cite{introini_stabilization_2023}, based on the Tikhonov regularisation \cite{tikhonov_solutions_1979}, which weakens the interpolation condition Eq. \eqref{eqn: sec2-geim-online} into a least-squares formulation with a penalisation term. This new problem is equivalent to the following:
+Assuming clean data (i.e., $\epsilon_m = 0$), the matrix $\mathbb{B}$ is lower-triangular, thus ensuring the well-posedness of the GEIM procedure  \cite{maday_convergence_2016}: the interpolant exists and is unique. By removing the assumption of clean data, the error bound increases as more sensors are added{, as theoretically and numerically proved in \cite{argaud_stabilization_2017, introini_stabilization_2023},}; indeed, in its standard formulation, the GEIM is not robust against noise \cite{argaud_stabilization_2017} and it requires stabilisation. This work uses the stabilisation proposed by the author in \cite{introini_stabilization_2023}, based on the Tikhonov regularisation \cite{tikhonov_solutions_1979}, which weakens the interpolation condition Eq. \eqref{eqn: sec2-geim-online} into a least-squares formulation with a penalisation term. This new problem is equivalent to the following:
 \begin{equation}
     \left(\mathbb{B}^T\mathbb{B}+\lambda \mathbb{T}^T\mathbb{T}\right)\boldsymbol{\beta} = \mathbb{B}^T\vec{y}+\lambda \mathbb{T}^T\mathbb{T} \overline{\boldsymbol{\beta}},
     \label{eqn: sec2-trgeim-online}
@@ -727,7 +727,7 @@ with $m,m'=1,\dots M$ and $n=1,\dots, N$. The overall online procedure is summar
 \end{algorithm}
 
 
-\subsection{Theoretical \textit{a-priori} error analysis}\label{sec: model-bias-theory-errors}
+\subsection{Theoretical \textit{a-priori} Error Analysis}\label{sec: model-bias-theory-errors}
 
 Two important results from the \textit{a priori} error analysis of \cite{maday_adaptive_2019, maday_yvon_pbdw_2015, taddei_model_2016} will be discussed to show that the error of the PBDW estimate is controlled: these results will mathematically prove why the PBDW framework can be used in model-bias correction problems (see Chapter \ref{cha: model-correction-RMP}). At first, the case with perfect measures, i.e., without noise, will be presented, and then the results will be extended to the case of noisy data.
 
@@ -768,7 +768,7 @@ given $\mathbb{E}[\cdot]$ the expected value operator,    $\tilde{\mathbb{I}} = 
 
 Thus, the error estimate is the sum of two contributions: the former involves the accuracy of the background space, and is monotonically increasing with $\xi$; the latter involves the accuracy of the measurements and is monotonically decreasing with $\xi$ according to \cite{maday_adaptive_2019}. This implies that there exists an optimal value of $\xi$ depending on the ratio between “measurement inaccuracy” and “model inaccuracy”. The more the model is accurate, the higher $\xi$ will be; on the other hand, the higher the accuracy of the measurements, the lower $\xi$ is. Since the selection of this parameter is a critical part of the online stage, proper adaptive strategies should be used exploiting cross-validation \cite{maday_adaptive_2019, maday_yvon_pbdw_2015}. These theorems serves a proof for the convergence properties of the PBDW formulation as the number of sensors increases, thus as more information is introduced through the measures.
 
-\section{\texttt{pyforce}: open-source Python package}
+\section{\texttt{pyforce}: Open-Source Python Package}
 
 Open-source software plays a crucial role in advancing scientific research due to the transparency of the code and the reproducibility of the results. Especially, the latter is becoming more and more important to better choose the most suited technique in the ROM and ML world, avoiding to spend time on unreliable methods. By making computational tools publicly available, researchers can validate results, build upon existing work, and accelerate innovation across disciplines \cite{hoffman_oss2024}.
 

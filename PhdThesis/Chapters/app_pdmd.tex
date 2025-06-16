@@ -14,7 +14,7 @@ The main results of this chapter have been or will be published in:
 }
 \clearpage
 
-\section{Learning interpretable models from data}
+\section{Learning Interpretable Models from Data}
 
 \lettrine[lines=3]{T}{his} thesis work has widely investigated state estimation methodologies that can map measurement trajectories to the full state of the engineering system under consideration: in Chapter \ref{cha: intro}, \textit{non-intrusive} Reduced Order Modelling (ROM) methodologies have been briefly discussed as techniques able to provide an estimation of the state of the system based on interpolation or fitting procedure. However, most of the techniques outlined in the work do not provide an interpretable model for the dynamics of the system, which may be necessary for applications like control \cite{Nise2000}. Thus, it is worth also investigating the possibility of learning the surrogate model directly from the data. 
 
@@ -33,7 +33,7 @@ This Appendix investigates the three DMD approaches cited in the previous paragr
 In this section, the basics of the Dynamic Mode Decomposition method are briefly discussed. This algorithm was developed by Schmid in \cite{schmid_dynamic_2010} to identify spatial and temporal coherent structures from high-dimensional data for fluid-dynamics applications. This algorithm is based on the Singular Value Decomposition technique \cite{quarteroni_reduced_2015, rozza_model_2020}, and it provides a modal decomposition where each mode consists of spatially correlated structures with the same linear behaviour in time (e.g., oscillations at a given frequency with growth or decay); thus, DMD finds the linear coordinate system that best fits the starting dataset. By ranking the importance of the modes through the singular values of the data matrix, which offer a measure of the 'information content' of the associated modes, DMD can build a low-dimensional surrogate linear model that can simulate the temporal evolution of these spatial modes. 
 
 
-More in detail, let $\vec{x}(t)\in\mathbb{R}^{\mathcal{N}_h}$ being some high-dimensional measurements of the state of the system over time $t$, collected at different time instants $\{t_k\}_{k=1}^{N_t}$ and arranged in a snapshot matrix of size $\mathcal{N}_h \times \mathcal{N}_t$ in the following way:
+More in detail, let $\vec{x}(t)\in\mathbb{R}^{\mathcal{N}_h}$ being some high-dimensional measurements of the state of the system over time $t$, collected at different time instants $\{t_k\}_{k=1}^{N_t}$ and arranged in a snapshot matrix of size $\mathcal{N}_h \times {N}_t$ in the following way:
 \begin{equation}
     \mathbb{X} = [\mathbf{x}(t_1) \mid \mathbf{x}(t_2) \mid \dots \mid \mathbf{x}(t_{N_t})] =  [\mathbf{x}_1 \mid \mathbf{x}_2 \mid \dots \mid \mathbf{x}_{N_t}] \in \mathbb{R}^{\mathcal{N}_h \times N_t},
 \end{equation}
@@ -83,7 +83,8 @@ All the previous operations are performed only once during the training (offline
     \mathbf{x}_k \approx \sum_{j=1}^r\boldsymbol{\phi}_j \lambda_j^{k-1}b_j
 \end{equation}
 given $\boldsymbol{\phi}_j\in\mathbb{R}^{\mathcal{N}_h}$ as the $j$-th column of $\boldsymbol{\Phi}$, $\lambda_j$ as the $j$-th diagonal element of $\Lambda$ and $b_j$ as the mode amplitude, computed from the projection of the initial condition onto the reduced space, i.e. $\mathbf{b}= \boldsymbol{\Phi}^T\mathbf{x}_1\in\mathbb{R}^r$. 
-\subsection{Optimised version}\label{sec: opt-dmd}
+
+\subsection{Optimised Version}\label{sec: opt-dmd}
 
 One of the most significant limitations of the basic DMD approach is its susceptibility to noise, which can distort the relationship between consecutive state vectors and thus cause a wrong derivation of the spatio-temporal modes. There are several variants of the DMD algorithm that address this weakness, but over the years, the Optimised DMD \cite{optdmd2018} has been proven to be the most stable, unbiased and robust regression to fit the data \cite{bopdmd_2022}. As explained in the previous section, the DMD aims at approximating the dynamics through a linear system, i.e. governed by laws of the kind $\der{\vec{x}}{t}\approx \mathbb{A}\vec{x}$, whose exact solution can be written as $\vec{x}=  e^{\mathbb{A}t}\,\vec{x}_0$. The evolution strongly depends on the eigenvalue-eigenvector pairs $\boldsymbol{\omega}-\boldsymbol{\Phi}$ of the dynamical matrix $\mathbb{A}$. Therefore, the general solution can be expressed as $\vec{x}=  \boldsymbol{\Phi} e^{\boldsymbol{\omega} t}\,\vec{x}_0$. With this in mind, the optimised version of DMD solves the following optimisation problem to perform a regression to exponential-time dynamics:
 \begin{equation}
@@ -94,9 +95,9 @@ where an $r$-rank exponential approximation of the snapshots is performed. In Eq
 
 \section{Parametric Dynamic Mode Decomposition}\label{sec: pdmd}
 
-In the previous section, the DMD algorithm for a single-parameter snapshot matrix has been presented. However, this algorithm lacks the capability of dealing with parametric datasets, which is a desired feature for its application to engineering systems. To the best of the authors' knowledge, three different versions of parametric DMD exist in the literature:
+In the previous section, the DMD algorithm for a single-parameter snapshot matrix has been presented. However, this algorithm lacks the capability of dealing with parametric datasets, which is a desired feature for its application to engineering systems. To the best of the author's knowledge, three different versions of parametric DMD exist in the literature:
 \begin{itemize}
-    \item Reduced Operators Interpolation (ROI): this version has been proposed by the authors in \cite{NUTHOS24_pDMD}, and it is based on the search for common structures in the (parametric) dynamical matrices themselves (Section \ref{sec: pdmd-nuthos}).
+    \item Reduced Operators Interpolation (ROI): this version has been proposed by the author in \cite{NUTHOS24_pDMD}, and it is based on the search for common structures in the (parametric) dynamical matrices themselves (Section \ref{sec: pdmd-nuthos}).
     \item Reduced Koopman Operator Interpolation (RKOI): this version derives from the original work of Schmid \cite{schmid_dynamic_2010}, which has been discussed in \cite{huhn_parametric_2023} and extended to the optimized version in \cite{faraji_data-driven_2024-1}; it is based on the interpolation of the eigenvalues/eigenvectors pairs of single-parameter DMD models (Section \ref{sec: pdmd-kutz}).
     \item Interpolation of the Latent Space: this version, proposed in \cite{andreuzzi_dynamic_2023}, is part of the pyDMD package \cite{demo_pydmd_2018, ichinaga_pydmd_2024}; it is based on the interpolation of the latent dynamics, according to two different strategies (Section \ref{sec: pdmd-rozza}), called Monolithic (Mono) and Partitioned (Part).  
 \end{itemize}
@@ -113,7 +114,7 @@ with $\widetilde{\mathbb{V}}^{\boldsymbol{\mu_i}}=[\mathbf{v}_1^{\boldsymbol{\mu
 
 The DMD algorithms are now applied to the latent dynamics in the compressed space rather than working at the high-dimensional level. This approach can drastically reduce the computational time needed to generate the DMD operators, even though some numerical instabilities may arise \cite{andreuzzi_dynamic_2023} when the number of rows (dimension of the state vector, either the spatial degrees of freedom or the rank of the SVD) is much lower than the number of time instances: a possible remedy for this problem is provided by higher-order variants of DMD \cite{LeClainche_HoDMD}. As already highlighted in \cite{faraji_data-driven_2024-1}, in parametric DMD, the choice of the optimal rank $r$ of the SVD involves a compromise between two aspects: the information content captured by the SVD modes in the latent representation and the accuracy of the interpolation in the parameter space on the test data points. In particular, increasing the number of SVD modes improved the closeness of the predictions of a single DMD to the original training data corresponding to each specific training parameter. However, the interpolation quality between the DMD bases degrades as the number of DMD modes increases: the optimal value of $r$ depends on the specific application and on its main objective (that is, interpolation, reconstruction or extrapolation).
 
-The ROI and RKOI algorithms have been implemented by the authors, and the associated classes are available on \href{https://github.com/ERMETE-Lab/pDMD}{Github} (the generation of the single-parameter DMD models is made through the pyDMD package \cite{demo_pydmd_2018, ichinaga_pydmd_2024}); the version of \cite{andreuzzi_dynamic_2023} can be found in the pyDMD package itself.
+The ROI and RKOI algorithms have been implemented by the author, and the associated classes are available on \href{https://github.com/ERMETE-Lab/pDMD}{Github} (the generation of the single-parameter DMD models is made through the pyDMD package \cite{demo_pydmd_2018, ichinaga_pydmd_2024}); the version of \cite{andreuzzi_dynamic_2023} can be found in the pyDMD package itself.
 
 \subsection{Reduced Operators Interpolation}\label{sec: pdmd-nuthos}
 

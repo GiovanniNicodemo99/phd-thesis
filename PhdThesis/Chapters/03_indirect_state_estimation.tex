@@ -12,13 +12,14 @@ The main results of this chapter have been or will be published in:
 }
 \clearpage
 
-\section{Challenges of state estimation for unobservable fields}
+\section{Challenges of State Estimation for Unobservable Fields}
+
 
 \lettrine[lines=3]{I}{n} the development of Digital Twins, a topic of research that is gaining interest in the nuclear engineering community consists of the investigation of suitable techniques that can reconstruct the full state of the reactor from out-core measurements, even if not all quantities of interest are measurable. The previous chapter has highlighted the challenges and the advantages of DDROM methodologies for direct state estimation; however, issues with these methods arise when only partial observations are available, i.e., one or more fields of interest cannot be directly detected because the corresponding set of physical sensors is not available. Rigorously speaking, the absence of data makes data assimilation not possible; however, for coupled or multi-physics problems, such as nuclear reactors, investigating the possibility of extracting some information on the unobservable fields from the observable ones is legitimate \cite{gong_data-enabled_2022, gong_parameter_2023, introini_non-intrusive_2023}: it is reasonable to assume that a certain field, easily measurable (as the temperature) can embed information about other fields like the neutron flux or the velocity of the liquid fuel \cite{demaziere_6_2020, introini_non-intrusive_2023, aufiero_development_2014, cavalleri_non-intrusive_2018}. 
 
-This particular problem has been faced by the authors in \cite{cammi_data-driven_2024,introini_non-intrusive_2023}, adopting a two-step procedure for the indirect reconstruction of the fields of interest similar to \cite{gong_parameter_2023}. The overall algorithm consists of a parameter estimation problem from a sparse set of measurements of a single (observable) field to obtain the characteristic parameters (including time) of the system, followed by an interpolation procedure of the reduced coordinates \cite{ortali_gaussian_2022}.
+This particular problem has been faced by the author in \cite{cammi_data-driven_2024,introini_non-intrusive_2023}, adopting a two-step procedure for the indirect reconstruction of the fields of interest similar to \cite{gong_parameter_2023}. The overall algorithm consists of a parameter estimation problem from a sparse set of measurements of a single (observable) field to obtain the characteristic parameters (including time) of the system, followed by an interpolation procedure of the reduced coordinates \cite{ortali_gaussian_2022}.
 
-\begin{figure}[tp]
+\begin{figure}[htbp]
     \centering
     \includegraphics[width=1\linewidth]{Pictures/Chap04_IR/ir_for_mp.pdf}
     \caption{Scheme of indirect reconstruction methodologies for Multi-Physics (MP) models of nuclear reactors: given a model able to describe the spatio-temporal behaviour of two fields $\phi_1$ and $\phi_2$ and some measurements of only $\phi_2$, a state estimation technique based on DDROM can be developed to obtain an estimate of $\phi_2$.}
@@ -27,13 +28,13 @@ This particular problem has been faced by the authors in \cite{cammi_data-driven
 
 The idea of combining an MP model and partial measures of a field only is reported in Figure \ref{fig: chap04-ir-idea}: since the fields are coupled together through the system of coupled PDEs, it is reasonable to say that some observations of a single field might also embed information about the unobservable quantity. Mathematically, the problem faced in this chapter can be summarised as follows:
 \begin{quotation}
-	\noindent\textit{Assuming to have a system described by the quantities $\phi_1$ and $\phi_2$, coupled together, given $Z = Z_N^{\phi_1}\times Z_N^{\phi_2}$ as the reduced spaces of the two quantities and $$\left\{{y}_m^{obs}=v_m({\phi_1}^{true})+\varepsilon_m\right\}_{m=1}^M$$
-	the measurement vector, estimate the state of the system $({\phi_1}^\star, {\phi_2}^\star)$}.
+	\noindent\textit{Assuming to have a system described by the quantities $\phi$ and $\vec{u}$, coupled together, given $Z = Z_N^{\phi}\times Z_N^{\vec{u}}$ as the reduced spaces of the two quantities and $$\left\{{y}_m^{obs}=v_m({\phi}^{true})+\epsilon_m\right\}_{m=1}^M$$
+	the measurement vector (with noise $\epsilon_m$), estimate the state of the system $({\phi}^\star, {\vec{u}}^\star)$}.
 \end{quotation}
 
 This chapter analyses two different approaches to estimate unobservable fields from local observations of simple fields: at first a two-step approach based on parameter estimation is investigated, then a surrogate model using Gaussian Process Regression is built to directly map the measurements of the simple field to the reduce state. The former idea is based on the fact that local observations carry enough information able to estimate the characteristic parameter of the state ($\boldsymbol{\mu}^\star$), similar to parameter estimation problems (a class of inverse problems) \cite{lukassen_parameter_2018}, and then the POD with Interpolation \cite{demo_complete_2019} is used to retrieve the full state of the system. On the other hand, the latter approach is based on the direct relationship between fields, in particular on the fact that the measurements of a simple field can be linked to the reduced state of the system due to intrinsic multi-physics nature of the problems under study; in this case, a Machine Learning\footnote{In this part of the thesis, deep neural networks will not be considered, focusing more on methodologies like Gaussian Process Regression, which has a significant theoretical foundations in Bayesian statistics \cite{rasmussen_gaussian_2006}.} based algorithm will be adopted to build the surrogate map between measurements and reduced coefficients.
 
-\section{Two-Step Indirect Reconstruction algorithm}\label{sec: chap04-ir-cavalleri}
+\section{Two-Step Indirect Reconstruction Algorithm}\label{sec: chap04-ir-cavalleri}
 
 In Chapter \ref{cha: rom-theory}, the Data-Assimilation (DA) framework has been presented as a general theory able to merge together mathematical models and local measurements. This problem can be formulated in a variational way as follows \cite{carrassi_data_2018, lorenc_analysis_1986, rabier_variational_2003}:
 \begin{equation}
@@ -73,47 +74,47 @@ To guarantee that $\boldsymbol{\beta}(\boldsymbol{\mu})$ belongs to the image of
 \end{equation}
 such that $\boldsymbol{\beta}\leftarrow \mathcal{F}(\boldsymbol{\mu})$. In this way, the constraints are now placed on the reduced coefficients. To solve this optimization problem, global minimization methods are needed: the package \textit{pyforce} \cite{pyforce2024} has implemented either differential evolution \cite{Storn:1997aa} or a combination of brute force (for samples from the parametric domain the cost function is evaluated, see \href{https://docs.scipy.org/doc/scipy/reference/generated/scipy.optimize.brute.html}{scipy documentation}, then the minimum is used as first guess for a least square minimizer for local minimization). 
 
-Solving this optimisation problem in the latent space allows to obtain a reduced approximation of the parametric state, which can be used to reconstruct the unobservable field $\phi(\vec{x};\boldsymbol{\mu})$ through the POD with Interpolation technique \cite{demo_complete_2019,introini_non-intrusive_2023, LoVerso2024, ortali_gaussian_2022} (see Section \ref{sec: chap02-gpr}). Being $\{\psi_n \}_{n=1}^N$ the set of POD basis, the high-fidelity solution $\phi(\vec{x};\boldsymbol{\mu})$ is expressed as:
+Solving this optimisation problem in the latent space allows to obtain a reduced approximation of the parametric state, which can be used to reconstruct the unobservable field $\vec{u}(\vec{x};\boldsymbol{\mu})$ through the POD with Interpolation technique \cite{demo_complete_2019,introini_non-intrusive_2023, LoVerso2024, ortali_gaussian_2022} (see Section \ref{sec: chap02-gpr}). Being $\{\boldsymbol{\varphi}_n \}_{n=1}^N$ the set of POD basis, the high-fidelity solution $\vec{u}(\vec{x};\boldsymbol{\mu})$ is expressed as:
 \begin{equation}
-    \phi(\vec{x};\boldsymbol{\mu}) \simeq \sum_{n=1}^N\alpha_n(\boldsymbol{\mu})\cdot \psi_n(\vec{x}),
+    \vec{u}(\vec{x};\boldsymbol{\mu}) \simeq \sum_{n=1}^N\alpha_n(\boldsymbol{\mu})\cdot \boldsymbol{\varphi}_n(\vec{x}),
     \label{eqn: POD-expansion}
 \end{equation}
-where $\{\alpha_n \}_{n=1}^N$ are the POD modal coefficients, given by the projection of $\phi(\vec{x};\boldsymbol{\mu})$ onto each POD mode. The matrix of coefficient thus becomes, for each parameter in the training set:
+where $\{\alpha_n \}_{n=1}^N$ are the POD modal coefficients, given by the projection of $\vec{u}(\vec{x};\boldsymbol{\mu})$ onto each POD mode. The matrix of coefficient thus becomes, for each parameter in the training set:
 \begin{equation}
-    A_{pn} = \scalarprod{\phi(\vec{x};\boldsymbol{\mu}_p)}{\psi_n(\vec{x})}_{\mathcal{U}},\qquad \boldsymbol{\mu}_p\in\Xi^{\text{train}}\quad \text{ and }\quad n =1, \dots, N,
+    A_{pn} = \scalarprod{\vec{u}(\vec{x};\boldsymbol{\mu}_p)}{\boldsymbol{\varphi}_n(\vec{x})}_{\mathcal{U}},\qquad \boldsymbol{\mu}_p\in\Xi^{\text{train}}\quad \text{ and }\quad n =1, \dots, N,
 \end{equation}
 with $\scalarprod{\cdot}{\cdot}_{\mathcal{U}}$ being the inner product in the space $\mathcal{U}$ and $\Xi^{\text{train}}\subset\mathcal{D}$ being the training set of parameters. Then, in the online phase, the modal coefficients are interpolated for any new parameter, obtaining an approximated solution using the POD with Interpolation. Different interpolation methods can be used, and this choice severely impacts the interpolation error. It is worth mentioning that the developed IR algorithm based on GEIM is robust against noise, as it considers the minimisation between the reconstructed field and the experimental observations. The complete procedure of the method adopted in this work is given in Algorithm \ref{Algo: IR}: more details about the GEIM-based IR method can be found in \cite{introini_non-intrusive_2023, riva_hybrid_2023-2}.
 
 \begin{algorithm}[htbp]
 \color{black}
 	\textbf{Input} \\
-	$\quad$ Snapshots $(u, \phi)(\vec{x};\boldsymbol{\mu})\quad \boldsymbol{\mu}\in\Xi_{train}$\;
+	$\quad$ Snapshots $(\vec{u}, \phi)(\vec{x};\boldsymbol{\mu})\quad \boldsymbol{\mu}\in\Xi_{train}$\;
 	$\quad$ Max Sensors Available $M$, Reduced space tolerance $tol$\;
 	\textbf{Output} \\
-	$\quad$ State estimation of the unobservable field $ \phi^\star(\vec{x};\boldsymbol{\mu}^\star)$\; $ $\\
+	$\quad$ State estimation of the unobservable field $ \vec{u}(\vec{x};\boldsymbol{\mu}^\star)$\; $ $\\
 	\textbf{Offline Stage}\\
 	$\quad$ Construction of the reduced spaces\\
-	$\qquad Z_M^u=\text{span}(q_1, q_2,\dots, q_M)=$ GEIM-Offline$\left(u(\boldsymbol{\mu}), \Xi_{train}, M, tol\right)$\;
-	$\qquad Z_N^\phi=\text{span}(\psi_1, \psi_2,\dots, \psi_M)=$ POD-Offline$\left(\phi(\boldsymbol{\mu}),\Xi_{train}, M, tol\right)$\;
+	$\qquad Z_M^u=\text{span}(q_1, q_2,\dots, q_M)=$ GEIM-Offline$\left(\phi(\boldsymbol{\mu}), \Xi_{train}, M, tol\right)$\;
+	$\qquad Z_N^\vec{u}=\text{span}(\boldsymbol{\varphi}_1, \boldsymbol{\varphi}_2,\dots, \boldsymbol{\varphi}_N)=$ POD-Offline$\left(\vec{u}(\boldsymbol{\mu}),\Xi_{train}, M, tol\right)$\;
 	$\quad$ Selection of sensors\\
-	$\qquad v_m(\cdot) =$ GEIM$(Z_M^u)\qquad m = 1, \dots M$\;
-	$\quad$ Construction of the maps $\mathcal{F}: \boldsymbol{\mu}\rightarrow (\boldsymbol{\beta}^u, \boldsymbol{\alpha}^\phi)(\boldsymbol{\mu})$\;
+	$\qquad v_m(\cdot) =$ GEIM$(Z_M^\phi)\qquad m = 1, \dots M$\;
+	$\quad$ Construction of the maps $\mathcal{F}: \boldsymbol{\mu}\rightarrow (\boldsymbol{\beta}^u, \boldsymbol{\alpha}^\vec{u})(\boldsymbol{\mu})$\;
 	\textbf{Online Stage}\\
-        $\quad$ Collect measurements $\vec{y}$ of field $u$\;
+        $\quad$ Collect measurements $\vec{y}$ of field $\phi$\;
 	$\quad$ Estimation of the parameter $\boldsymbol{\mu}^\star$ by solving \eqref{eqn: chap04-IR-optimisation}\;
-        $\quad$ Compute the coefficients from the map $\mathcal{F}: \boldsymbol{\mu}^\star\rightarrow \boldsymbol{\alpha}^\phi(\boldsymbol{\mu}^\star)$\;
-	$\quad$ Estimation of the unobservable fields $\phi^{\star}$ with \eqref{eqn: POD-expansion}\;
+        $\quad$ Compute the coefficients from the map $\mathcal{F}: \boldsymbol{\mu}^\star\rightarrow \boldsymbol{\alpha}^\vec{u}(\boldsymbol{\mu}^\star)$\;
+	$\quad$ Estimation of the unobservable fields $\vec{u}(\boldsymbol{\mu}^{\star})$ with \eqref{eqn: POD-expansion}\;
 	\caption{Indirect Reconstruction  Computational Procedure}
 	\label{Algo: IR}
 \end{algorithm}
 
 In the end, it must be highlighted that this methodology is expected to work well if the background model and the experimental observations are in good agreement: in fact, the minimization problem was derived by assuming that there is no correction term, differently from the PBDW.
 
-\subsection{Application to Molten Salt Fast Reactor from boundary sensors}
+\subsection{Application to Molten Salt Fast Reactor from Boundary Sensors}
 
-In this section, the application of the aforementioned algorithm will be presented. The test case is the Molten Salt Fast Reactor under Loss of Heat Sink (LOHS) transient, as in Section \ref{sec: chap03-msfr-bound-sens}, and the same train and test sets (see Eq. \eqref{eqn: chap03-bound-sens-traintest-split}). The two-step approach composed by Parameter Estimation and subsequent POD-I will be investigated by comparing the results for the different sensor configurations ID (no constraints), BF (full boundary) and BP (partial boundary), reported in Figure \ref{fig: geim-sensor-placement}. The temperature field is one of the easiest field to measure, therefore its measurements are used as input for the two-step indirect reconstruction algorithm, hence all the other fields are indirectly estimated. Similarly to Section \ref{sec: chap03-msfr-bound-sens}, the parameter in this case is the time $t$ only.
+In this section, the application of the aforementioned algorithm will be presented. The test case is the Molten Salt Fast Reactor under Loss of Heat Sink (LOHS) transient, as in Section \ref{sec: chap03-msfr-bound-sens}, and the same train and test sets (see Eq. \eqref{eqn: chap03-bound-sens-traintest-split}). The two-step approach composed by Parameter Estimation and subsequent POD-I will be investigated by comparing the results for the different sensor configurations ID (no constraints), BF (full boundary) and BP (partial boundary), reported in Figure \ref{fig: geim-sensor-placement}. The temperature field $T$ is one of the easiest field to measure, therefore its measurements are used as input for the two-step indirect reconstruction algorithm, hence all the other fields are indirectly estimated. Similarly to Section \ref{sec: chap03-msfr-bound-sens}, the parameter in this case is the time $t$ only.
 
-During the offline phase, the POD modes for the fields of interest (velocity, neutron flux and precursor group 6, as an example) are generated, and the mapping functions $\{\mathcal{F}_n(t)=\alpha_n(t)\}_{n=1}^N$ and $\{\mathcal{F}_m(t)=\beta_m(t)\}_{m=1}^M$ are created. For this case, cubic piecewise interpolation is adopted both for the GEIM and the POD coefficients for the unobservable fields, following some sensitivity tests.
+During the offline phase, the POD modes for the fields of interest (velocity $\vec{u}$, neutron flux $\phi$ and $6-th$ group of precursor $c_6$, as an example) are generated, and the mapping functions $\{\mathcal{F}_n(t)=\alpha_n(t)\}_{n=1}^N$ and $\{\mathcal{F}_m(t)=\beta_m(t)\}_{m=1}^M$ are created. For this case, cubic piecewise interpolation is adopted both for the GEIM and the POD coefficients for the unobservable fields, following some sensitivity tests.
 
 \begin{figure}[htbp]
     \centering
@@ -122,7 +123,7 @@ During the offline phase, the POD modes for the fields of interest (velocity, ne
     \label{fig: pe-errors}
 \end{figure}
 
-The estimation phase to find the parameter from the measurements of the temperature has been performed for all the strategies of sensors’ selection (ID, BF and BP), giving comparable results, as seen in Figure \ref{fig: pe-errors}. This phase is the most challenging one, because of the global optimisation problem that must be solved during the online step: this may be an issue for highly non-convex cost functions since the time required to reach the minimum can be high (whereas the online phase should be kept as computationally cheap as possible). In this case, in which there is only one parameter, the solution is almost instantaneous with negligible costs; however, if the number of parameters increases, this phase can be computationally challenging, since a $p-$dimensional usually non-convex minimisation problem has to be solved. 
+The estimation phase to find the parameter from the measurements of the temperature has been performed for all the strategies of sensors’ selection (ID, BF and BP), giving comparable results, as seen in Figure \ref{fig: pe-errors} in terms of absolute and relative error\footnote{These metrics are defined for the generic parameter $\boldsymbol{\mu}$ as follows: $E_M=\norma{\boldsymbol{\mu} - \hat{\boldsymbol{\mu}}_M}_2$ and $\varepsilon_M=\frac{\norma{\boldsymbol{\mu} - \hat{\boldsymbol{\mu}}_M}_2}{\norma{\boldsymbol{\mu}}_2}$ given $\hat{\boldsymbol{\mu}}_M$ as the estimated parameter with $M$ measures. In the context of this section $\boldsymbol{\mu}\equiv t$.}. This phase is the most challenging one, because of the global optimisation problem that must be solved during the online step: this may be an issue for highly non-convex cost functions since the time required to reach the minimum can be high (whereas the online phase should be kept as computationally cheap as possible). In this case, in which there is only one parameter, the solution is almost instantaneous with negligible costs; however, if the number of parameters increases, this phase can be computationally challenging, since a $p-$dimensional usually non-convex minimisation problem has to be solved. 
 
 \begin{figure}[htbp]
     \centering
@@ -165,34 +166,34 @@ Nevertheless, it is important to analyse the reconstruction error of unobservabl
 
 Figures \ref{fig: glyph-u-PODI-test}, \ref{fig: contour-u-PODI-test} and \ref{fig: contour-p-PODI-test} show the glyph and contour plots for the velocity, the neutron flux and the sixth precursor group at $t=19.90$ s (within the test set): in every case, the reconstructed field is very close to the true one with negligible differences. Therefore, the POD-I can accurately reconstruct all the fields, providing a good estimation of the parameter. Indeed, the most important limitations of this method lay in the parameter estimation phase and the correct choice of the reduced space for the indirectly reconstructed fields: for the test case at hand, the optimisation and the linear subspace spanned by POD modes are sufficient to accurately predict the behaviour of the quantities of interest.
 
-\section{Gaussian Processes for Indirect Reconstruction}\label{sec: chap04-ir-gpr}
+\section{Gaussian Process Regression for Indirect Reconstruction}\label{sec: chap04-ir-gpr}
 
 This section aims at extending the two-step indirect reconstruction algorithm \ref{Algo: IR} by exploiting the potentialities of ML techniques in learning input-output relations, further generalising the methodology. In particular, Gaussian Process Regression (GPR) \cite{rasmussen_gaussian_2006} is used to learn the input-output relationship between the measurements of an easy-to-measure field and the reduced coefficients of the other unobservable fields. This ML technique has already been used to create surrogate models from the parameter state to the reduced coefficients in \cite{guo_reduced_2018, guo_data-driven_2019, hesthaven_non-intrusive_2018}, giving promising results. At this stage, no deep architecture will be investigated, contrary to the literature in which different sensor-based state estimation techniques adopting deep neural networks have been proposed \cite{cheng_efficient_2024, LU2022114778, Luo2023_PODAE, Nair_Goza_2020, williams_sensing_2023}.
 
 \begin{algorithm}[htbp]
 	\textbf{Input} \\
-	$\quad$ Snapshots $(u, \phi)(\vec{x};\boldsymbol{\mu})\quad \boldsymbol{\mu}\in\Xi_{train}$\;
+	$\quad$ Snapshots $(\vec{u}, \phi)(\vec{x};\boldsymbol{\mu})\quad \boldsymbol{\mu}\in\Xi_{train}$\;
 	$\quad$ Max Sensors Available $M$, Reduced space tolerance $tol$\;
 	\textbf{Output} \\
-	$\quad$ State estimation of the unobservable field $ \phi^\star(\vec{x};\boldsymbol{\mu}^\star)$\; $ $\\
+	$\quad$ State estimation of the unobservable field $ \vec{u}(\vec{x};\boldsymbol{\mu}^\star)$\; $ $\\
 	\textbf{Offline Stage}\\
 	$\quad$ Construction of the reduced spaces\\
-	$\qquad Z_M^u=\text{span}(q_1, q_2,\dots, q_M)=$ GEIM-Offline$\left(u(\boldsymbol{\mu}), \Xi_{train}, M, tol\right)$\;
-	$\qquad Z_N^\phi=\text{span}(\psi_1, \psi_2,\dots, \psi_M)=$ POD-Offline$\left(\phi(\boldsymbol{\mu}),\Xi_{train}, M, tol\right)$\;
+	$\qquad Z_M^\phi=\text{span}(q_1, q_2,\dots, q_M)=$ GEIM-Offline$\left(\phi(\boldsymbol{\mu}), \Xi_{train}, M, tol\right)$\;
+	$\qquad Z_N^\vec{u}=\text{span}(\boldsymbol{\varphi}_1, \boldsymbol{\varphi}_2,\dots, \boldsymbol{\varphi}_M)=$ POD-Offline$\left(\vec{u}(\boldsymbol{\mu}),\Xi_{train}, M, tol\right)$\;
 	$\quad$ Selection of sensors\\
-	$\qquad v_m(\cdot) =$ GEIM$(Z_M^u)\qquad m = 1, \dots M$\;
-	$\quad$ Construction of the maps with GPR $\mathcal{M}: \vec{y}^{obs}(\boldsymbol{\mu})\rightarrow  \boldsymbol{\alpha}^\phi(\boldsymbol{\mu})$\;
+	$\qquad v_m(\cdot) =$ GEIM$(Z_M^\phi)\qquad m = 1, \dots M$\;
+	$\quad$ Construction of the maps with GPR $\mathcal{M}: \vec{y}^{obs}(\boldsymbol{\mu})\rightarrow  \boldsymbol{\alpha}^\vec{u}(\boldsymbol{\mu})$\;
 	\textbf{Online Stage}\\
-        $\quad$ Collect measurements $\vec{y}$ of field $u$\;
-        $\quad$ Compute the coefficients from the map $\mathcal{M}: \vec{y}^{obs,\star}(\boldsymbol{\mu}^\star)\rightarrow \boldsymbol{\alpha}^\phi(\boldsymbol{\mu}^\star)$\;
-	$\quad$ Estimation of the unobservable fields $\phi^{\star}$ with \eqref{eqn: POD-expansion}\;
+        $\quad$ Collect measurements $\vec{y}$ of field $\phi$\;
+        $\quad$ Compute the coefficients from the map $\mathcal{M}: \vec{y}^{obs,\star}(\boldsymbol{\mu}^\star)\rightarrow \boldsymbol{\alpha}^\vec{u}(\boldsymbol{\mu}^\star)$\;
+	$\quad$ Estimation of the unobservable field $\vec{u}^{\star}$ with \eqref{eqn: POD-expansion}\;
 	\caption{Indirect Reconstruction with GPR - Computational Procedure}
 	\label{Algo: IR-GPR}
 \end{algorithm}
 
 As before, the GEIM algorithm is used to place sensors in the available zones for the observable quantity, from which the evaluations of the sensors are calculated, which will be referred to as measures of the observable field. The GPR is required to learn the input/output relation between the measures of the observable field and the latent dynamics of the unobservable ones \cite{rozza_model_2020,williams_sensing_2023}. This approach will be referred to as MISO-GPRs (the overall procedure is reported in Algorithm \ref{Algo: IR-GPR}), standing for Multiple Input Single Output - GPR, in which several GPR models (one for each reduced coefficient) are trained to learn the input/output relationship between the measures of the observable field and the reduced coefficients of the unobservable fields. This methodology could easily be extended also to multi-output GPR \cite{dai_efficient_2017}.
 
-\subsection{Application to Molten Salt Fast Reactor from out-core sensors}
+\subsection{Application to Molten Salt Fast Reactor from Out-Core Sensors}
 
 Algorithm \ref{Algo: IR-GPR} is now tested on the simulation data of an accidental scenario of the MSFR, i.e. the OVERSPEED: due to some malfunctioning, the pump exponentially increases its velocity, causing an increase of the heat exchange through forced convection; this results in a decrease of the average core temperature which strongly affects the neutronics by modifying the group constants and, due to the negative feedback coefficient, causes an increase in the reactivity and therefore in the overall power. The typical evolution of the average temperature, the $z$-component of the velocity in the pump and the normalised core power during this transient are plotted in Figure \ref{fig: core-qties}; this transient can be dangerous for the high levels of neutron flux reached, potentially damaging the structural materials. 
 
@@ -245,17 +246,15 @@ Nevertheless, the GPR is able to include the most dominant physics of the quanti
     \label{fig: podi-errors-ml}
 \end{figure}
 
-In addition to the capability of reproducing the latent dynamics, it is also important to assess the reconstruction capability at the full-order level, by projecting back the modal coefficient on the high-dimensional space from which the snapshots were generated. Let $\mathcal{P}_N\left[u(\cdot;\boldsymbol{\mu})\right]$ be the reconstruction operator with basis rank $N$ for the generic field $q(\cdot;\boldsymbol{\mu})$ and let $r_N\left[u(\cdot;\boldsymbol{\mu})\right](\vec{x}) = \left| u(\cdot;\boldsymbol{\mu}) - \mathcal{P}_N\left[u(\cdot;\boldsymbol{\mu})\right]\right|$ be the residual field. The average absolute $E_N$ and relative $\varepsilon_N$ error measured in $\norma{\cdot}_{L^2(\Omega)}$ are defined as
+In addition to the capability of reproducing the latent dynamics, it is also important to assess the reconstruction capability at the full-order level, by projecting back the modal coefficient on the high-dimensional space from which the snapshots were generated. Let $\mathcal{P}_N\left[u(\cdot;\boldsymbol{\mu})\right]$ be the reconstruction operator with basis rank $N$ for the generic field $u(\cdot;\boldsymbol{\mu})$ and let $r_N\left[u(\cdot;\boldsymbol{\mu})\right](\vec{x}) = \left| u(\cdot;\boldsymbol{\mu}) - \mathcal{P}_N\left[u(\cdot;\boldsymbol{\mu})\right]\right|$ be the residual field. The average relative $\varepsilon_N$ error measured in $\norma{\cdot}_{L^2(\Omega)}$ is defined as
 \begin{equation}
     \begin{split}
-        E_N &= \frac{1}{\text{dim}(\Xi^{\text{test}})}\sum_{\boldsymbol{\mu}\in\Xi^{\text{test}}}\norma{r_N(\vec{x};\boldsymbol{\mu})}_{L^2(\Omega)}
-        \\
         \varepsilon_N &= \frac{1}{\text{dim}(\Xi^{\text{test}})}\sum_{\boldsymbol{\mu}\in\Xi^{\text{test}}}\frac{\norma{r_N(\vec{x};\boldsymbol{\mu})}}{\norma{u(\vec{x};\boldsymbol{\mu})}
           }_{L^2(\Omega)}
     \end{split}
     \label{eqn: error-defs-4}
 \end{equation}
-given $\Xi^{\text{test}}\subset\mathcal{D}$ a subset of the parameter space with unseen data. The full-order fields are estimated adopting the POD with Interpolation \cite{ortali_gaussian_2022}, meaning that the POD modes of the generic field $u$, i.e., $\psi_{n,u}(\vec{x})$,  are linearly combined and weighted with respect to the reduced coefficients estimated by the GPR models. Figure \ref{fig: podi-errors-ml} shows the average reconstruction errors for the different fields, split into the group fluxes, the precursors, the decay heat and the thermal-hydraulics ones: on the left, the absolute error is reported, whereas on the right the relative one is shown. For each field, the relative error saturates around 1\%, which is a good sign that the indirect reconstruction has produced a quite accurate estimation of the full-order field even for unobservable quantities. The saturation on the error, which is present for any field, was already observed in \cite{cammi_data-driven_2024, introini_non-intrusive_2023}: this can be related to the fact that the input measurements are not clean, but actually polluted by random noise; moreover, the GPR is only able to learn the most dominant dynamics, and more sophisticated algorithms or different kernel functions may be needed if the high-frequency dynamics are sought to be predicted.
+given $\Xi^{\text{test}}\subset\mathcal{D}$ a subset of the parameter space with unseen data. The full-order fields are estimated adopting the POD with Interpolation \cite{ortali_gaussian_2022}, meaning that the POD modes of the generic field $u$, i.e., $\varphi_{n}^u(\vec{x})$,  are linearly combined and weighted with respect to the reduced coefficients estimated by the GPR models. Figure \ref{fig: podi-errors-ml} shows the average reconstruction errors for the different fields, split into the group fluxes, the precursors, the decay heat and the thermal-hydraulics ones: on the left, the absolute error is reported, whereas on the right the relative one is shown. For each field, the relative error saturates around 1\%, which is a good sign that the indirect reconstruction has produced a quite accurate estimation of the full-order field even for unobservable quantities. The saturation on the error, which is present for any field, was already observed in \cite{cammi_data-driven_2024, introini_non-intrusive_2023}: this can be related to the fact that the input measurements are not clean, but actually polluted by random noise; moreover, the GPR is only able to learn the most dominant dynamics, and more sophisticated algorithms or different kernel functions may be needed if the high-frequency dynamics are sought to be predicted.
 
 \begin{figure*}[htbp]
     \centering
@@ -266,7 +265,7 @@ given $\Xi^{\text{test}}\subset\mathcal{D}$ a subset of the parameter space with
 
 In the end, Figure \ref{fig: vel-pvfig-recon} reports a comparison of the velocity $\vec{u}$ between the FOM solution and the output of the indirect learning process, considering 15 basis functions for the POD, at the last time instant $t=24.90$ s (within the test set). The main flow and the recirculation regions are perfectly predicted; conversely, most of the errors are concentrated in the lower-left edge of the blanket, in which high-frequency dynamics (which the GPR is not able to correctly learn) occur. Nevertheless, the overall estimation is almost perfect, and given a peak velocity of 20 m/s, the maximum residual error is one order of magnitude lower. As the velocity is typically the hardest-to-reconstruct field, since it exhibits the slowest decaying POD eigenvalues, only this field is reported for the sake of brevity.
 
-\subsection{Comparison with two-step approach}
+\subsection{Comparison with Two-Step Approach}
 
 In the previous section, it has been shown that Gaussian Process Regression can be used to map multiple temperature measurements (with sensors constrained to stay outside the liquid core) to the reduced coefficients of all the other quantities of interest using a Multiple-Input-Single-Output approach. 
 

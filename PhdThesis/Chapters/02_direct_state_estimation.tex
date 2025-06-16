@@ -16,7 +16,7 @@ The main results of this chapter have been published in:
 
 \clearpage
 
-\section{Challenges of sensor placement and out-of-core state estimation}
+\section{Challenges of Sensor Placement and Out-of-Core State Estimation}
 
 \lettrine[lines=3]{T}{he} previous chapters have highlighted how data-driven reduced-order modelling approaches can be used to integrate experimental observations with mathematical models; in particular, integration at the reduced-order (latent) level is sought to reconstruct the state of the system whilst keeping reasonable computational times. Nevertheless, the use of experimental observations open some issues regarding sensors \cite{argaud_sensor_2018, introini_non-intrusive_2023}:
 \begin{itemize}
@@ -27,7 +27,7 @@ The main results of this chapter have been published in:
     \item there are some variables that cannot be observed since a sensor for it may not be available (this aspect will be investigated in Chapter \ref{cha: indirect-estimate}).
 \end{itemize}
 
-These issues have motivated the development of sensor positioning algorithms to maximise the amount of information extracted from the physical system. Several approaches have been proposed in the literature, focusing on a sensor placement algorithm able to account for physical information coming from simulation data \cite{clark_greedy_2019, gong_reactor_2024, karnik_constrained_2024, manohar_data-driven_2018}: algorithms like the Generalised Empirical Interpolation Method (GEIM) and the SGREEDY, presented in Chapter \ref{cha: rom-theory}, search for the optimal configuration able to provide a state estimation as accurate as possible; both methods work in the reduced space allowing to look for the best positions of sensors able to update the background space spanned by the reduced basis functions.
+These issues have motivated the development of sensor positioning algorithms to maximise the amount of information extracted from the physical system. Several approaches have been proposed in the literature, focusing on a sensor placement algorithm able to account for physical information coming from simulation data \cite{clark_greedy_2019, gong_reactor_2024, karnik_constrained_2024, manohar_data-driven_2018}: algorithms like the Generalised Empirical Interpolation Method (GEIM) and the SGreedy, presented in Chapter \ref{cha: rom-theory}, search for the optimal configuration able to provide a state estimation as accurate as possible; both methods work in the reduced space allowing to look for the best positions of sensors able to update the background space spanned by the reduced basis functions.
 
 In particular, the focus of this chapter will be on the Direct State Estimation problem:
 \begin{quotation}
@@ -49,7 +49,7 @@ Given an optimised system compared to sensor locations, another issue that can o
 
 Last but not least, these direct reconstruction algorithms have been conceived to monitor real facilities; thus, it is important to assess their performance not only on simulation and synthetic data but also on real systems and experimental data, more affected by problems related to noise and limited available sensors. To this aim, the DYNASTY experimental facility \cite{battistini_development_2021, benzoni_preliminary_2023, cammi_dynasty_2016, cammi_dynamics_2019, pini_experimental_2016, riva_hybrid_2023-2}, a natural circulation loop built at Politecnico di Milano, has been used as a test case for an assessment of the GEIM algorithm to a real system (Section \ref{sec: chap03-dyn}).
 
-\section{Influence of constrained sensor positions to state estimation}\label{sec: chap03-constrsens}
+\section{Influence of Constrained Sensor Positions to State Estimation}\label{sec: chap03-constrsens}
 
 As already mentioned, constraints to the available locations for sensors are to be introduced, mimicking the fact that there are regions in nuclear reactors in which it is challenging or even impossible to place experimental probes. It becomes then important to investigate how the state estimation techniques perform under these constraints and how the reconstruction is affected. Previous studies \cite{argaud_sensor_2018, gong_data_2018, introini_non-intrusive_2023, maday_generalized_2015, riva_hybrid_2023-1, riva_hybrid_2023-2} showed that the \textit{a-priori} error estimate of the GEIM algorithm worsens as more constrained are introduced, due to the increase in the Lebesgue constant and a subsequent loss in the optimality of the reconstruction (Section \ref{sec: chap02-geim-off}).
 
@@ -62,7 +62,7 @@ Nevertheless, numerical evidence shows that, even though the interpolant is not 
     \label{fig: chap02-lohs-transient}
 \end{figure}
 
-\subsection{Boundary sensing in a Loss of Heat Sink accidental scenario}\label{sec: chap03-msfr-bound-sens}
+\subsection{Boundary Sensing in a Loss of Heat Sink Accidental Scenario}\label{sec: chap03-msfr-bound-sens}
 
 For the analysis, the MSFR transient considered is a Loss of Heat Sink (LOHS) transient. Starting from nominal power 3 GW$_{\text{th}}$ and critical conditions, the heat transfer coefficient between the reactor core and the heat sink is reduced by 25\% with a constant mass flow rate. This accidental condition results in a reduction of the power of the reactor and of the maximum temperature, even though the mean temperature slightly increases due to the reduction in the heat transfer coefficient (Figure \ref{fig: chap02-lohs-transient}).
 
@@ -95,7 +95,7 @@ In terms of error calculation, they are measured in the $L^2$ space as absolute 
 \end{equation}
 given $\mathcal{P}_M\left[T(\cdot;\boldsymbol{\mu})\right]$ a “projection” operator taking as an input the true field $T$ and returning the reconstruction using model order reduction with $M$ basis functions. In the end, the measurements $\vec{y}\in\mathbb{R}^M$ are generated from the snapshots by computing the action of the functionals $\{v_m\}_{m=1}^M$ on the snapshots. The data of the online phase are then polluted by random noise $\epsilon_m$, modelled as a random variable distributed as a normal $\mathcal{N}(0,\sigma^2)$, in which $\sigma=2.3$ K \cite{arora_advanced_2021}.
 
-\paragraph{Reconstruction Capabilities of TR-GEIM}
+\paragraph{Reconstruction capabilities of TR-GEIM}
 
 Starting from the training snapshots, the offline phase of the GEIM algorithm can be performed, obtaining the magic functions and magic sensors for the temperature\footnote{This field is typically one of the easiest to be measured \cite{cammi_data-driven_2024, introini_advanced_2021}, making it more suited to be studied in state estimation problems. Furthermore, it is worth mentioning that the methodology proposed is general and it is independent on the specific field to measure.}, considering all three scenarios for sensor positions.
 
@@ -164,7 +164,7 @@ Figure \ref{fig: direct-geim-T} shows how the reconstruction error for the tempe
 
 In Figure \ref{fig: contour-direct-T-test}, the contour plots of the reconstructed field and the residual field, i.e. the absolute difference between the truth and the interpolant, are reported: both the unconstrained ID case and the two constrained ones correctly reconstruct the temperature profile in-core, indicating that the direct reconstruction of fields in the whole domain of interest from boundary sparse noisy data is feasible since the difference between the three strategies for sensor positioning is negligible.
 
-\paragraph{Prediction Capabilities of TR-GEIM}
+\paragraph{Prediction capabilities of TR-GEIM}
 
 The extrapolation/prediction capabilities of TR-GEIM are now tested by using snapshots with the correspondent parameter outside the training domain; in particular, the parameters are sampled in $\Xi_{\text{predict}}$. The magic functions and magic sensors obtained from the previous sections are used, along with the optimal values of the hyperparameter $\lambda^\star$. The prediction capabilities of TR-GEIM will be assessed using noisy data polluted with the same variance of the previous sections. 
 
@@ -186,7 +186,7 @@ In the end, the temperature is plotted at the end of the transient, at $t=25$ s,
     \label{fig: contour-u-T-predict}
 \end{figure}
 
-\paragraph{Computational Cost of the Online Phase}
+\paragraph{Computational cost of the online phase}
 
 The snapshots for this simulation have been obtained by running the OpenFOAM solver on High-Performance Cluster, in parallel on four processors on an Intel® Core™ i7-10750H CPU @ 2.60GHz, supported by 16 GB of RAM running at 2933 MHz, taking approximately 6 hours of wall-clock time. On the other hand, the reconstruction with TR-GEIM on the test datasets can be fully retrieved in less than 4 seconds: Table \ref{tab: chap02-icappplus-cputimes} reports the CPU time of the measurements calculations, i.e., evaluations of the functional as in Eq. \eqref{eqn: measure-def}, and the solution of the linear system of TR-GEIM \eqref{eqn: sec2-trgeim-online} to obtain the reduced coefficients and the later state estimation through the linear combination of them with the magic functions. The reduction in time is significant showing why these methods are needed for monitoring and real-time applications.
 
@@ -204,7 +204,7 @@ LinearSystem   & 0.00002 & 0.00002 & 0.00002 \\
 \label{tab: chap02-icappplus-cputimes}
 \end{table}
 
-\subsection{Out-core sensing in a Unprotected Loss of Fuel Flow accidental scenario}\label{sec: chap03-physor-uloff}
+\subsection{Out-Core Sensing in a Unprotected Loss of Fuel Flow Accidental Scenario}\label{sec: chap03-physor-uloff}
 
 \begin{figure}
     \centering
@@ -299,7 +299,7 @@ In \cite{introini_stabilization_2023}, the authors proved that for an unconstrai
         \includegraphics[width=1\linewidth]{Pictures/Chap03_DirRec/physor_plus/TRGEIM/OutTRGEIMvsSnaps_fluxTot.png}
     \caption{Reconstruction using \textit{Refl} approach for TR-GEIM.}
     \end{subfigure}
-    \caption{Contour plots of the total flux (top row) resulted by the FOM $\Phi$ and the TR-GEIM reconstruction $\mathcal{P}_M[\Phi]$ using different sensors with noise level $\sigma=10^{-3}$ and the residual field $\tilde{r}[\Phi] = \left| \Phi - \mathcal{P}_M[\Phi]\right|$.}
+    \caption{Contour plots of the total flux (top row) resulted by the FOM $\Phi$ and the TR-GEIM reconstruction $\mathcal{P}_M[\Phi]$ using different sensors with noise level $\sigma=10^{-3}$ and the residual field ${r}[\Phi] = \left| \Phi - \mathcal{P}_M[\Phi]\right|$.}
     \label{fig: Contour-EndTime-sigma_1e-3}
 \end{figure}
 
@@ -314,13 +314,13 @@ Figure \ref{fig: Contour-EndTime-sigma_1e-3} shows the contour plots of the tota
 
 In the end, Figure \ref{fig: comput-times} reports the average computational costs of the online phase (which does not depend on the noise level), providing the CPU time needed to collect a single measure\footnote{For the synthetic case, this results in the evaluation of the sensors, Eq. \eqref{eqn: chap02-sens-def}.} and the solution of the associated linear system with 15 sensors, Eq. \eqref{eqn: sec2-trgeim-online}. The online phase is basically instantaneous, which is needed for real-time monitoring purposes: indeed, not only constraining the optimisation problem gives a slight improvement in terms of CPU time, but the solution of Eq. \eqref{eqn: sec2-trgeim-online} for an unseen parameter is obtained in roughly 8$\cdot$ 10$^{-4}$ seconds.
 
-\section{Influence of malfunctioning sensors to state estimation}\label{sec: chap03-malfsens}
+\section{Influence of Malfunctioning Sensors to State Estimation}\label{sec: chap03-malfsens}
 
 Until now, sensors have been considered to be perfectly working: under this assumption, the TR-GEIM \cite{introini_non-intrusive_2023, maday_generalized_2013} has been proven to be a reliable tool able to provide accurate state estimation of the (measured) quantities of interest, even using noisy boundary or out-core data \cite{cammi_data-driven_2024, introini_non-intrusive_2023, riva_stefano_neutron_2024}. Similar results can be obtained for the more general formulation embedded in the PBDW \cite{riva_hybrid_2023-1, riva_hybrid_2023-2, taddei_model_2016}. However, the performance of both DDROM algorithms in the presence of malfunctioning sensors has yet to be tested. 
 
 As a first analysis, this section considers two classes of sensor malfunctions \cite{cannarile_novel_2018, cannarile_novel_2020}: a drift from the average value and spikes not related to random noise, which can be expressed in the measurement vector of field $T$ as follows:
 \begin{equation}
-    y_m^u = v_m(u(\vec{x});\,\vec{x}_m,\,s) + \epsilon_m + \mathcal{N}(\kappa, \rho) \qquad  \text{ with } m = 1, \dots M
+    y_m = v_m(u(\vec{x});\,\vec{x}_m,\,s) + \epsilon_m + \mathcal{N}(\kappa, \rho) \qquad  \text{ with } m = 1, \dots M
     \label{eqn: chap03-drifted-measure}
 \end{equation}
 in which high values of $\kappa$ correspond to drifting, whereas high values of $\rho$ indicate spikes.
@@ -330,20 +330,20 @@ Similar to Section \ref{sec: chap03-physor-uloff}, the sensors are still represe
 \begin{equation}
     T(\vec{x};t) \leftarrow \frac{T(\vec{x};t)}{\max\limits_{\vec{x}\in\Omega} T(\vec{x};0)}  
 \end{equation}
-levelling all data to the same order of magnitude to improve the performance and the training stability. Finally, measurements are synthetically generated during the online phase of TR-GEIM and PBDW from the FOM snapshots using the sensors selected by Eq. \ref{eqn: sec2-online-measure} with $\sigma^2=10^{-3}$ as the variance of the noise level (this was the worst case scenario from Section \ref{sec: chap03-physor-uloff}: this value is defined referring to the maximum value of the initial condition since each temperature snapshot is normalised. 
+levelling all data to the same order of magnitude to improve the performance and the training stability. Finally, measurements are synthetically generated during the online phase of TR-GEIM and PBDW from the FOM snapshots using the sensors selected by Eq. \ref{eqn: sec2-online-measure} with $\sigma=10^{-3}$ as the standard deviation of the noise level (this was the worst case scenario from Section \ref{sec: chap03-physor-uloff}: this value is defined referring to the maximum value of the initial condition since each temperature snapshot is normalised. 
 
-The following subsections analyse the performance of TR-GEIM and PBDW in the presence of malfunctioning sensors considering the Unprotected Loss of Fuel Flow (ULOFF) accidental transient scenario for the MSFR using the same dataset as Section \ref{sec: chap03-physor-uloff}. Albeit only the results for temperature $T$ are reported, the algorithm is general. This is because the temperature is a significant quantity for monitoring and control during accidental scenarios, and its dynamic evolution is usually more complex than other quantities, like the neutron flux.
+The following subsections analyse the performance of TR-GEIM and PBDW in the presence of malfunctioning sensors considering the Unprotected Loss of Fuel Flow accidental transient scenario for the MSFR using the same dataset as Section \ref{sec: chap03-physor-uloff}. Albeit only the results for temperature $T$ are reported, the algorithm is general. This is because the temperature is a significant quantity for monitoring and control during accidental scenarios, and its dynamic evolution is usually more complex than other quantities, like the neutron flux.
 
 \subsection{Performance of TR-GEIM and PBDW With Malfunctioning Sensors}
 
-As mentioned above, for this analysis a single sensor is supposed to fail at time $t=0$. The failure corresponds to its output $y_k$ being corrupted as in Eq. \eqref{eqn: chap03-drifted-measure}, using as an example $\kappa=0.1$ and $\rho=0.5$, respectively simulating malfunctioning by shifting the actual measure from the true value and by significantly increasing the noise, producing non-physical spikes. These values have been chosen to simulate a small fixed drift from the true value with $\kappa$ and oscillations with $\rho$, as reported in Figure \ref{fig: gpr-aided-sens}. The performance of TR-GEIM and PBDW are measured using the reconstruction error, employing $M=15$, chosen during the offline phase by measuring the reducibility of the problem \cite{cammi_data-driven_2024, rozza_model_2020}. For computing the error, let $\mathcal{P}_M\left[T(\cdot;t)\right]$ be the reconstruction operator for TR-GEIM, with $M$ measurements for the temperature $T(\cdot;t)$ and let $r\left[T(\cdot;t)\right](\vec{x}) = \left| T(\cdot;t) - \mathcal{P}_M\left[ T(\cdot;t)\right]\right|$ be the average absolute $E^k$ error measured in ${L^2}-$norm, with sensor $k$ failed, such that the error is:
+As mentioned above, for this analysis a single sensor is supposed to fail at time $t=0$. The failure corresponds to its output $y_k$ being corrupted as in Eq. \eqref{eqn: chap03-drifted-measure}, using as an example $\kappa=0.1$ and $\rho=0.5$, respectively simulating malfunctioning by shifting the actual measure from the true value and by significantly increasing the noise, producing non-physical spikes. These values have been chosen to simulate a small fixed drift from the true value with $\kappa$ and oscillations with $\rho$, as reported in Figure \ref{fig: gpr-aided-sens}. The performance of TR-GEIM and PBDW are measured using the reconstruction error, employing $M=15$, chosen during the offline phase by measuring the reducibility of the problem \cite{cammi_data-driven_2024, rozza_model_2020}. For computing the error, let $\mathcal{P}_M^k\left[T(\cdot;t)\right]$ be the reconstruction operator for TR-GEIM for $M$ measurements with the $k-$th failed of the temperature $T(\cdot;t)$ and let $r^k\left[T(\cdot;t)\right](\vec{x}) = \left| T(\cdot;t) - \mathcal{P}^k_M\left[ T(\cdot;t)\right]\right|$ be the average absolute $E^k$ error measured in ${L^2}-$norm, with sensor $k$ failed, such that the error is:
 \begin{equation}
-    E^k[T] = \frac{1}{\text{dim}(\Xi^*)}\sum_{t\in\Xi^*}\norma{r(\vec{x};t)}_{L^2(\Omega)}
+    E^k[T] = \frac{1}{\text{dim}(\Xi^*)}\sum_{t\in\Xi^*}\norma{r^k(\vec{x};t)}_{L^2(\Omega)}
 \label{eqn: error-defs2}
 \end{equation}
 given $\Xi^*\subset\mathcal{D}$ a subset of the parameter space with unseen data (test set), as before time is the only parameter. 
 
-Figure \ref{fig: errors-driftedMeasure} shows the reconstruction error for TR-GEIM and PBDW when a single sensor $k$ fails, compared with the case where all sensors work perfectly (the reference case). As expected, the errors increase compared to the reference case, meaning that the reconstruction becomes less and less accurate and physical, causing non-physical and non-negligible oscillations in the reconstructed field $\mathcal{P}_M\left[ T(\cdot;t)\right]$. The performance of TR-GEIM and PBDW in the presence of failed sensors is similar; however, compared to their respective reference case, the PBDW shows greater deterioration. Generally, the error for the specific sensor $k$ depends on the variability of the measure itself: sensors that during the specific transient show less variability influence less the performance of the algorithm, even though a drop in performance is still observed. Thus, even a single output from a failed sensor can induce a completely wrong state estimation, making the DDROM method {less reliable}: this highlights the need for some recovery strategy for the {signals of the failed sensor}.
+Figure \ref{fig: errors-driftedMeasure} shows the reconstruction error for TR-GEIM and PBDW when a single sensor $k$ fails, compared with the case where all sensors work perfectly (the reference case). As expected, the errors increase compared to the reference case, meaning that the reconstruction becomes less and less accurate and physical, causing non-physical and non-negligible oscillations in the reconstructed field $\mathcal{P}^k_M\left[ T(\cdot;t)\right]$. The performance of TR-GEIM and PBDW in the presence of failed sensors is similar; however, compared to their respective reference case, the PBDW shows greater deterioration. Generally, the error for the specific sensor $k$ depends on the variability of the measure itself: sensors that during the specific transient show less variability influence less the performance of the algorithm, even though a drop in performance is still observed. Thus, even a single output from a failed sensor can induce a completely wrong state estimation, making the DDROM method {less reliable}: this highlights the need for some recovery strategy for the {signals of the failed sensor}.
 
 \begin{figure}[htbp]
     \centering
@@ -369,7 +369,7 @@ In principle, the algorithm could remove the corrupted $k-$th measure from the a
     \begin{overpic}[width=1\linewidth]{Pictures/Chap03_DirRec/SNAMC/FailurePBDW_comparison.png}
         \put(-3.5,30){(b)}   
         \end{overpic}
-    \caption{Comparison of the reconstruction with TR-GEIM (a) and PBDW (b) when there is a drifted (failed) sensor \#: the first column is the true solution (FOM), the second the perfect case without failure, the third one includes the drifted measure in the input vector of the online phase, whereas in the last column it is removed from it.}
+    \caption{Comparison of the reconstruction with TR-GEIM (a) and PBDW (b) when there is drifted (failed) sensor \#3: the first column is the true solution (FOM), the second the perfect case without failure, the third one includes the drifted measure in the input vector of the online phase, whereas in the last column it is removed from it.}
     \label{fig: chap02-failure-msfr-comparison}
 \end{figure}
 
@@ -410,7 +410,7 @@ Figure \ref{fig: errors-barplot} shows the average absolute error $E= \frac{1}{M
 
 In the end, for what concerns the computational costs, the online phase for both the TR-GEIM and PBDW with perfect scenarios runs in less than 5 seconds typically on a personal computer; similarly, the GPR-recovery strategy does not worsen the performance of the algorithm when reconstructing the field of interest since it is quite cheap once trained (the evaluation is instantaneous). Overall, this recovery technique would only worsen the offline phase due to the additional training of the surrogate models.
 
-\section{State Estimation on real experimental facility: DYNASTY}\label{sec: chap03-dyn}
+\section{State Estimation on Real Experimental Facility: DYNASTY}\label{sec: chap03-dyn}
 
 This last part of the Direct Estimate Problem presents an application of the GEIM (and its regularised version TR-GEIM) to treat real experimental measurements, thus extending the work proposed in \cite{riva_hybrid_2023-1, riva_hybrid_2023-2}. The sensor configuration is constrained to be equal to the experimental one, with only four available positions for the temperature field: as observed in \cite{cammi_data-driven_2024, introini_non-intrusive_2023, riva_hybrid_2023-1}, this constrained configuration will worsen the GEIM performance. Additionally, the real experimental data will be used as input for the reduced model itself, thus assessing the performance of the method on an as-real-as-possible test case. In both cases, only the temperature of the fluid is observable.
 
@@ -425,7 +425,7 @@ The DYNASTY (DYnamics of NAtural circulation for molten SalT internallY heated) 
 
 DYNASTY is equipped with four fluid J-type thermocouples, located at the corners of the facility and labelled from TC1 to TC4 (see Figure \ref{fig: dynasty-facility}: they have an absolute uncertainty of ±0.5°C on the measured value, with additional noise added by the connected electronic system. Additionally, a sensor for the mass flow rate is installed in the centre of the bottom horizontal leg GO1, with an estimated uncertainty of ±0.25 g/s. Measures are recorded through a Data Acquisition and Control System (DACS), which saves the recorded data (removing spikes) every second and then stores them into MATLAB matrices \cite{cauzzi_modelling_2019}.
 
-\subsection{The RELAP5 model of DYNASTY}
+\subsection{The RELAP5 Model of DYNASTY}
 
 In the present work, a RELAP5/MOD3.3 \cite{fletcher_relap5mod3_1992} DYNASTY model is used to simulate the experiment in the so-called VHHC-GV1 configuration (vertically heated-horizontally cooled, with the left vertical leg as heat source); however, the proposed method is fully general and independent of the specific configuration. The numerical simulation reproduces the startup of natural circulation observed in the selected experiment, occurring when the fan and power are both activated. This model has already been validated against experimental data from various transients \cite{missaglia2025_dynasty_submitted}.
 
@@ -440,7 +440,7 @@ The R5 nodalization of DYNASTY is depicted in Figure \ref{fig: relap-nodes}. The
 
 The natural circulation is established from the left leg (PIPE-201), where, through an R5 heat structure, the fluid is heated, imposing the power level as in the related experiment \cite{benzoni_preliminary_2023}. At the same time, the fan is turned on. The power level is enough to create the required buoyancy force that allows the fluid to win the gravitational and friction pressure drops. Regarding the latter, the distributed pressure drops were taken into account, considering a reasonable pipe roughness of 50 $\mu$m. Instead, the concentrated pressure drop coefficients of the elbows and the T-junction in the top right corner were calculated from \cite{idelchik_handbook_1996}, while the pressure drop coefficient of the Coriolis flow meter (Hendress+Hauser\textsuperscript{\tiny\textregistered} Promass F80 DN25) was derived from its technical data sheet. 
 
-\subsection{Real Data}
+\subsection{State Reconstruction using Real Data}
 
 Sensor positions are constrained to the ones of the experimental facility itself (four thermocouples at the four corners of the loop); in the offline phase, the TR-GEIM algorithm will simply order them in terms of importance through its greedy procedure. Instead, during the online phase, the real measurements will be used both as input and test sets for the obtained results. In particular, data from the first 3 (ordered) thermocouples will be used as inputs for the TR-GEIM algorithm, whereas the fourth one will be used as a check of the obtained results, as suggested in \cite{maday_parameterized-background_2014}. 
 
