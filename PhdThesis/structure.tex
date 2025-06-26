@@ -115,6 +115,7 @@
 \usepackage{amsmath,amsfonts,amssymb,amsthm} % For math equations, theorems, symbols, etc
 
 \usepackage[most]{tcolorbox}
+
 \newtcbtheorem[number within = chapter]{theo}{Theorem}{
   enhanced,
   %sharp corners,
@@ -130,22 +131,7 @@
   } 
 }{thm}
 
-\newtcbtheorem[no counter]{FancyProof}{Proof}{
-     enhanced
-    ,colback = mytheorembg
-    ,frame hidden
-    ,boxrule = 0sp
-    ,borderline west = {2pt}{0pt}{mytheoremfr}
-    ,sharp corners
-    ,detach title
-    ,before upper = \tcbtitle\par\smallskip
-    ,coltitle = mytheoremfr
-    ,fonttitle = \bfseries
-    ,description font = \mdseries
-    %,terminator sign dash
-    %,separator sign none
-  }{prf}
-  
+
 \newtcbtheorem[number within=chapter]{definition}{Definition}
 {%
   enhanced,
@@ -164,6 +150,22 @@
     colframe=lightBluePolimi!40,
   } 
 }{def}
+
+\newtcbtheorem[no counter]{fancyBox}{}{
+     enhanced
+    ,colback = mytheorembg
+    ,frame hidden
+    ,boxrule = 0sp
+    ,borderline west = {2pt}{0pt}{mytheoremfr}
+    ,sharp corners
+    ,detach title
+    ,before upper = \hspace{-0.1cm}\tcbtitle\par\smallskip
+    ,coltitle = mytheoremfr
+    ,fonttitle = \bfseries
+    ,breakable
+    ,separator sign none
+}{prf}
+
 \newtcbtheorem[no counter]{remark}{Remark}{
   enhanced,
   %sharp corners,

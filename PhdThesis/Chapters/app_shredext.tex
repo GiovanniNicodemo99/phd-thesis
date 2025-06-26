@@ -1,18 +1,105 @@
-\chapter{Extensions and Future of SHRED} \label{cha: app-shred-ext}
+\chapter{SHRED: in-depth theory and extensions} \label{cha: app-shred-ext}
 
-\chapabstract{Shallow Recurrent Decoders have been proposed as a really powerful reduced-order model technique, showing outstanding performance for parametric interpolation and state reconstruction. They can map sparse trajectories to the full state of a nuclear reactor in a quick and accurate way. The promising results of the previous chapters have motivated the development of extensions of this methodology and the applications to chaotic systems. This appendix wants to present some preliminary investigations of SHRED for model discovery and interpretable state estimation, multi-fidelity mapping, model bias correction using additional measures and application to highly turbulent flows.}
+\chapabstract{Shallow Recurrent Decoders have been proposed as a really powerful reduced-order model technique, showing outstanding performance for parametric interpolation and state reconstruction. They can map sparse trajectories to the full state of a nuclear reactor in a quick and accurate way. The promising results of the previous chapters have motivated the development of extensions of this methodology and the applications to chaotic systems. This appendix wants to present more mathematical details about the architecture and some preliminary investigations of SHRED for model discovery and interpretable state estimation, multi-fidelity mapping, model bias correction using additional measures and application to highly turbulent flows.}
 
 \mbox{}
 \vfill
 \clearpage
 
-\lettrine[lines=3]{I}{n} this Appendix, some extensions and/or non-basic applications of Shallow Recurrent Decoders applied to nuclear reactors and fluid dynamics simulations will be presented. The results discussed in Chapter \ref{cha: shred-uq} have shown the power of this architecture, showing an outstanding reconstruction capability even in parametric mode. As already mentioned, SHRED is not affected by long training time and requires minimal hyperparameter tuning since the same architecture (same number of layers and neurons) can be adopted for different datasets \cite{williams_sensing_2023, kutz_shallow_2024, riva2024robuststateestimationpartial, ebers_leveraging_2023, shredrom}. The outcomes that have been presented before represent the first steps for a deeper investigation of SHRED-like networks applied to real engineering systems, like nuclear reactors. This appendix focuses on some aspects arising from the challenges presented in Chapter \ref{cha: intro} and Part \ref{part:ddrom} when developing robust and accurate surrogate models for designing, monitoring and controlling engineering systems: 
+\lettrine[lines=3]{I}{n} this Appendix, more in-depth mathematical details about Shallow Recurrent Decoders (SHRED) will be presented, including a brief discussion of the building blocks and the analogy with the theory of separation of variables. Furthermore, some extensions and/or non-basic applications of Shallow Recurrent Decoders applied to nuclear reactors and fluid dynamics simulations will be presented. The results discussed in Chapter \ref{cha: shred-uq} have shown the power of this architecture, showing an outstanding reconstruction capability even in parametric mode. As already mentioned, SHRED is not affected by long training time and requires minimal hyperparameter tuning since the same architecture (same number of layers and neurons) can be adopted for different datasets \cite{williams_sensing_2023, kutz_shallow_2024, riva2024robuststateestimationpartial, ebers_leveraging_2023, shredrom}. The outcomes that have been presented before represent the first steps for a deeper investigation of SHRED-like networks applied to real engineering systems, like nuclear reactors. This appendix focuses on some aspects arising from the challenges presented in Chapter \ref{cha: intro} and Part \ref{part:ddrom} when developing robust and accurate surrogate models for designing, monitoring and controlling engineering systems: 
 \begin{enumerate}
     \item The discovery of interpretable models from data using SHRED \cite{gao_sparse_2025}: this aspect is investigated on nuclear reactor systems, discussing if some fundamental dynamics are hidden within the measurements.
     \item The possibility of mapping low-fidelity to high-fidelity models is discussed using a SHRED architecture in the framework of Multi-Fidelity Reduced Order Modelling \cite{conti_multi-fidelity_2023-1, guo_multi-fidelity_2022}.
     \item The correction of the surrogate models using additional measurements collected from the \textit{ground-truth}.
     \item The application of SHRED to highly turbulent flows to investigate if this architecture can be used even for very complex and chaotic simulations.
 \end{enumerate}
+
+\section{Foundations of Shallow Recurrent Decoders}\label{app: shred-sep.var}
+
+The basic structure of SHRED is composed by a Long Short-Term Memory (LSTM) \cite{Gers1999} and a
+Shallow Decoder Network (SDN) \cite{erichson2020shallow}, aimed at captuing the temporal dynamics and the decoding to the reduced space.
+
+The recurrent unit is very important in the SHRED architecture due to its capabilities in learning the temporal dynamics and embedding it into a latent space: the LSTM itself constructs a latent space representation of the dynamics given a time-lagged embedding \cite{riva2024robuststateestimationpartial}, which has been shown to be related to Takens embedding theorem \cite{kutz_shallow_2024, takens1981lnm}. Whereas, the SDN maps the latent space discovered by the LSTM to the full/reduced space of the system. 
+
+\subsubsection{Long Short-Term Memory networks \cite{Gers1999}}
+    The Long Short-Term Memory network is a type of recurrent neural network based on a gated recurrent unit (see Figure \ref{fig: chap06-lstm}) \cite{goodfellow_deep_2016}, which is particularly suitable for time-series data: this particular kind of architectures keep memory of past information, designed to handle sequential data like time series. In each unit, there is a \textit{recurrent state} in an LSTM cell, also called hidden state, denoted with $\vec{h}$. The unique feature of this cell is the presence of a \textit{cell state} $\vec{c}$, which stores information over long periods of time. At each time time step $t_n$, the states $(\vec{c}_n, \vec{h}_n)$ are computed from the previous steps $(\vec{c}_{n-1}, \vec{h}_{n-1})$ and the input $\vec{x}_n$. These variables enter a three-fold gate mechanism, the \textit{forget gate} $\vec{F}_n$, the \textit{update gate} $\vec{U}_n$ and the \textit{output gate} $\vec{O}_n$, to produce the cell and recurrent states $(\vec{c}_n, \vec{h}_n)$ and the ouput quantity $\hat{\vec{y}}_n$. The gate mechanism is the core of an LSTM unit, and they have been designed to allow more refined memory management and overcome some significant drawbacks of other recurrent networks \cite{conti_multi-fidelity_2023-1}. Their role consists in regulating the importance of current and previous information and to determine how the
+    states $\vec{c}$ and $\vec{h}$ change over time.
+    
+    Each gate contains several trainable parameters, weights and biases, which are learned during the training process; each provides a vector of values between 0 (total discard) and 1 (total preservation) that represent how much information is retained from the pre-gate variables. The cell state $\vec{c}$ is an internal LSTM variable, while the recurrent state $\vec{h}$ serves as the output of the LSTM unit and is passed to the next unit as input. For further details, refer to \cite{ Gers1999,goodfellow_deep_2016,hochreiter1997long}. 
+
+\begin{figure}[tp]
+    \centering
+    \includegraphics[width=0.85\textwidth]{Pictures/Chap06_SHRED_theory/lstm.pdf}
+    \caption{The visualization of an LSTM unit with its input-output setting, from \cite{conti_multi-fidelity_2023-1}.}
+    \label{fig: chap06-lstm}
+\end{figure}
+
+\begin{figure}[tp]
+    \centering
+    \includegraphics[width=0.85\textwidth]{Pictures/Chap06_SHRED_theory/sdn.pdf}
+    \caption{Structure of a Shallow Decoder Network with two hidden layers.}
+    \label{fig: chap06-sdn}
+\end{figure}
+
+\subsubsection{Shallow Decoder Network \cite{erichson_shallow_2020}}
+
+The SDN is a shallow feedforward neural network, which is used to map the latent representation $\vec{z}_n$ at time $t_n$ to the full state space $\vec{u}(t_n)$: henceforth, such networks are called Shallow Decoders.
+
+An example of the SDN structure can be found in Figure \ref{fig: chap06-sdn}: the SDN is composed of fully connected layers aimed at mapping $\vec{z}_n$ towards $\vec{u}_n$
+\begin{equation}
+    \vec{u}_n = \vec{f}_D(\vec{z}_n) = \vec{W}_2\cdot\sigma(\vec{W}_1\vec{z}_n + \vec{b}_1) + \vec{b}_2
+\end{equation}
+given $\vec{W}_1, \vec{W}_2$ the weight matrices, $\vec{b}_1, \vec{b}_2$ the biases and $\sigma$ a non-linear activation function, such as the ReLU \cite{goodfellow_deep_2016}. 
+
+
+ It is worth noticing that if the lags $L$ of the LSTM are chosen to be 1, the SHRED architecture is equivalent to a standard SDN. This is an important observation, as it allows interpreting the SHRED also as a generalisation of the SDN, able to incorporate temporal dynamics and previous information in the reconstruction of the state space. 
+
+\subsection{The Rationale behind the SHRED Architecture: Separation of Variables}
+
+Chapter \ref{cha: shred-theo} mentioned the fact that SHRED is based on separation of variables and the promising results obtained have to be theoretically justified, in fact, \cite{kutz_shallow_2024} proved a deep connection between this theory for solving Partial Differential Equations (PDEs). The decomposition through the separation of variables does not mean that the time and space variables are independent: in fact, in the solution of PDEs, space and time are connected by a constant, which turns out to be an eigenvalue \cite{salsa_partial_2016}. The SHRED separation of variables architecture retains a connection between time and space as the two variables are jointly trained \cite{kutz_shallow_2024}. Therefore, SHRED can be seen as a separation of variables method but generalised to neural network approximations. 
+
+Focusing at first on a simple 1D constant coefficient linear PDE of the form, let $u(\vec{x}; t)$ be its solution:
+\begin{equation}
+    \dpart{u}{t} = \mathcal{H}u
+\end{equation}
+where the linear differential operator $\mathcal{H}$ contains the dynamics of $u$ through the spatial derivatives, $\dpart{}{x}, \dpart{^2}{x^2}, \dots$; the solution $u(\mathbf{x};t)$ can be written as the product of two functions of the two individual variables: $u(x,t) = X(x)T(t)$. This reduces the PDE to two ODEs, one for each function:
+\begin{equation}
+    \dpart{T}{t} = \lambda T \qquad\qquad \mathcal{H}X = \lambda X
+    \label{eqn: chap06-ode-sep-var}
+\end{equation}
+with $\lambda\in\mathbb{C}$ being the eigenvalue of the PDE. Finally, due to the linearity assumption, there is an explicit solution for $u$ as superpositions of the solution of \eqref{eqn: chap06-ode-sep-var}, i.e.
+\begin{equation}
+    u(x,t) = \sum_{n=1}^{+\infty} a_n\cdot e^{\lambda_n t}\cdot\phi_n(x)
+    \label{eqn: chap06-sol-sep-var}
+\end{equation}
+where $\phi_n(x)$ and $\lambda_n$ are, respectively, the eigenfunctions and eigenvalues of the linear operator $\mathcal{H}$ such that $\mathcal{H}\phi_n(x)=\lambda_n\phi_n(x)$, given suitable boundary conditions. For standard numerical evaluation, the series is truncated at $N$. The coefficients $a_n$ are uniquely determined by imposing the initial condition $u(x,0) = u_0(x)$, and due to the orthogonality of the eigenfunctions, they can be computed as:
+\begin{equation}
+    a_n = \int_{\Omega} u_0(x)\phi_n(x)dx = \scalarprod{u_0}{\phi_n}_{L^2(\Omega)}
+\end{equation}
+given $\Omega\subseteq\mathbb{R}$ the spatial interval in this case. For real-world applications, it is more likely to measure the dynamical system in some sparse locations over time, i.e. $u(x_i,t_j)$, with $x_i$ the sensor locations and $t_j$ the time instants. In this context, the coefficients $a_n$ can still be determined by matching the solution of Eq. \eqref{eqn: chap06-sol-sep-var} with the measurements; given $N$ temporal observations of the sensor in $x_i$, the coefficients can be computed as:
+\begin{equation}
+    u(x_i,t_j) = \sum_{n=1}^{N} a_n\cdot e^{\lambda_n t_j}\cdot\phi_n(x_i)\qquad k=1,\dots,N
+    \label{eqn: chap06-sol-sep-var-meas}
+\end{equation}
+
+This structure is also valid in the presence of mobile sensors following a specific trajectory $x_i(t)$, as proved in \cite{shredrom}. Therefore, the temporal trajectory information at a single spatial location is entirely equivalent to knowing the full spatial field at a given time instant. This argument guarantee that, in the linear case, SHRED reconstructs exactly the high-dimensional spatio-temporal state\footnote{Similar reasoning can be performed for higher spatial dimensions.}.
+
+However, mathematical models involve non-linear PDEs as underlying equations; thus, it is crucial to extend this justification also to non-linear problems. Let $u(\vec{x}; t)$ be the solution of a non-linear PDE:
+\begin{equation}
+    \dpart{u}{t} = \mathcal{M}(u)
+\end{equation}
+closed with suitable boundary and initial conditions, with $\mathcal{M}$ being a non-linear operator. Analytical solutions are rarely available, and proper numerical techniques are necessary, such as Finite Elements, Finite Volumes or spectral methods \cite{KutzBook2013, quarteroni_numerical_2016}; considering the latter case, the solution can be in general approximated by a spectral expansion:
+\begin{equation}
+    u(\vec{x}; t) \approx \sum_{n=1}^{N} a_n(t)\cdot\phi_n(\vec{x})
+\end{equation}
+where $\phi_n(\vec{x})$ can be chosen among Fourier modes or Chebyshev polynomials \cite{quarteroni_numerical_2007-1}. Inserting this expansion in the non-linear PDE, a dynamical system for the coefficients $a_n(t)$ is obtained: 
+\begin{equation}
+    \der{a_n}{t} = f_n(a_1,\dots,a_N) \qquad \text{ for } n=1,\dots,N
+\end{equation}
+
+In a similar way to the separation of variables in the linear limit, the solution of this $N-$dimensional dynamical system depends on $N$ constants of integration to be determined by imposing the initial condition and the orthogonality of the modes. Moreover, the same reasoning done for the linear case can be applied to the measurements of the system, leading to the reconstruction of the high-dimensional state from sparse measurements. In the non-linear case, theoretical bounds are quite hard to obtain, consistent with the difficulties encountered in rigorously bounding both analytical and numerical solutions in computational PDE settings. 
+
+Even though these statements cannot be considered rigorous proof, they lay the foundations of the SHRED architecture and provide a solid theoretical background when adopting this proxy model to state estimation problems from sparse measurements. More details about the derivations for coupled PDEs and parametric problems are available in \cite{shredrom}.
 
 \section{Model Discovery with SINDy-SHRED}
 
@@ -39,7 +126,7 @@ More in detail, the original structure of SHRED is slightly modified: a Gated Re
 
 with $\vec{z}_{k-1+jh} = \vec{z}_k+\Theta(\vec{z}_{k-1+(j-1)h})\Xi h$, $\vec{z}_{k-1}=z_{k-1}^{GRU}$ and $h = \frac{\Delta t}{k}$. This extended architecture will be called SINDy-SHRED. The discovery of a simple model for the latent dynamics can be justified by the Koopman operator theory \cite{Koopman1931, KoopmanVonNeumann1932}, which provides an alternative approach to solve dynamical systems by linearising the underlying dynamics. 
 
-\begin{theo}{Koopman Theory}{}
+\begin{fancyBox}{Koopman Theory \cite{Koopman1931, KoopmanVonNeumann1932}}{}
     Let $\vec{x}$ be a state space, subjected to the evolution equation $\dot{\vec{x}}=f(\vec{x})$. The Koopman theory assures that a linearised embedding is able to represent non-linear dynamics ($f$ is non-linear) in a linear framework; adopting a suitable coordinate transformation, $\vec{z}=g(\vec{x})$, the Koopman operator $\mathcal{K}$ is an \textbf{infinite-dimensional} linear operator such that
     \begin{equation*}
         \mathcal{K}g=g\,\circ\, \vec{F}
@@ -48,7 +135,7 @@ with $\vec{z}_{k-1+jh} = \vec{z}_k+\Theta(\vec{z}_{k-1+(j-1)h})\Xi h$, $\vec{z}_
     \begin{equation*}
         \vec{z}_{k+1}=g(\vec{x}_{k+1})=\mathcal{K}g(\vec{x}_k)=\mathcal{K}\vec{z}_k
     \end{equation*}
-\end{theo}
+\end{fancyBox}
 
 Unfortunately, it is generally impossible to obtain the exact form of this operator, so a typical strategy is to find a finite-dimensional approximation of the Koopman operator by means of data-driven approaches \cite{BruntonModernKoopman2022, brunton_data-driven_2022}. This theory can be also enforced in the SINDy-SHRED structure by forcing the latent dynamics to follow a linear evolution: the potentiality of this modified SHRED and its application to nuclear reactors have been investigated in the following sections.
 
@@ -63,7 +150,7 @@ For this dataset, the observable field is the fast flux $\phi_1$, choosing 3 ran
 The network is then trained and the resulting latent space is used to generate a surrogate model to describe its dynamical evolution. Two different strategies have been adopted to infer the underlying dynamics: the SINDy algorithm \cite{brunton_discovering_2016} and the Optimised Dynamic Mode Decomposition\footnote{The Dynamic Mode Decomposition has been described in Section \ref{app-sec: basic-dmd}, whereas the optimised version has been presented in Section \ref{sec: opt-dmd}.} (OptDMD) \cite{optdmd2018}. 
 
 
-\begin{definition}{Sparse Identification of Non-Linear Dynamics \cite{brunton_discovering_2016}}{}
+\begin{fancyBox}{Sparse Identification of Non-Linear Dynamics \cite{brunton_discovering_2016}}{}
 The Sparse Identification of Nonlinear Dynamics method searches for the shape of the dynamics $f$ in the system $\dot{\vec{z}}=f(\vec{z})$, considering only a few active terms. The approximation of $f$ is sought by a generalised linear model:
 \begin{equation*}
     f(\vec{z})\approx \sum_{k} \theta_k(\vec{z})\cdot \xi_k=\Theta(\vec{z})\cdot \boldsymbol{\xi}
@@ -77,7 +164,7 @@ Therefore, given some training time-series data $Z$ (whose columns are $\vec{z}(
     \boldsymbol{\xi}_j = \argmin\limits_{\boldsymbol{\xi}_j'} \norma{\dot{Z}-\Theta(Z)\boldsymbol{\xi}_j'}_2+\lambda \norma{\boldsymbol{\xi}_j'}_1
 \end{equation*}
 This algorithm has been implemented within the \textit{pysindy} package \cite{desilva2020, Kaptanoglu2022}.
-\end{definition}
+\end{fancyBox}
 
 
 The former methodology allows writing the evolution of the latent coordinates $\vec{z}$ in a simple way: for this case, SINDy-SHRED has forced the evolution to be linear, thus it is reasonable to search for a SINDy model of polynomials of maximum order 1. The resulting linear system is:

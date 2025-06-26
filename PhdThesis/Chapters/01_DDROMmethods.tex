@@ -59,7 +59,7 @@ given $\boldsymbol{\mathcal{G}}$ the differential operator for the whole state $
 The set of PDEs in Eq. \eqref{eqn: mp-pde} can be considered as a general representation of the governing equations inside a nuclear reactor, presented in Chapter \ref{cha: intro}, in which different physics, such as neutronics and thermal-hydraulics \cite{demaziere_6_2020}, are coupled.
 
 \subsection{Approximability of the Solution Manifold} 
-
+%%%%%
 The solution manifold $\mathcal{U}$ is usually infinite-dimensional and unknowable; typically, the available information consists of a collection of solutions for some values of the parameters\footnote{Time plays a special role among the "parameters" since typically time-dependent derivatives are present within the starting equations, nevertheless is usually accounted among the parameters $\boldsymbol{\mu}$. Through the thesis, if $time$ is omitted from the notation it means that it is included in the parameter vector $\boldsymbol{\mu}$.} $(t, \boldsymbol{\mu})$, called \textit{snapshots} \cite{quarteroni_reduced_2015}. The aim of linear dimensionality reduction approaches, onto which ROM methods are built, consists of constructing an optimal finite-dimensional representation of $\mathcal{U}$, called \textbf{reduced space} or \textbf{latent space} \cite{brunton_data-driven_2022} and indicated with $X_N$, from the information contained in the snapshots. The basic idea of this linear dimensionality reduction is reported in Figure \ref{fig: chap02-rom-spaces}.
 
 \begin{figure}[htbp]
@@ -264,7 +264,7 @@ The Singular Value Decomposition provides a unique matrix decomposition method f
     in which $\hat{\mathbb{U}} = \left[\boldsymbol{\varphi}_1, \dots, \boldsymbol{\varphi}_{{N}_s}\right]\in\mathbb{C}^{{\mathcal{N}_h}\times {{N}_s}}$ and $\hat{\Sigma} = \mbox{diag}(\sigma_1, \dots, \sigma_{N_s})$. The columns of $\hat{\mathbb{U}}^\perp$ span a vector space that is orthogonal to the one spanned by the columns of $\hat{\mathbb{U}}$.
 \end{definition}
 
-The numbers $\left\{\sigma_i\right\}_{i=1}^r$ are the singular values of $\mathbb{S}$, and $\left\{\boldsymbol{\varphi}_j\right\}_{j=1}^{\mathcal{N}_h}$ and $\left\{\vec{v}_k\right\}_{k=1}^{N_s}$ are the left and right singular vectors of $\mathbb{S}$, respectively. The singular vectors of $\mathbb{S}$ can be linked to the eigenvalues of the correlation matrix $\mathbb{S}^T\mathbb{S}$ \cite{quarteroni_reduced_2015} and they are a generalisation for non-square matrices of the concept of eigenvalues. In practice, the SVD provides a hierarchy of low-rank approximations due to the fact that the singular values are ranked from the most to the least important (in terms of magnitude): a simple and interpretable way of approximating $\mathbb{S}$, and hence the associated snapshots, can be obtained:
+The numbers $\left\{\sigma_i\right\}_{i=1}^r$ are the singular values of $\mathbb{S}$, and $\left\{\boldsymbol{\varphi}_j\right\}_{j=1}^{\mathcal{N}_h}$ and $\left\{\vec{v}_k\right\}_{k=1}^{N_s}$ are the left and right singular vectors of $\mathbb{S}$, respectively. The singular vectors of $\mathbb{S}$ can be linked to the eigenvalues of the correlation matrix $\mathbb{S}^T\mathbb{S}$ \cite{quarteroni_reduced_2015} and they are a generalisation for non-square matrices of the concept of eigenvalues. In practice, the SVD provides a hierarchy of low-rank approximations due to the fact that the singular values are ranked from the most to the least important (in terms of their magnitude): a simple and interpretable way of approximating $\mathbb{S}$, and hence the associated snapshots, can be obtained:
 \begin{equation}
     \mathbb{S} = \sum_{i=1}^{{N}_s}\sigma_i \boldsymbol{\varphi}_i\vec{v}_i^* 
 \end{equation}
@@ -290,7 +290,7 @@ in which $\norma{\mathbb{A}}_F = \sqrt{\sum_{i=1}^{\mathcal{N}_h}\sum_{j=1}^{N_s
 \end{equation*}
 \end{theo}\label{theo: Schmidt-Eckart-Young}
 
-From the theoretical stand-point, the singular values can be linked to the Kolmogorov $n$-width describing the possibility of approximating any manifold with linear subspaces \cite{bachmayr_kolmogorov_2016, bachmayr_kolmogorov_2017}. The previous theorem allows for a more in-depth interpretation of the discarded information/energy: considering a fluid dynamics analogy, being the columns of $\mathbb{S}$ the velocity field, this error represents the fraction of kinetic energy that is missing from the approximation of the snapshot matrix \cite{sirovich_turbulence_1987-1, sirovich_turbulence_1987-2, sirovich_turbulence_1987-3}; in this way, the SVD can be used to study the turbulence structures from large scales (characterised by high energy) to smaller scales \cite{davidson_turbulence_2015}.
+From the theoretical stand-point, the singular values can be linked to the Kolmogorov $n$-width describing the possibility of approximating any manifold with linear subspaces \cite{bachmayr_kolmogorov_2016, bachmayr_kolmogorov_2017}. The previous theorem allows for a more in-depth interpretation of the discarded information: considering a fluid dynamics analogy, being the columns of $\mathbb{S}$ the velocity field, this error represents the fraction of kinetic energy that is missing from the approximation of the snapshot matrix \cite{sirovich_turbulence_1987-1, sirovich_turbulence_1987-2, sirovich_turbulence_1987-3}; in this way, the SVD can be used to study the turbulence structures from large scales (characterised by high energy) to smaller scales \cite{davidson_turbulence_2015}.
 
 Furthermore, this theorem also provides a decision criterion for the choice of the proper rank to use: let $I(r)$ be the relative information/energy of the SVD basis, defined as:
 \begin{equation}
@@ -321,7 +321,7 @@ In the end, some insights about the columns of $\widetilde{\mathbb{U}}$, i.e. th
     \label{fig: chap02-flowcyl-modes-dyn}
 \end{figure}
 
-As an example, Figure \ref{fig: chap02-flowcyl-modes-dyn} reports the first 6 SVD modes and the latent dynamics, for a single value of the parameter (the inlet boundary condition in this case), considering the parametric flow over a cylinder, taken from the CFDBench dataset \cite{luo_cfdbench_2024}. It can be observed how the modes describe the flow in a hierarchical manner based on their energy, from the dominant ones representing transport from left to right to the smallest scales in which the kinetic energy is dissipated; on the other hand, the temporal dependence is included inside the coefficients, describing either the steady condition or the oscillatory behaviour, typical of the Von-Karman vortex shedding phenomenon \cite{davidson_turbulence_2015}.
+As an example, Figure \ref{fig: chap02-flowcyl-modes-dyn} reports the first 6 SVD modes and the latent dynamics, for a single value of the parameter (the magnitude of the inlet boundary velocity in this case), considering the parametric flow over a cylinder, taken from the CFDBench dataset \cite{luo_cfdbench_2024}. It can be observed how the modes describe the flow in a hierarchical manner based on their energy, from the dominant ones representing transport from left to right to the smallest scales in which the kinetic energy is dissipated; on the other hand, the temporal dependence is included inside the coefficients, describing either the steady condition or the oscillatory behaviour, typical of the Von-Karman vortex shedding phenomenon \cite{davidson_turbulence_2015}.
 
 \subsection{Construction of Reduced Spaces by POD}
 
@@ -354,29 +354,10 @@ given $u_n = u(\vec{x}; \boldsymbol{\mu}_n)$. By following the same procedure as
 \begin{equation}
 	\varphi_k(\vec{x}) = \frac{1}{\sqrt{\lambda_k}}\sum_{i=1}^{N_s} \eta_{k,i} u_i(\vec{x}) \qquad k = 1, \dots,r
 \end{equation}
-where $\boldsymbol{\eta}_k\in\mathbb{C}^{N_s}$ is the corresponding eigenvector of $\lambda_k$ and $r$ is the dimension of the basis. Furthermore, this basis is orthonormal by construction:
+where $\boldsymbol{\eta}_k\in\mathbb{C}^{N_s}$ is the corresponding eigenvector of $\lambda_k$ and $r$ is the dimension of the basis. Furthermore, this basis is orthonormal by construction \cite{quarteroni_reduced_2015}:
 \begin{equation*}
     \scalarprod{\varphi_n}{\varphi_m}_{L^2}=\delta_{nm}\qquad\qquad n,m = 1,\dots, r
 \end{equation*}
-
-\begin{comment}
-\begin{FancyProof}{}
- IIn order to prove this, the definition of the POD modes is needed; by writing the inner product between two basis functions
-\begin{equation*}
-        \scalarprod{\varphi_n}{\varphi_m}_{L^2} = \scalarprod{\frac{1}{\sqrt{\lambda_n}}\sum_{i=1}^{N_s} \eta_{n,i} u_i(\vec{x})}{\frac{1}{\sqrt{\lambda_m}}\sum_{j=1}^{N_s} \eta_{m,j} u_j(\vec{x})}_{L^2}
-\end{equation*}
-Then, the bilinearity of the scalar product can be used
-\begin{equation*}
-\begin{split}
-    \scalarprod{\varphi_n}{\varphi_m}_{L^2} &= \frac{1}{\sqrt{\lambda_n\cdot \lambda_m}}\sum_{i=1}^{N_s} \sum_{j=1}^{N_s}\eta_{n,i}\eta_{m,j} \scalarprod{u_i(\vec{x})}{ u_j(\vec{x})}_{L^2}\\
-    &=\frac{1}{\sqrt{\lambda_n\cdot \lambda_m}}\sum_{i=1}^{N_s} \sum_{j=1}^{N_s}\eta_{n,i}\eta_{m,j}\mathbb{C}_{ij}=\frac{1}{\sqrt{\lambda_n\cdot \lambda_m}}\boldsymbol{\eta}_n^T\,C\,\boldsymbol{\eta}_m\\
-    &=\frac{\lambda_m}{\sqrt{\lambda_n\cdot \lambda_m}}\boldsymbol{\eta}_n^T\,\boldsymbol{\eta}_m
-    =\sqrt{\frac{\lambda_m}{\lambda_n}}\delta_{nm}
-    \end{split}
-\end{equation*}
-in which the definition of $\mathbb{C}$ and the property of the eigenvalues has been used.
-\end{FancyProof}
-\end{comment}
 
 The reduced basis functions incorporate most of the energy of the original solution \cite{berkooz_proper_1993, cordier_proper_2008}. It can be demonstrated that the space spanned by the POD basis is optimal in the $L^2-$sense, because it minimizes the energy norm $\norma{\cdot}_{L^2(\Omega)}$ of the error \cite{quarteroni_reduced_2015, volkwein2012}:
 \begin{equation}
@@ -402,8 +383,7 @@ The POD with Interpolation (POD-I) technique is a \textit{non-intrusive} data-dr
 
 %The latent dynamics encoded in the coefficients $\alpha_n$ depend only on the parameters $\boldsymbol{\mu}$, and a suitable forward model is required to obtain a quick estimation of the full state. Intrusive ROM approaches aim at deriving a model by projecting in $L^2-$sense the governing equations for the field $u$; however, a non-intrusive approach is sought, hence a surrogate model built on data. Different approaches can be adopted, ranging from model discovery with DMD \cite{schmid_dynamic_2010} or Neural Networks \cite{hesthaven_non-intrusive_2018} to interpolation with linear regression, radial basis functions or Gaussian Processes \cite{guo_reduced_2018, guo_data-driven_2019, LoVerso2024, rasmussen_gaussian_2006}. The POD-I has the merit of relying only on the solutions obtained in the offline phase, without requiring neither any information about the physical system or the equations describing it. The downside consists of the error introduced by the interpolation of modal coefficients, which depends mostly on the interpolation method selected. In this thesis work, both linear and cubic spline interpolation will be used alongside Gaussian Process Regression (GPR), which is briefly described below.
 
-\subsubsection{Gaussian Process Regression}
-
+\begin{fancyBox}{Gaussian Process Regression \cite{rasmussen_gaussian_2006}}{}
 Supervised Learning methods represent a class of Machine Learning techniques that can be used to learn the input-output relationship between variables, such as parameters $\boldsymbol{\mu}$ and reduced coefficients $\alpha_n(\boldsymbol{\mu})$ in this context. The Gaussian Process Regression is a Supervised Learning algorithm that aims at finding a model between inputs and outputs. This technique requires only some training data, making it fully data-driven and a suitable method to learn a surrogate model for state estimation purposes.
 
 Let $\mathcal{X}=\left\{(\vec{x}_i, y_i): \, i=1, 2, \dots, N_s\right\}$ be the training set of $N_s$ observations, $\vec{x}_i\in\mathbb{R}^d$ being the input with $d$ entries and $y_i$ the corresponding output. Supervised Learning algorithms aim to find a model $f$ that can infer the relationship between $\vec{x}$ and $y$. The GPR method \cite{rasmussen_gaussian_2006} infers a probabilistic distribution over functions from the observed data, which can be used for predictions with unknown input values $\vec{x}$. Given a mean value $\mu(\vec{x})$ and a covariance function (kernel) $\mathcal{K}(\vec{x},\,\vec{x}')$, the prior distribution of $f$ is a Gaussian Process (GP) that can be expressed as $f(\vec{x})\sim \text{GP}\left(\mu(\vec{x}), \mathcal{K}(\vec{x},\,\vec{x}')\right)$, where $\mu(\vec{x})$ is usually assumed to be a constant function found based on the training data. Several kernels can be used, such as the Radial Basis Function (RBF) or the exponential sinusoidal kernel.
@@ -424,6 +404,7 @@ given $\mathbb{K} = \mathcal{K}(\mathbb{X}, \mathbb{X}'), \mathbb{K}_* = \mathca
     \label{eqn: gpr-optimization}
 \end{equation}
 where $p(\vec{y}|\mathbb{X})$ is the conditional density function of $\vec{y}$ given $\mathbb{X}$, also known as marginal likelihood. This work adopts the GPR implementation of the Python package GPy (\url{http://github.com/SheffieldML/GPy}), in which the optimisation of the kernel hyperparameters is incorporated. The GPR method can be used to build a surrogate model from the parameters $\boldsymbol{\mu}$ to the reduced coefficients $\{\alpha_n\}_{n=1}^N$ or any input-output relationship of interest.
+\end{fancyBox}
 
 \section{Generalised Empirical Interpolation Method}\label{sec-geim}
 

@@ -31,6 +31,8 @@ In general, Machine Learning methodologies have gained significant interest thes
     \label{fig: chap06-nn}
 \end{figure}
 
+\begin{fancyBox}{Neural Networks \cite{goodfellow_deep_2016}}{}
+
 Figure \ref{fig: chap06-nn} shows the representation of a deep neural network architecture with 4 hidden layers fully connected in a feedforward way. The aim of such a network is to learn the relationship between the input $\vec{x}$ and the output $\vec{y}$ by learning a function $\hat{f}(\cdot)$, approximation of the true (unknown) function $f(\cdot)$. These methodologies can be seen as universal approximators, in which non-linearities are easily introduced through the concept of activation functions $\sigma(\cdot)$. In fact, each neuron (unit) is characterised by a non-linear function like REctified Linear Unit (RELU), sigmoid or hyperbolic tangent, and its input is thus transformed by this non-linear function. Considering the first layer, its input is represented by $\vec{x}$ whereas its vector output $\vec{h}^{(1)}$, called also hidden state of layer 1, will be calculated as follows:
 \begin{equation}
     \vec{h}^{(1)}=\sigma^{(1)}\left(\mathbb{W}^{(1)}\cdot \vec{x}+\vec{b}^{(1)}\right)
@@ -66,6 +68,7 @@ In the past few years, lots of efforts have been made to provide suitable optimi
     \item \textbf{Back-Propagation} \cite{Rumelhart1986}: the network computes the gradients of the loss function ($\nabla_{\boldsymbol{\theta}}\mathcal{J}$) with respect to each parameter exploiting the fact that each activation function of each neuron is a continuous differentiable function; these gradients are used to update the parameters and, since the updates come from the output following the layers backwards, this step is referred to as backpropagation.
 \end{enumerate}
 These steps are repeated until a certain threshold error is reached or the number of iterations (called epochs in this context) reaches a fixed maximum value.
+\end{fancyBox}
 
 The previous paragraphs aim to provide a brief overview of how a neural network works. Whereas during the early years of development, each network and optimisation algorithm had to be implemented from scratch, nowadays implementing a neural network has become quite easy due to the availability of open-source packages like PyTorch \cite{NEURIPS2019_9015} or TensorFlow \cite{tensorflow2015-whitepaper}: thanks to this, NNs have gained strong popularity in academia and industries. Indeed, Neural Networks have proved to be extremely flexible methodologies for regression or classification tasks, due to their significant capabilities in learning input-output relationships between quantities; nevertheless, they are also affected by important shortcomings. The architecture of the network, i.e. the number of layers and neurons, is usually the result of a hyperparameter tuning process, in which many architectures are built and the best one in terms of performance or according to some metrics is picked. This results in very long tuning times, typically even months, before being able to obtain a suitable network for the specific application under study, because the landscape of the loss function is highly non-convex and thus characterised by tons of local minima, which can cause the failure of the optimisation process. Furthermore, they are typically poor in generalisation, meaning that they perform well for data within the training range, but they can provide unrealistic/unphysical results outside of it (see, for example, \cite{ brunton_data-driven_2022,KutzBook2013}): this is why they are sometimes referred to as black-boxes, even though some gray-boxes architectures have been proposed \cite{RAISSI2019686}. In the end, it is worth recalling that for very deep architectures a high amount of data is typically needed, which may not be available especially in the nuclear sector.
 %%%%%% NN END
@@ -78,52 +81,7 @@ SHallow REcurrent Decoder networks have been first proposed by \cite{williams_se
 
 This architecture is particularly suitable for state estimation in nuclear reactors, where the number of sensors is limited and where some locations are inaccessible, some quantities of interest may not be directly observable \cite{argaud_sensor_2018, cammi_data-driven_2024, gong_parameter_2023} and the physical system is characterised by a high-dimensional state space \cite{riva2024robuststateestimationpartial} represented by all the neutronic and thermal-hydraulic fields (neutron fluxes, precursor concentration groups, temperature, pressure and velocity). With its ability to also handle parametric datasets, SHRED is of great interest for the development of fast, accurate and reliable \textit{digital twins} of the physical reactor \cite{mohanty_development_2021}, a topic of growing interest in the nuclear engineering community.
 
-\subsection{The Rationale behind the SHRED Architecture: Separation of Variables}
-
-The basic SHRED architecture is composed of a Long Short-Term Memory (LSTM) \cite{hochreiter1997long} and a Shallow Decoder Network (SDN) \cite{erichson2020shallow}\footnote{The SHRED architecture can be easily extended to other neural networks due to its modular framework, such as convolutional neural networks \cite{LeCun2015aa}, Gated Recurrent Units (GRU) \cite{chung2014empiricalevaluationgatedrecurrent} transformers \cite{vaswani2023attentionneed} and variational autoencoders \cite{VAE_intro2019}.}: the former is used to capture the temporal dynamics of the sparse measurements, while the latter is used to decode the latent space to the full state space. The structure of the SHRED architecture is based on the separation of variables logic, a well-known mathematical technique that allows solving partial differential equations (PDEs) by assuming that the solution can be written as a product of functions of the individual variables. Such decomposition can be adopted for spatio-temporal data, and it is the similar rationale behind the Singular Value Decomposition and, more generally, the reduced basis approach proposed in Part \ref{part:ddrom}: following this way of reasoning, the SHRED can be conceived as a generalisation of the SVD. The decomposition through the separation of variables does not mean that the time and space variables are independent: in fact, in the solution of PDEs, space and time are connected by a constant, which turns out to be an eigenvalue \cite{salsa_partial_2016}. The SHRED separation of variables architecture retains a connection between time and space as the two variables are jointly trained \cite{kutz_shallow_2024}. Therefore, SHRED can be seen as a separation of variables method but generalised to neural network approximations. In addition to this fundamental mathematical concept, Takens' embedding theorem \cite{takens1981lnm} explains how a latent representation can be generated by time-delayed embeddings of the original data within the LSTM. To better clarify these points, in the following a brief discussion of the theoretical foundations of the SHRED architecture is provided \cite{shredrom}.
-
-Focusing at first on a simple 1D constant coefficient linear PDE of the form, let $u(\vec{x}; t)$ be its solution:
-\begin{equation}
-    \dpart{u}{t} = \mathcal{H}u
-\end{equation}
-where the linear differential operator $\mathcal{H}$ contains the dynamics of $u$ through the spatial derivatives, $\dpart{}{x}, \dpart{^2}{x^2}, \dots$; the solution $u(\mathbf{x};t)$ can be written as the product of two functions of the two individual variables: $u(x,t) = X(x)T(t)$. This reduces the PDE to two ODEs, one for each function:
-\begin{equation}
-    \dpart{T}{t} = \lambda T \qquad\qquad \mathcal{H}X = \lambda X
-    \label{eqn: chap06-ode-sep-var}
-\end{equation}
-with $\lambda\in\mathbb{C}$ being the eigenvalue of the PDE. Finally, due to the linearity assumption, there is an explicit solution for $u$ as superpositions of the solution of \eqref{eqn: chap06-ode-sep-var}, i.e.
-\begin{equation}
-    u(x,t) = \sum_{n=1}^{+\infty} a_n\cdot e^{\lambda_n t}\cdot\phi_n(x)
-    \label{eqn: chap06-sol-sep-var}
-\end{equation}
-where $\phi_n(x)$ and $\lambda_n$ are, respectively, the eigenfunctions and eigenvalues of the linear operator $\mathcal{H}$ such that $\mathcal{H}\phi_n(x)=\lambda_n\phi_n(x)$, given suitable boundary conditions. For standard numerical evaluation, the series is truncated at $N$. The coefficients $a_n$ are uniquely determined by imposing the initial condition $u(x,0) = u_0(x)$, and due to the orthogonality of the eigenfunctions, they can be computed as:
-\begin{equation}
-    a_n = \int_{\Omega} u_0(x)\phi_n(x)dx = \scalarprod{u_0}{\phi_n}_{L^2(\Omega)}
-\end{equation}
-given $\Omega\subseteq\mathbb{R}$ the spatial interval in this case. For real-world applications, it is more likely to measure the dynamical system in some sparse locations over time, i.e. $u(x_i,t_j)$, with $x_i$ the sensor locations and $t_j$ the time instants. In this context, the coefficients $a_n$ can still be determined by matching the solution of Eq. \eqref{eqn: chap06-sol-sep-var} with the measurements; given $N$ temporal observations of the sensor in $x_i$, the coefficients can be computed as:
-\begin{equation}
-    u(x_i,t_j) = \sum_{n=1}^{N} a_n\cdot e^{\lambda_n t_j}\cdot\phi_n(x_i)\qquad k=1,\dots,N
-    \label{eqn: chap06-sol-sep-var-meas}
-\end{equation}
-
-This structure is also valid in the presence of mobile sensors following a specific trajectory $x_i(t)$, as proved in \cite{shredrom}. Therefore, the temporal trajectory information at a single spatial location is entirely equivalent to knowing the full spatial field at a given time instant. This argument guarantee that, in the linear case, SHRED reconstructs exactly the high-dimensional spatio-temporal state\footnote{Similar reasoning can be performed for higher spatial dimensions.}.
-
-However, mathematical models involve non-linear PDEs as underlying equations; thus, it is crucial to extend this justification also to non-linear problems. Let $u(\vec{x}; t)$ be the solution of a non-linear PDE:
-\begin{equation}
-    \dpart{u}{t} = \mathcal{M}(u)
-\end{equation}
-closed with suitable boundary and initial conditions, with $\mathcal{M}$ being a non-linear operator. Analytical solutions are rarely available, and proper numerical techniques are necessary, such as Finite Elements, Finite Volumes or spectral methods \cite{KutzBook2013, quarteroni_numerical_2016}; considering the latter case, the solution can be in general approximated by a spectral expansion:
-\begin{equation}
-    u(\vec{x}; t) \approx \sum_{n=1}^{N} a_n(t)\cdot\phi_n(\vec{x})
-\end{equation}
-where $\phi_n(\vec{x})$ can be chosen among Fourier modes or Chebyshev polynomials \cite{quarteroni_numerical_2007-1}. Inserting this expansion in the non-linear PDE, a dynamical system for the coefficients $a_n(t)$ is obtained: 
-\begin{equation}
-    \der{a_n}{t} = f_n(a_1,\dots,a_N) \qquad \text{ for } n=1,\dots,N
-\end{equation}
-
-In a similar way to the separation of variables in the linear limit, the solution of this $N-$dimensional dynamical system depends on $N$ constants of integration to be determined by imposing the initial condition and the orthogonality of the modes. Moreover, the same reasoning done for the linear case can be applied to the measurements of the system, leading to the reconstruction of the high-dimensional state from sparse measurements. In the non-linear case, theoretical bounds are quite hard to obtain, consistent with the difficulties encountered in rigorously bounding both analytical and numerical solutions in computational PDE settings. 
-
-Even though these statements cannot be considered rigorous proof, they lay the foundations of the SHRED architecture and provide a solid theoretical background when adopting this proxy model to state estimation problems from sparse measurements. More details about the derivations for coupled PDEs and parametric problems are available in \cite{shredrom}.
+The basic SHRED architecture is composed of a Long Short-Term Memory (LSTM) \cite{hochreiter1997long} and a Shallow Decoder Network (SDN) \cite{erichson2020shallow}\footnote{The SHRED architecture can be easily extended to other neural networks due to its modular framework, such as convolutional neural networks \cite{LeCun2015aa}, Gated Recurrent Units (GRU) \cite{chung2014empiricalevaluationgatedrecurrent} transformers \cite{vaswani2023attentionneed} and variational autoencoders \cite{VAE_intro2019}.}: the former is used to capture the temporal dynamics of the sparse measurements, while the latter is used to decode the latent space to the full state space. The structure of the SHRED architecture is based on the separation of variables logic, a well-known mathematical technique that allows solving partial differential equations (PDEs) by assuming that the solution can be written as a product of functions of the individual variables. Such decomposition can be adopted for spatio-temporal data, and it is the similar rationale behind the Singular Value Decomposition and, more generally, the reduced basis approach proposed in Part \ref{part:ddrom}: following this way of reasoning, the SHRED can be conceived as a generalisation of the SVD \cite{kutz_shallow_2024}. In addition to this fundamental mathematical concept, Takens' embedding theorem \cite{takens1981lnm} explains how a latent representation can be generated by time-delayed embeddings of the original data within the LSTM. More details about the architecture and the foundations within separation of variables can be found in Section \ref{app: shred-sep.var}. In the end, in terms of hyperparameters (neurons and layers) the SHRED architecture is structured as follows\footnote{This same version has been used to various problems without any required changes.}: the LSTM adopts two hidden layers with hidden dimensions equal to 64 each, the SND is composed of two hidden layers with 350 and 400 neurons, respectively. The number of lags $L$ for the LSTM is a hyperparameter to be tuned, but this can be done without effort: in fact, according to the author's experience, the same architecture can be used for a wide range of problems, with $L\sim 30$ being a good choice for most of them \cite{riva2024robuststateestimationpartial}.
 
 \subsection{SHRED Architecture and Compressive Training}\label{sec: chap06-shred-training}
 
@@ -137,42 +95,6 @@ in which $L$ is a hyperparameter identifying the number of lags considered by th
 \begin{equation}
     \vec{u}(t_k) = \vec{f}_D(\vec{z}_k) = \vec{f}_D(\vec{f}_R(\vec{y}^s(t_{k}), \dots, \vec{y}^s(t_{k-L}))
 \end{equation}
-Before delving into the details regarding the training process, some more details about the LSTM and SDN and their structure are provided.
-
-\subsubsection{Long Short-Term Memory}
-
-The Long Short-Term Memory network is a type of recurrent\footnote{This particular kind of architectures keep memory of past information, designed to handle sequential data like time series.} neural network based on a gated recurrent unit (see Figure \ref{fig: chap06-lstm}) \cite{goodfellow_deep_2016}, which is particularly suitable for time-series data. In each unit, there is a \textit{recurrent state} in an LSTM cell, also called hidden state, denoted with $\vec{h}$. The unique feature of this cell is the presence of a \textit{cell state} $\vec{c}$, which stores information over long periods of time. At each time time step $t_n$, the states $(\vec{c}_n, \vec{h}_n)$ are computed from the previous steps $(\vec{c}_{n-1}, \vec{h}_{n-1})$ and the input $\vec{x}_n$. These variables enter a three-fold gate mechanism, the \textit{forget gate} $\vec{F}_n$, the \textit{update gate} $\vec{U}_n$ and the \textit{output gate} $\vec{O}_n$, to produce the cell and recurrent states $(\vec{c}_n, \vec{h}_n)$ and the ouput quantity $\hat{\vec{y}}_n$. The gate mechanism is the core of an LSTM unit, and they have been designed to allow more refined memory management and overcome some significant drawbacks of other recurrent networks \cite{conti_multi-fidelity_2023-1}. Their role consists in regulating the importance of current and previous information and to determine how the
-states $\vec{c}$ and $\vec{h}$ change over time.
-
-\begin{figure}[tp]
-    \centering
-    \includegraphics[width=0.85\textwidth]{Pictures/Chap06_SHRED_theory/lstm.pdf}
-    \caption{The visualization of an LSTM unit with its input-output setting, from \cite{conti_multi-fidelity_2023-1}.}
-    \label{fig: chap06-lstm}
-\end{figure}
-
-Each gate contains several trainable parameters, weights and biases, which are learned during the training process; each provides a vector of values between 0 (total discard) and 1 (total preservation) that represent how much information is retained from the pre-gate variables. The cell state $\vec{c}$ is an internal LSTM variable, while the recurrent state $\vec{h}$ serves as the output of the LSTM unit and is passed to the next unit as input. For further details, refer to \cite{ Gers1999,goodfellow_deep_2016,hochreiter1997long}. 
-
-The recurrent unit is very important in the SHRED architecture due to its capabilities in learning the temporal dynamics and embedding it into a latent space: the LSTM itself constructs a latent space representation of the dynamics given a time-lagged embedding \cite{riva2024robuststateestimationpartial}, which has been shown to be related to Takens embedding theorem \cite{kutz_shallow_2024, takens1981lnm}. The basic version of SHRED from \cite{williams_sensing_2023} adopts the LSTM with two hidden layers with hidden dimensions equal to 64 each. The number of lags $L$ is a hyperparameter to be tuned, but this can be done without effort: in fact, according to the author's experience, the same architecture can be used for a wide range of problems, with $L\sim 30$ being a good choice for most of them \cite{riva2024robuststateestimationpartial}.
-
-\subsubsection{Shallow Decoder Network}
-
-The SDN is a shallow feedforward neural network, which is used to map the latent representation $\vec{z}_n$ at time $t_n$ to the full state space $\vec{u}(t_n)$: henceforth, such networks are called Shallow Decoders.
-
-\begin{figure}[tp]
-    \centering
-    \includegraphics[width=0.85\textwidth]{Pictures/Chap06_SHRED_theory/sdn.pdf}
-    \caption{Structure of a Shallow Decoder Network with two hidden layers.}
-    \label{fig: chap06-sdn}
-\end{figure}
-
-An example of the SDN structure can be found in Figure \ref{fig: chap06-sdn}: the SDN is composed of fully connected layers aimed at mapping $\vec{z}_n$ towards $\vec{u}_n$
-\begin{equation}
-    \vec{u}_n = \vec{f}_D(\vec{z}_n) = \vec{W}_2\cdot\sigma(\vec{W}_1\vec{z}_n + \vec{b}_1) + \vec{b}_2
-\end{equation}
-given $\vec{W}_1, \vec{W}_2$ the weight matrices, $\vec{b}_1, \vec{b}_2$ the biases and $\sigma$ a non-linear activation function, such as the ReLU \cite{goodfellow_deep_2016}. 
-
-The SDN is the final block of the SHRED architecture, and it is responsible for the reconstruction of the high-dimensional state space from the latent representation. It is worth noticing that if the lags $L$ of the LSTM are chosen to be 1, the SHRED architecture is equivalent to a standard SDN. This is an important observation, as it allows interpreting the SHRED also as a generalisation of the SDN, able to incorporate temporal dynamics and previous information in the reconstruction of the state space. The architecture design is guided by the paradigm of simplicity \cite{erichson2020shallow}; thus, the SND employed in SHRED is composed of two hidden layers, as in Figure \ref{fig: chap06-sdn}, with 350 and 400 neurons, respectively.
 
 \subsubsection{Training and compressive training}
 
