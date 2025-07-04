@@ -206,16 +206,10 @@ LinearSystem   & 0.00002 & 0.00002 & 0.00002 \\
 
 \subsection{Out-Core Sensing in a Unprotected Loss of Fuel Flow Accidental Scenario}\label{sec: chap03-physor-uloff}
 
-\begin{figure}
-    \centering
-    \includegraphics[width=1\linewidth]{Pictures/Chap03_DirRec/physor_plus/ULOFF_ave_values.pdf}
-    \caption{Temporal evolution of the average temperature difference with respect to initial critical condition (top left), the normalised flow rate (top right), the normalised power (bottom left) and the power-to-flow for normalised quantities (bottom right) for the ULOFF transient.}
-    \label{fig: chap02-uloff-transient}
-\end{figure}
-
 Next, a different accidental scenario is analysed, the Unprotected Loss of Fuel Flow (ULOFF): all the primary pumps simultaneously fail, and no mitigating actions are envisaged. The selected time interval to simulate the ULOFF transient is 55 seconds, with saving time $\Delta t = 0.2$ seconds, thus amounting to 275 snapshots. The elapsed CPU time for this transient simulation is about 21 hours, and the simulation was run in parallel on four processors on an Intel® Core™ i7-10750H CPU @ 2.60GHz, supported by 16 GB of RAM running at 2933 MHz. The initial conditions for the ULOFF transients were imposed by simulating a steady state with constant parameters in the momentum source and heat sink. Then, an exponential decrease in the momentum source with a time constant of 5 seconds represents the pump coast-down. Figure \ref{fig: chap02-uloff-transient} reports the decrease in time of the volumetric flow rate during the ULOFF transient coherently with the failure of the pump, along with the power reduction, the average temperature and the power-to-flow ratio. In particular, in the first few seconds of the simulation, the reduction in flow rate translates into an increase in the power-to-flow ratio, which causes an increase in the average temperature. This rise triggers the thermal feedback effects and as a result, the total power decreases.
 
 This work builds upon the results of the previous section \cite{cammi_indirect_2023, cammi_data-driven_2024}, extending it by adding the reflector region as a fully out-core region to the full-order simulation. This allows for a more detailed description of the process of inferring the in-core state of the system by measuring out-core quantities under more realistic conditions, with the added complexity of having available measurements only in one region of the domain and wanting to infer the quantities of interest in a different region effectively blind to sensors. As before, the focus is on the direct reconstruction problem only since only the observable quantity is reconstructed; nevertheless, the proposed approach is general for any observable field, as highlighted in \cite{argaud_sensor_2018, argaud_stabilization_2017, cammi_indirect_2023}.
+
 
 The 275 snapshots (time is the only parameter in this case) obtained by the FOM simulation splits into three subsets:
 \begin{itemize}
@@ -223,6 +217,13 @@ The 275 snapshots (time is the only parameter in this case) obtained by the FOM 
     \item Test set $\Xi^{\text{test}}$ to cross-validate the results (62 snapshots out of the first 250, 23\% of the total dataset)
     \item Prediction set $\Xi^{\text{predict}}$ to analyse the generalisation capabilities of the reconstruction algorithm (the last 25 snapshots of the dataset\footnote{Due to the good extrapolation capabilities of TR-GEIM \cite{riva_multi-physics_2024}, it remains almost independent from the last index of the training set.}, 9\% of the total dataset).
 \end{itemize}
+
+\begin{figure}[tp]
+    \centering
+    \includegraphics[width=1\linewidth]{Pictures/Chap03_DirRec/physor_plus/ULOFF_ave_values.pdf}
+    \caption{Temporal evolution of the average temperature difference with respect to initial critical condition (top left), the normalised flow rate (top right), the normalised power (bottom left) and the power-to-flow for normalised quantities (bottom right) for the ULOFF transient.}
+    \label{fig: chap02-uloff-transient}
+\end{figure}
 
 More in detail, the first 250 snapshots are split into training and test sets using the random 75-25 split of scikit-learn \cite{scikit-learn}. Different sets have been created through random splitting with different seed numbers; by comparing their singular values (obtained through Proper Orthogonal Decomposition), it has been observed how, for all sets, the reducibility of the problem is the same, implying that the randomicity of the snapshots does not significantly change the reduced space. Figure \ref{fig: pod-sens} shows a simple sensitivity analysis on the POD eigenvalues for different random states, adopted when splitting the dataset: on the left, the cumulative eigenvalues \cite{rozza_model_2020} for each random state are plotted, whereas on the right, the average value of the $r-$th rank eigenvalue is displayed alongside its standard deviation. It can be observed that, especially for the dominant eigenvalues, i.e., the first ones, there is low influence from the random state; this means that the POD is able to extract the dominant physics independently by the splitting of the input dataset for the same rank $N$: this also shows that the dataset is overall complete and it contains all the fundamental physical information about the case under study.
 
@@ -253,6 +254,8 @@ As described in Section \ref{sec-geim}, the first step of TR-GEIM is the offline
 \end{equation}
 given $\Xi^*\subset\mathcal{D}$ a subset of the parameter space, either belonging to the train, test or predict set. 
 
+The offline reconstruction error is then compared with that of the Proper Orthogonal Decomposition to verify the approximation capabilities of the reduced space computed by TR-GEIM: Figure \ref{fig: train-error} shows that the case with freely chosen sensors for the absolute error (which is minimised at each step of the greedy procedure) is nearly as optimal as the POD algorithm, whereas, if sensors are constrained to be on the reflector, there is less optimality due to an increase of the Lebesgue constant bounding the error, as shown in \cite{cammi_indirect_2023, cammi_data-driven_2024, maday_convergence_2016} and Section \ref{sec: chap03-msfr-bound-sens}. This phase also evaluates the optimal location of the magic sensors, as depicted in Figure \ref{fig: sens-plot} for both cases: in the \textit{Free} configuration (left), there are no constraints on the allowed sensor positions, and the greedy algorithm tends to place them in the central core region where the flux exhibits the highest variation in time; in the \textit{Refl} configuration, the allowed locations are only in the reflector region, and the greedy algorithm tends to locate the sensors above and below the central core region, typically near the interface between the solid and the fluid. In both cases, the greedy algorithm operates a hierarchical selection of basis functions and magic sensors, meaning their importance decreases with increasing rank \cite{maday_convergence_2016}.
+
 \begin{figure}[htbp]
     \centering
     
@@ -270,8 +273,6 @@ given $\Xi^*\subset\mathcal{D}$ a subset of the parameter space, either belongin
     \caption{Results from the offline phase of the GEIM algorithm on the MSFR for the total flux considering sensors in the whole domain (Free) and out-core, in the reflector only (Refl).}
     \label{fig: offline-phase}
 \end{figure}
-
-The offline reconstruction error is then compared with that of the Proper Orthogonal Decomposition to verify the approximation capabilities of the reduced space computed by TR-GEIM: Figure \ref{fig: train-error} shows that the case with freely chosen sensors for the absolute error (which is minimised at each step of the greedy procedure) is nearly as optimal as the POD algorithm, whereas, if sensors are constrained to be on the reflector, there is less optimality due to an increase of the Lebesgue constant bounding the error, as shown in \cite{cammi_indirect_2023, cammi_data-driven_2024, maday_convergence_2016} and Section \ref{sec: chap03-msfr-bound-sens}. This phase also evaluates the optimal location of the magic sensors, as depicted in Figure \ref{fig: sens-plot} for both cases: in the \textit{Free} configuration (left), there are no constraints on the allowed sensor positions, and the greedy algorithm tends to place them in the central core region where the flux exhibits the highest variation in time; in the \textit{Refl} configuration, the allowed locations are only in the reflector region, and the greedy algorithm tends to locate the sensors above and below the central core region, typically near the interface between the solid and the fluid. In both cases, the greedy algorithm operates a hierarchical selection of basis functions and magic sensors, meaning their importance decreases with increasing rank \cite{maday_convergence_2016}.
 
 \begin{figure}[htbp]
         \centering
@@ -429,16 +430,17 @@ DYNASTY is equipped with four fluid J-type thermocouples, located at the corners
 
 In the present work, a RELAP5/MOD3.3 \cite{fletcher_relap5mod3_1992} DYNASTY model is used to simulate the experiment in the so-called VHHC-GV1 configuration (vertically heated-horizontally cooled, with the left vertical leg as heat source); however, the proposed method is fully general and independent of the specific configuration. The numerical simulation reproduces the startup of natural circulation observed in the selected experiment, occurring when the fan and power are both activated. This model has already been validated against experimental data from various transients \cite{missaglia2025_dynasty_submitted}.
 
+The R5 nodalization of DYNASTY is depicted in Figure \ref{fig: relap-nodes}. The four DYNASTY legs are modelled as PIPE components, with the heater and cooler arranged to reproduce the VHHC configuration. Except for the cooler, where forced convection occurs due to an airflow generated by the fan, all remaining pipes exchange heat with the ambient air via free convection: for this, the Churchill-Chu correlation was chosen \cite{incropera_fundamentals_2011}. All the control volumes composing the loop are 100 mm long, for a total of 120 nodes (30 nodes per length).
+
+The natural circulation is established from the left leg (PIPE-201), where, through an R5 heat structure, the fluid is heated, imposing the power level as in the related experiment \cite{benzoni_preliminary_2023}. At the same time, the fan is turned on. The power level is enough to create the required buoyancy force that allows the fluid to win the gravitational and friction pressure drops. Regarding the latter, the distributed pressure drops were taken into account, considering a reasonable pipe roughness of 50 $\mu$m. Instead, the concentrated pressure drop coefficients of the elbows and the T-junction in the top right corner were calculated from \cite{idelchik_handbook_1996}, while the pressure drop coefficient of the Coriolis flow meter (Hendress+Hauser\textsuperscript{\tiny\textregistered} Promass F80 DN25) was derived from its technical data sheet. 
+
+
 \begin{figure}[tp]
     \centering
     \includegraphics[width=1\linewidth]{Pictures/Chap03_DirRec/dynasty/dyn_relap.pdf}
     \caption{R5 nodalization of the DYNASTY experimental facility. The red zone corresponds to the heated section for the VHHC-GV1 case, whereas the blue zone corresponds to the finned cooler.}
     \label{fig: relap-nodes}
 \end{figure}
-
-The R5 nodalization of DYNASTY is depicted in Figure \ref{fig: relap-nodes}. The four DYNASTY legs are modelled as PIPE components, with the heater and cooler arranged to reproduce the VHHC configuration. Except for the cooler, where forced convection occurs due to an airflow generated by the fan, all remaining pipes exchange heat with the ambient air via free convection: for this, the Churchill-Chu correlation was chosen \cite{incropera_fundamentals_2011}. All the control volumes composing the loop are 100 mm long, for a total of 120 nodes (30 nodes per length).
-
-The natural circulation is established from the left leg (PIPE-201), where, through an R5 heat structure, the fluid is heated, imposing the power level as in the related experiment \cite{benzoni_preliminary_2023}. At the same time, the fan is turned on. The power level is enough to create the required buoyancy force that allows the fluid to win the gravitational and friction pressure drops. Regarding the latter, the distributed pressure drops were taken into account, considering a reasonable pipe roughness of 50 $\mu$m. Instead, the concentrated pressure drop coefficients of the elbows and the T-junction in the top right corner were calculated from \cite{idelchik_handbook_1996}, while the pressure drop coefficient of the Coriolis flow meter (Hendress+Hauser\textsuperscript{\tiny\textregistered} Promass F80 DN25) was derived from its technical data sheet. 
 
 \subsection{State Reconstruction using Real Data}
 
@@ -477,10 +479,3 @@ In the end, the application of TR-GEIM to a real experimental facility, DYNASTY,
 
 \clearpage
 \input{Chapters/Symbols/02_directStateEst_symbol}
-
-% bibtex
-%\renewcommand\bibname{Chapter Bibliography}
-%\putbib
-
-% biblatex
-%\printbibliography[title={Chapter References}, heading=subbibintoc]

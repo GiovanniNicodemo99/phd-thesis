@@ -134,6 +134,8 @@ The estimation phase to find the parameter from the measurements of the temperat
 
 Furthermore, a fundamental underlying hypothesis of this version of the IR algorithm is the bijectivity of the map $t\rightarrow T(t)$ \cite{introini_non-intrusive_2023, riva_hybrid_2023-2}; if not satisfied, this implies that, for different values of $t$, there are states $T(t)$ very similar to one another. This could result in a failure for the parameter estimation phase, as shown in Figure \ref{fig: pe-qqplot} which reports the Q-Q plot of the parameter estimation for the different sensor configurations: after 10 seconds, the optimization fails to converge, and the parameter is not accurately estimated. This is because a steady state is reached, and all the states become very similar to one another.
 
+Nevertheless, it is important to analyse the reconstruction error of unobservable fields with all the strategies for sensor placement, using the same metric of Eq. \eqref{eqn: error-defs1}. Figure \ref{fig: podi-errors} reports the relative reconstruction error of the POD-I using the parameter estimated with 20 measurements with a varying number of POD modes: for every field, the reconstruction is quite accurate, reaching average relative errors lower than 0.5\%. Moreover, in any case, a saturation point is reached making the addiction of more modes useless, as in \cite{introini_non-intrusive_2023}, because the parameter (i.e., the time) can be estimated up to a certain accuracy and hence the modal coefficients of the POD cannot be perfectly estimated; this results in a saturation effect, meaning that adding more basis does not have beneficial effects on the reconstruction. Furthermore, building interpolants for high-order coefficients is not easy due to high frequencies that may arise \cite{guo_data-driven_2019, quarteroni_reduced_2015, sirovich_turbulence_1987-3}.
+
 \begin{figure}[htbp]
     \centering
     \includegraphics[width=1\linewidth]{Pictures/Chap04_IR/icapp_plus/pod_i_test_error.pdf}
@@ -141,7 +143,7 @@ Furthermore, a fundamental underlying hypothesis of this version of the IR algor
     \label{fig: podi-errors}
 \end{figure}
 
-Nevertheless, it is important to analyse the reconstruction error of unobservable fields with all the strategies for sensor placement, using the same metric of Eq. \eqref{eqn: error-defs1}. Figure \ref{fig: podi-errors} reports the relative reconstruction error of the POD-I using the parameter estimated with 20 measurements with a varying number of POD modes: for every field, the reconstruction is quite accurate, reaching average relative errors lower than 0.5\%. Moreover, in any case, a saturation point is reached making the addiction of more modes useless, as in \cite{introini_non-intrusive_2023}, because the parameter (i.e., the time) can be estimated up to a certain accuracy and hence the modal coefficients of the POD cannot be perfectly estimated; this results in a saturation effect, meaning that adding more basis does not have beneficial effects on the reconstruction. Furthermore, building interpolants for high-order coefficients is not easy due to high frequencies that may arise \cite{guo_data-driven_2019, quarteroni_reduced_2015, sirovich_turbulence_1987-3}.
+Figures \ref{fig: glyph-u-PODI-test}, \ref{fig: contour-u-PODI-test} and \ref{fig: contour-p-PODI-test} show the glyph and contour plots for the velocity, the neutron flux and the sixth precursor group at $t=19.90$ s (within the test set): in every case, the reconstructed field is very close to the true one with negligible differences. Therefore, the POD-I can accurately reconstruct all the fields, providing a good estimation of the parameter. Indeed, the most important limitations of this method lay in the parameter estimation phase and the correct choice of the reduced space for the indirectly reconstructed fields: for the test case at hand, the optimisation and the linear subspace spanned by POD modes are sufficient to accurately predict the behaviour of the quantities of interest.
 
 \begin{figure}[htbp]
     \centering
@@ -163,8 +165,6 @@ Nevertheless, it is important to analyse the reconstruction error of unobservabl
     \caption{Contour plots of the \textcolor{black}{6-th group of precursors field} and the POD-I reconstructions and the residual field for each different configuration at t=19.90 s.}
     \label{fig: contour-p-PODI-test}
 \end{figure}
-
-Figures \ref{fig: glyph-u-PODI-test}, \ref{fig: contour-u-PODI-test} and \ref{fig: contour-p-PODI-test} show the glyph and contour plots for the velocity, the neutron flux and the sixth precursor group at $t=19.90$ s (within the test set): in every case, the reconstructed field is very close to the true one with negligible differences. Therefore, the POD-I can accurately reconstruct all the fields, providing a good estimation of the parameter. Indeed, the most important limitations of this method lay in the parameter estimation phase and the correct choice of the reduced space for the indirectly reconstructed fields: for the test case at hand, the optimisation and the linear subspace spanned by POD modes are sufficient to accurately predict the behaviour of the quantities of interest.
 
 \section{Gaussian Process Regression for Indirect Reconstruction}\label{sec: chap04-ir-gpr}
 
@@ -197,20 +197,20 @@ As before, the GEIM algorithm is used to place sensors in the available zones fo
 
 Algorithm \ref{Algo: IR-GPR} is now tested on the simulation data of an accidental scenario of the MSFR, i.e. the OVERSPEED: due to some malfunctioning, the pump exponentially increases its velocity, causing an increase of the heat exchange through forced convection; this results in a decrease of the average core temperature which strongly affects the neutronics by modifying the group constants and, due to the negative feedback coefficient, causes an increase in the reactivity and therefore in the overall power. The typical evolution of the average temperature, the $z$-component of the velocity in the pump and the normalised core power during this transient are plotted in Figure \ref{fig: core-qties}; this transient can be dangerous for the high levels of neutron flux reached, potentially damaging the structural materials. 
 
-\begin{figure}[htbp]
+The simulation time is 25 seconds with a sampling rate of 0.05 s, resulting in 500 snapshots: the overall dataset is composed of the different fields characterising the MSFR neutronics and thermal hydraulics, namely six group flux in energy $\{\phi_g\}_{g=1}^6$, eight groups of delayed neutrons $\{c_k\}_{k=1}^8$ and three decay heat groups $\{d_i\}_{i=1}^3$ for the neutronic side, to which the thermal-hydraulics triplet, namely pressure, temperature and velocity $(p, T, \vec{u})$, must be added. Except for the velocity $\vec{u}$, all the others are scalar fields. Overall, the full-order state space vector $\mathcal{V}$ is represented by 20 different fields, i.e. 
+\begin{equation}
+    \mathcal{V} = \left[\phi_1, \dots, \phi_6, c_1, \dots, c_8, d_1, \dots, d_3, p, T, \vec{u}\right] 
+\end{equation}
+Since not all of them may be accessible through experimental measurements, only the temperature field can be measured using Gaussian sensors, located in the reflector region (similar to Section \ref{sec: chap03-constrsens}). The measures are polluted by Gaussian random noise distributed with a zero-mean and standard deviation $\sigma^2$, which is assumed to be 1 K. 
+
+From the overall dataset, a train and a test set have been generated adopting the random splitting 75\%-25\%: the former has been used to find the basis functions and to train the GPR models, whereas the latter has been used to assess the interpolation capability and the indirect learning properties of the proposed method. The GEIM is used to place sensors in the reflector region and to retrieve the spatial functions; then, the GPR is used to learn the relationship between the temperature measurements and the modal coefficients of the unobservable fields. 
+
+\begin{figure}[tp]
     \centering
     \includegraphics[width=1\linewidth]{Pictures/Chap04_IR/issnp/OVERSPEED_ave_values.pdf}
     \caption{Time evolution of the average temperature difference with respect to initial critical condition (top left), the normalised flow rate (top right), the normalised power (bottom left) and the power-to-flow for normalised quantities (bottom right) for the OVERSPEED transient.}
     \label{fig: core-qties}
 \end{figure}
-
-The simulation time is 25 seconds with a sampling rate of 0.05 s, resulting in 500 snapshots: the overall dataset is composed of the different fields characterising the MSFR neutronics and thermal hydraulics, namely six group flux in energy $\{\phi_g\}_{g=1}^6$, eight groups of delayed neutrons $\{c_k\}_{k=1}^8$ and three decay heat groups $\{d_i\}_{i=1}^3$ for the neutronic side, to which the thermal-hydraulics triplet, namely pressure, temperature and velocity $(p, T, \vec{u})$, must be added. Except for the velocity $\vec{u}$, all the others are scalar fields. Overall, the full-order state space vector $\mathcal{V}$ is represented by 20 different fields, i.e. \begin{equation}
-    \mathcal{V} = \left[\phi_1, \dots, \phi_6, c_1, \dots, c_8, d_1, \dots, d_3, p, T, \vec{u}\right] 
-\end{equation}
-
-Since not all of them may be accessible through experimental measurements, only the temperature field can be measured using Gaussian sensors, located in the reflector region (similar to Section \ref{sec: chap03-constrsens}). The measures are polluted by Gaussian random noise distributed with a zero-mean and standard deviation $\sigma^2$, which is assumed to be 1 K. 
-
-From the overall dataset, a train and a test set have been generated adopting the random splitting 75\%-25\%: the former has been used to find the basis functions and to train the GPR models, whereas the latter has been used to assess the interpolation capability and the indirect learning properties of the proposed method. The GEIM is used to place sensors in the reflector region and to retrieve the spatial functions; then, the GPR is used to learn the relationship between the temperature measurements and the modal coefficients of the unobservable fields. 
 
 The first step of the offline phase consists in the reducibility assessment by looking at the eigenvalues of the POD for the temperature field in order to select the amount of sensors to place. Their decay is similar to the LOHS and ULOFF transients in Chapter \ref{cha: direct-estimate}, resulting in 15 sensors to be placed in the out-core reflector region. Their positioning is performed with the GEIM algorithm, similarly to Section \ref{sec: chap03-physor-uloff}. These steps are not reported for the sake of brevity and can be found in the complementary Github repository of the thesis work.
 
@@ -239,13 +239,6 @@ From the training snapshots for temperature, the measurements $\vec{y}^T$ can be
 
 Nevertheless, the GPR is able to include the most dominant physics of the quantities of interest, which is the main purpose of the indirect reconstruction approach described in the paper, as all coefficients are correctly learnt by the GPR with confidence equal to 95\%. 
 
-\begin{figure}[htbp]
-    \centering
-    \includegraphics[width=1\linewidth]{Pictures/Chap04_IR/issnp/podi_errors_relative.pdf}
-    \caption{Average absolute and relative errors for each field, using POD-I with coefficients learnt by GPR, with respect to the test set.}
-    \label{fig: podi-errors-ml}
-\end{figure}
-
 In addition to the capability of reproducing the latent dynamics, it is also important to assess the reconstruction capability at the full-order level, by projecting back the modal coefficient on the high-dimensional space from which the snapshots were generated. Let $\mathcal{P}_N\left[u(\cdot;\boldsymbol{\mu})\right]$ be the reconstruction operator with basis rank $N$ for the generic field $u(\cdot;\boldsymbol{\mu})$ and let $r_N\left[u(\cdot;\boldsymbol{\mu})\right](\vec{x}) = \left| u(\cdot;\boldsymbol{\mu}) - \mathcal{P}_N\left[u(\cdot;\boldsymbol{\mu})\right]\right|$ be the residual field. The average relative $\varepsilon_N$ error measured in $\norma{\cdot}_{L^2(\Omega)}$ is defined as
 \begin{equation}
     \begin{split}
@@ -254,14 +247,23 @@ In addition to the capability of reproducing the latent dynamics, it is also imp
     \end{split}
     \label{eqn: error-defs-4}
 \end{equation}
-given $\Xi^{\text{test}}\subset\mathcal{D}$ a subset of the parameter space with unseen data. The full-order fields are estimated adopting the POD with Interpolation \cite{ortali_gaussian_2022}, meaning that the POD modes of the generic field $u$, i.e., $\varphi_{n}^u(\vec{x})$,  are linearly combined and weighted with respect to the reduced coefficients estimated by the GPR models. Figure \ref{fig: podi-errors-ml} shows the average reconstruction errors for the different fields, split into the group fluxes, the precursors, the decay heat and the thermal-hydraulics ones: on the left, the absolute error is reported, whereas on the right the relative one is shown. For each field, the relative error saturates around 1\%, which is a good sign that the indirect reconstruction has produced a quite accurate estimation of the full-order field even for unobservable quantities. The saturation on the error, which is present for any field, was already observed in \cite{cammi_data-driven_2024, introini_non-intrusive_2023}: this can be related to the fact that the input measurements are not clean, but actually polluted by random noise; moreover, the GPR is only able to learn the most dominant dynamics, and more sophisticated algorithms or different kernel functions may be needed if the high-frequency dynamics are sought to be predicted.
+given $\Xi^{\text{test}}\subset\mathcal{D}$ a subset of the parameter space with unseen data. The full-order fields are estimated adopting the POD with Interpolation \cite{ortali_gaussian_2022}, meaning that the POD modes of the generic field $u$, i.e., $\varphi_{n}^u(\vec{x})$,  are linearly combined and weighted with respect to the reduced coefficients estimated by the GPR models. 
 
-\begin{figure*}[htbp]
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=1\linewidth]{Pictures/Chap04_IR/issnp/podi_errors_relative.pdf}
+    \caption{Average absolute and relative errors for each field, using POD-I with coefficients learnt by GPR, with respect to the test set.}
+    \label{fig: podi-errors-ml}
+\end{figure}
+
+Figure \ref{fig: podi-errors-ml} shows the average reconstruction errors for the different fields, split into the group fluxes, the precursors, the decay heat and the thermal-hydraulics ones: on the left, the absolute error is reported, whereas on the right the relative one is shown. For each field, the relative error saturates around 1\%, which is a good sign that the indirect reconstruction has produced a quite accurate estimation of the full-order field even for unobservable quantities. The saturation on the error, which is present for any field, was already observed in \cite{cammi_data-driven_2024, introini_non-intrusive_2023}: this can be related to the fact that the input measurements are not clean, but actually polluted by random noise; moreover, the GPR is only able to learn the most dominant dynamics, and more sophisticated algorithms or different kernel functions may be needed if the high-frequency dynamics are sought to be predicted.
+
+\begin{figure}[htbp]
     \centering
     \includegraphics[width=1\linewidth]{Pictures/Chap04_IR/issnp/GPR_MISO_t_24.90_U.png}
     \caption{Comparison of the contour plots of the velocity field $\vec{u}$ between the FOM, the GPR-MISO (Multiple-Input-Single-Output) and the associated residual field.}
     \label{fig: vel-pvfig-recon}
-\end{figure*}
+\end{figure}
 
 In the end, Figure \ref{fig: vel-pvfig-recon} reports a comparison of the velocity $\vec{u}$ between the FOM solution and the output of the indirect learning process, considering 15 basis functions for the POD, at the last time instant $t=24.90$ s (within the test set). The main flow and the recirculation regions are perfectly predicted; conversely, most of the errors are concentrated in the lower-left edge of the blanket, in which high-frequency dynamics (which the GPR is not able to correctly learn) occur. Nevertheless, the overall estimation is almost perfect, and given a peak velocity of 20 m/s, the maximum residual error is one order of magnitude lower. As the velocity is typically the hardest-to-reconstruct field, since it exhibits the slowest decaying POD eigenvalues, only this field is reported for the sake of brevity.
 

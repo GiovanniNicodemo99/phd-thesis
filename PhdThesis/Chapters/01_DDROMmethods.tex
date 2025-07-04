@@ -213,15 +213,7 @@ This general framework includes different methods operating under the same parad
 
 \section{Proper Orthogonal Decomposition}
 
-The Proper Orthogonal Decomposition method was proposed by Sirovich \cite{sirovich_turbulence_1987-1, sirovich_turbulence_1987-2, sirovich_turbulence_1987-3}, in 1987 as a useful tool to study turbulence structures. Nowadays, it has become the state-of-the-art technique for linear dimensionality reduction \cite{berkooz_proper_1993, lassila_model_2014, quarteroni_reduced_2015, rozza_model_2020}. There are some important advantages of this method compared to others: it is rather simple, it is mathematically robust, allowing for selecting the minimum possible number of basis functions, hereby referred to as \textbf{modes}, it ensures their interpretability, and it is data-driven. This technique lies its foundation in a linear algebra technique for matrix factorisation, namely the Singular Value Decomposition \cite{brunton_data-driven_2022}: in the following, both will be discussed, highlighting their similarities and focusing on their application to ROM.
-
-The solution of parametric PDEs like Eqs. \eqref{eqn: mp-pde} necessarily involves numerical approaches \cite{quarteroni_numerical_2016}, such as Finite Element or Finite Volumes: in particular, the spatial domain is mapped onto a discrete mesh $\mathcal{T}_h\subset \Omega$ composed by $\mathcal{N}_h$ elements; hence, a generic field $u(\mathbf{x}; \boldsymbol{\mu})$ will be represented as a vector\footnote{The snapshots are assumed to be complex for the sake of generality, however, throughout most of the thesis only real vectors will be considered.} $\vec{u}(\boldsymbol{\mu})\in\mathbb{C}^{\mathcal{N}_h}$. As highlighted previously, the starting point consists of a collection of solutions of the mathematical model, known as \textit{snapshots}, for specific values of the parameter $\boldsymbol{\mu}_k$; these snapshots are arranged into a matrix $\mathbb{S}$, defined as:
-\begin{equation}
-    \mathbb{S} = \left[ \,\vec{u}_1\; | \;\vec{u}_2 \;|\; \dots\; |\; \vec{u}_{N_s}\,
-    \right]\in\mathbb{C}^{\mathcal{N}_h\times N_s}
-    \label{eqn: chap02-snapmatrix}
-\end{equation}
-in which $\vec{u}_k = \vec{u}(\boldsymbol{\mu}_k)$. Each column represents a high-dimensional vector arising from full-order simulations, producing this \textit{tall-skinny} matrix since usually $\mathcal{N}_h>> N_s$.
+The Proper Orthogonal Decomposition method was proposed by Sirovich \cite{sirovich_turbulence_1987-1, sirovich_turbulence_1987-2, sirovich_turbulence_1987-3}, in 1987 as a useful tool to study turbulence structures. Nowadays, it has become the state-of-the-art technique for linear dimensionality reduction \cite{berkooz_proper_1993, lassila_model_2014, quarteroni_reduced_2015, rozza_model_2020}. There are some important advantages of this method compared to others: it is rather simple, it is mathematically robust, allowing for selecting the minimum possible number of basis functions, hereby referred to as \textbf{modes}, it ensures their interpretability, and it is data-driven. This technique lies its foundation in a linear algebra technique for matrix factorisation, namely the Singular Value Decomposition \cite{brunton_data-driven_2022}: in the following, both will be discussed, highlighting their similarities and focusing on their application to ROM. The solution of parametric PDEs like Eqs. \eqref{eqn: mp-pde} necessarily involves numerical approaches \cite{quarteroni_numerical_2016}, such as Finite Element or Finite Volumes: in particular, the spatial domain is mapped onto a discrete mesh $\mathcal{T}_h\subset \Omega$ composed by $\mathcal{N}_h$ elements; hence, a generic field $u(\mathbf{x}; \boldsymbol{\mu})$ will be represented as a vector\footnote{The snapshots are assumed to be complex for the sake of generality, however, throughout most of the thesis only real vectors will be considered.} $\vec{u}(\boldsymbol{\mu})\in\mathbb{C}^{\mathcal{N}_h}$. As highlighted previously, the starting point consists of a collection of solutions of the mathematical model, known as \textit{snapshots}, for specific values of the parameter $\boldsymbol{\mu}_k$; these snapshots are arranged into a matrix $\mathbb{S}\in\mathbb{C}^{\mathcal{N}_h\times N_s}$, defined as $\mathbb{S} = \left[ \,\vec{u}_1\; | \;\vec{u}_2 \;|\; \dots\; |\; \vec{u}_{N_s}\right]$ in which $\vec{u}_k = \vec{u}(\boldsymbol{\mu}_k)$. Each column represents a high-dimensional vector arising from full-order simulations, producing this \textit{tall-skinny} matrix since usually $\mathcal{N}_h>> N_s$.
 
 \subsection{Singular Value Decomposition}
 
@@ -231,22 +223,14 @@ The Singular Value Decomposition provides a unique matrix decomposition method f
     Let $\mathbb{S}\in\mathbb{C}^{\mathcal{N}_h\times N_s}$ be a complex matrix; for it, there exist two matrices
     \begin{equation*}
         \mathbb{U} = \left[\boldsymbol{\varphi}_1, \dots, \boldsymbol{\varphi}_{\mathcal{N}_h}\right]\in\mathbb{C}^{{\mathcal{N}_h}\times {\mathcal{N}_h}} \qquad
-        \mathbb{V}^* = \left[
+        \mathbb{V} = \left[ \vec{v}_1, \dots,  \vec{v}_{N_s}\right]\in\mathbb{C}^{N_s\times N_s}
+    \end{equation*}
+    which are unitary, i.e. $\mathbb{U}^*\mathbb{U}=\mathbb{I}$ and $\mathbb{V}^*\mathbb{V}=\mathbb{I}$. Provided that the superscript $^*$ indicates the conjugate transpose, the SVD of $\mathbb{S}$ is $\mathbb{S} = \mathbb{U}\Sigma \mathbb{V}^*$, in which matrix $\Sigma =  \left[
         \begin{array}{c}
-            \vec{v}_1^*  \\
-             \vdots \\
-             \vec{v}_{N_s}^*
+             \hat{\Sigma} \\
+             0 
         \end{array}
-        \right]\in\mathbb{C}^{N_s\times N_s}
-    \end{equation*}
-    which are unitary, i.e. $\mathbb{U}^*\mathbb{U}=\mathbb{I}$ and $\mathbb{V}^*\mathbb{V}=\mathbb{I}$. Provided that the superscript $^*$ indicates the conjugate transpose, the SVD of $\mathbb{S}$ is 
-    \begin{equation*}
-        \mathbb{S} = \mathbb{U}\Sigma \mathbb{V}^*\qquad \mbox{ with }\Sigma = \left[ \begin{array}{c} \mbox{diag}(\sigma_1, \dots, \sigma_{N_s})\\
-        0
-        \end{array}
-        \right]\in \mathbb{R}^{\mathcal{N}_h\times N_s}
-    \end{equation*}
-    with $\sigma_1\geq \sigma_2\geq \dots\sigma_{N_s}\geq 0$, assuming $N_s < \mathcal{N}_h$. 
+        \right]\in \mathbb{R}^{\mathcal{N}_h\times N_s}$ containing the singular values in $\hat{\Sigma} = \mbox{diag}(\sigma_1, \dots, \sigma_{N_s})$ such that $\sigma_1\geq \sigma_2\geq \dots\sigma_{N_s}\geq 0$, assuming $N_s < \mathcal{N}_h$. 
 
     If $\mathcal{N}_h>N_s$, the matrix $\Sigma$ has at most $N_s$ non-zero elements, so that the \textit{economy} SVD can be retrieved \cite{brunton_data-driven_2022}:
     \begin{equation*}
@@ -254,12 +238,7 @@ The Singular Value Decomposition provides a unique matrix decomposition method f
         = \left[ \begin{array}{cc}
         \hat{\mathbb{U}} & \hat{\mathbb{U}}^\perp
         \end{array}\right]\, 
-        \left[
-        \begin{array}{c}
-             \hat{\Sigma} \\
-             0 
-        \end{array}
-        \right]\, \mathbb{V}^* = \hat{\mathbb{U}} \hat{\Sigma}\mathbb{V}^*
+       \, \mathbb{V}^* = \hat{\mathbb{U}} \hat{\Sigma}\mathbb{V}^*
     \end{equation*}
     in which $\hat{\mathbb{U}} = \left[\boldsymbol{\varphi}_1, \dots, \boldsymbol{\varphi}_{{N}_s}\right]\in\mathbb{C}^{{\mathcal{N}_h}\times {{N}_s}}$ and $\hat{\Sigma} = \mbox{diag}(\sigma_1, \dots, \sigma_{N_s})$. The columns of $\hat{\mathbb{U}}^\perp$ span a vector space that is orthogonal to the one spanned by the columns of $\hat{\mathbb{U}}$.
 \end{definition}
@@ -462,9 +441,7 @@ Then, the $m$-th tuple of magic sensor and function can be generated in a simila
     \end{align}
 \end{subequations}
 
-To briefly summarise the underlying idea of the GEIM main loop, the various steps are briefly described here: at each iteration $m$, the procedure enriches the reduced space by adding the worst reconstructed snapshot $u^{(m)}$, labelled by a 'magic' parameter $\boldsymbol{\mu}^{(m)}$; then, it retrieves the magic functions forming this space. Moreover, the interpolant $\mathcal{I}_M$ must satisfy an interpolation condition with the selected snapshots $\{u^{(k)} = u(\vec{x}, \boldsymbol{\mu}_k)\}_{k=1}^{M}$ with respect to each magic sensor. Algorithm \ref{Algo: GEIM-Offline} summarises the greedy procedure.
-
-\begin{algorithm}[htbp] 
+\begin{algorithm}[tp] 
 	\textbf{Input}\\
 	$\quad$ Maximum number of iterations $M_{max}$\;
 	$\quad$ Training Snapshots $\{u_i = u(\vec{x}, \boldsymbol{\mu}_i)\}_{i=1}^{N_s}$ with $\boldsymbol{\mu}_i\in\Xi_{\text{train}}$\;
@@ -486,6 +463,8 @@ To briefly summarise the underlying idea of the GEIM main loop, the various step
 	\caption{GEIM greedy procedure - Offline Stage}
 	\label{Algo: GEIM-Offline}
 \end{algorithm} 
+
+To briefly summarise the underlying idea of the GEIM main loop, the various steps are briefly described here: at each iteration $m$, the procedure enriches the reduced space by adding the worst reconstructed snapshot $u^{(m)}$, labelled by a 'magic' parameter $\boldsymbol{\mu}^{(m)}$; then, it retrieves the magic functions forming this space. Moreover, the interpolant $\mathcal{I}_M$ must satisfy an interpolation condition with the selected snapshots $\{u^{(k)} = u(\vec{x}, \boldsymbol{\mu}_k)\}_{k=1}^{M}$ with respect to each magic sensor. Algorithm \ref{Algo: GEIM-Offline} summarises the greedy procedure.
 
 This greedy procedure embeds important properties of uniqueness and well-posedness: in fact, each matrix $\mathbb{B}^{(m-1)}$ is lower triangular with unit diagonal, which assures it to be invertible; hence, the interpolation procedure is unique \cite{maday_convergence_2016, maday_generalized_2013}. Moreover, the interpolation error is proved to be bounded by the Lebesgue constant, as per the following theorem \cite{maday_convergence_2016}.
 
@@ -780,6 +759,13 @@ In particular, backends classes are used to calculate integrals and norms over t
 
 \paragraph{Offline Phase}
 
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=1\textwidth]{Pictures/Chap02_ROM/PackageStructure/offline_classes.pdf}
+    \caption{Structure of the \texttt{offline} subpackage for \texttt{pyforce}: this includes the generation of the basis functions and the positioning of sensors within the domain.}
+    \label{fig: chap01-pyforce-offline}
+\end{figure}
+
 Once the snapshots have been generated, either with \textit{dolfinx} \cite{baratta_dolfinx_2023} or OpenFOAM \cite{weller_tensorial_1998}, and collected into the class \texttt{FunctionsList}, the aims of this phase consist in generating a proper reduced representation and obtaining an optimal sensors configuration.
 
 The basis functions can be generated either using the POD (both continuous and discrete using the randomized SVD \cite{halko2010findingstructurerandomnessprobabilistic}) or the GEIM procedure; furthermore, sensors can be then placed in the domain adopting the desired techniche (GEIM or SGREEDY).
@@ -794,28 +780,22 @@ Given the basis functions and the sensors placed in the offline phase, the objec
     \item \textbf{Indirect State Estimation} (Figure \ref{fig: chap01-pyforce-onlineindirect}): from measurements of $\phi$, the spatial distribution of $\vec{u}$ has to be reconstructed. See Chapter \ref{cha: indirect-estimate} for more details.
 \end{itemize}
 
-\begin{figure}[tp]
-    \centering
-    \includegraphics[width=1\textwidth]{Pictures/Chap02_ROM/PackageStructure/offline_classes.pdf}
-    \caption{Structure of the \texttt{offline} subpackage for \texttt{pyforce}: this includes the generation of the basis functions and the positioning of sensors within the domain.}
-    \label{fig: chap01-pyforce-offline}
-\end{figure}
 
-\begin{figure}[tp]
+\begin{figure}[htbp]
     \centering
     \includegraphics[width=1\textwidth]{Pictures/Chap02_ROM/PackageStructure/online_classes_param.pdf}
     \caption{Structure of the \texttt{online} subpackage for \texttt{pyforce}: parameter-based reconstruction without measurements.}
     \label{fig: chap01-pyforce-onlineparam}
 \end{figure}
 
-\begin{figure}[tp]
+\begin{figure}[htbp]
     \centering
     \includegraphics[width=1\textwidth]{Pictures/Chap02_ROM/PackageStructure/online_classes_direct.pdf}
     \caption{Structure of the \texttt{online} subpackage for \texttt{pyforce}: direct state estimation structure using (TR-)GEIM or PBDW.}
     \label{fig: chap01-pyforce-onlinedirect}
 \end{figure}
 
-\begin{figure}[tp]
+\begin{figure}[htbp]
     \centering
     \includegraphics[width=1\textwidth]{Pictures/Chap02_ROM/PackageStructure/online_classes_indirect.pdf}
     \caption{Structure of the \texttt{online} subpackage for \texttt{pyforce}: indirect state estimation structure.}
@@ -824,9 +804,4 @@ Given the basis functions and the sensors placed in the offline phase, the objec
 
 \clearpage
 \input{Chapters/Symbols/01_ddrom_symbol}
-% bibtex
-%\renewcommand\bibname{Chapter Bibliography}
-%\putbib
 
-% biblatex
-%\printbibliography[title={Chapter References}, heading=subbibintoc]

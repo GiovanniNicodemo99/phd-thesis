@@ -134,13 +134,6 @@ The output of each SHRED model is used to get a mean and standard deviation of t
 
 \subsubsection{Learning the latent dynamics}
 
-\begin{figure}[htbp]
-    \centering
-    \includegraphics[width=1\linewidth]{Pictures/Chap07_SHRED_StateEstimation/MSFR/SHRED_dynamics_test_parameters.pdf}
-    \caption{Comparison of the SHRED reconstruction, normalised to [0,1] of the first 5 SVD coefficients of velocity $\vec{u}$, temperature $T$, fast flux $\phi_1$ (observed field), first precursors group $c_1$ and turbulent kinetic energy $\kappa$,  for each test parameter. Dashed curves represent the mean of the SHRED models, the continuous lines are the ground truth (from the full-order data) and the shaded areas highlight the uncertainty regions for the SHRED models.}
-    \label{fig: chap07-msfr-latent-dyn}
-\end{figure}
-
 Once all $\mathcal{L}=10$ architectures have been trained, their output is compared with the full-order test dataset in terms of latent dynamics. Given $\hat{\mathbb{V}}^{\boldsymbol{\mu}_i}_\mathcal{L}$ the ensembled SHRED prediction and $\mathbb{V}^{\boldsymbol{\mu}_i}$ the associated truth (the reduced/latent dynamics) for the test parameter $\boldsymbol{\mu}_i$, the overall SHRED test error on the output is defined as:
 \begin{equation}
     e = \frac{1}{N_s^{test}}\sum_{n=1}^{N_s^{test}}\left( \frac{1}{N_t}\sum_{j=1}^{N_t}\frac{\norma{\hat{\mathbb{V}}^{\boldsymbol{\mu}_n}_{\mathcal{L},j}- \mathbb{V}^{\boldsymbol{\mu}_n}_j}_2}{\norma{\mathbb{V}^{\boldsymbol{\mu}_n}_j}_2}\right)
@@ -150,6 +143,14 @@ with the subscript $j$ indicating the correspondent column of the matrices. This
 \subsubsection{Decoding to the high-dimensional space}
 
 Once the latent dynamics have been predicted by the SHRED architecture, it is possible to project the output back to the high-dimensional space, using the SVD modes associated with each field. The results can be compared with the actual solution of the PDEs to assess if the accuracy is maintained at the full-order level. In particular, the average relative error $\varepsilon_2^\psi$ is defined as:
+
+\begin{figure}[tp]
+    \centering
+    \includegraphics[width=1\linewidth]{Pictures/Chap07_SHRED_StateEstimation/MSFR/SHRED_dynamics_test_parameters.pdf}
+    \caption{Comparison of the SHRED reconstruction, normalised to [0,1] of the first 5 SVD coefficients of velocity $\vec{u}$, temperature $T$, fast flux $\phi_1$ (observed field), first precursors group $c_1$ and turbulent kinetic energy $\kappa$,  for each test parameter. Dashed curves represent the mean of the SHRED models, the continuous lines are the ground truth (from the full-order data) and the shaded areas highlight the uncertainty regions for the SHRED models.}
+    \label{fig: chap07-msfr-latent-dyn}
+\end{figure}
+
 \begin{equation}
     \varepsilon_2^{\psi} = \frac{1}{N_s^{test}}\sum_{n=1}^{N_s^{test}}\left( \frac{1}{N_t}\sum_{j=1}^{N_t}\frac{\norma{\boldsymbol{\psi}_{j}^{\boldsymbol{\mu}_n} - \hat{\boldsymbol{\psi}}_{j}^{\boldsymbol{\mu}_n}}_2}{\norma{\boldsymbol{\psi}_{j}^{\boldsymbol{\mu}_n}}_2}\right)
     \label{eqn: chap06-error-parametric-shred}
@@ -386,14 +387,14 @@ Figure \ref{fig: chap07-triga-contours-recon-T} shows some contour plots of the 
 
 The SHRED architecture has been proved to be a powerful tool to reconstruct the state of the reactor using synthetic data for cross-validation; however, the main goal of these algorithms consists in adopting them for the monitoring and control of real reactor dynamics; hence, it is important to assess what is the performance when real experimental data are considered (still in reconstruction mode). Local observations of quantities provide a true insight into what is occurring inside a nuclear reactor, and they represent the best knowledge of the reality itself. Indeed, any model adopted to describe a physical system will show some discrepancy with experimental data due to assumptions made or uncertainty on physical parameters: as mentioned in Chapter \ref{cha: rom-theory}, DDROM approaches should be able to update the background knowledge of the model used for training and include the additional information provided by the measurements themselves, as done using GEIM and PBDW in Chapter \ref{cha: model-correction-RMP}. To achieve this goal with SHRED, this section will investigate what is the amount of update/correction the SHRED architecture can provide when real experimental data are available during the online phase.
 
-The INFN (\textit{Instituto Nazione di Fisica Nucleare}, National Institute of Nuclear Physics) provided some temperature measurements which have been used to validate the CFD model in \cite{INTROINI2023112118}: the experimental campaign was performed in the first half of 2016, with the experimental setup developed and installed in the reactor in 2013 \cite{ChiesaPhd}. In particular, sensors\footnote{Pt1000 Resistance Temperature Detectors.} for the coolant temperature are placed in specific channels of the reactor core; they are mounted on aluminium rods, each with eight detectors equally spaced in the axial direction (at a distance of 8 cm one from the other) and labelled TC1 to TC8 from bottom to top. The experimental data collected refers to nominal operating conditions (reactor at 250 kW) following a power transient from zero power, with forced cooling off. Each sensor has a reported uncertainty of 0.1 $^o$C. Other measurement uncertainties refer to the electronic noise of the data acquisition system and the exact positioning of the aluminium rods; in particular, it is impossible to verify whether the rod remains in position during the reactor operation. Interested readers should refer to \cite{ChiesaPhd, INTROINI2023112118} for more details on the experimental campaign. 
-
 \begin{figure}[htbp]
     \centering
     \includegraphics[width=0.6\linewidth]{PhdThesis/Pictures/Chap07_SHRED_StateEstimation/TRIGA/triga-sensor-config.png}
     \caption{Location of the upper grid holes for the coolant temperature measurement \cite{INTROINI2023112118}. The measurement rods are inserted and withdrawn according to the location under consideration. Note that the core configuration reported here refers to the first configuration, not to the one used in the present work (Figure \ref{fig: triga}): however, the available locations for the measurement rods are unchanged between configurations.}
     \label{fig: triga-sensor-config}
 \end{figure}
+
+The INFN (\textit{Instituto Nazione di Fisica Nucleare}, National Institute of Nuclear Physics) provided some temperature measurements which have been used to validate the CFD model in \cite{INTROINI2023112118}: the experimental campaign was performed in the first half of 2016, with the experimental setup developed and installed in the reactor in 2013 \cite{ChiesaPhd}. In particular, sensors\footnote{Pt1000 Resistance Temperature Detectors.} for the coolant temperature are placed in specific channels of the reactor core; they are mounted on aluminium rods, each with eight detectors equally spaced in the axial direction (at a distance of 8 cm one from the other) and labelled TC1 to TC8 from bottom to top. The experimental data collected refers to nominal operating conditions (reactor at 250 kW) following a power transient from zero power, with forced cooling off. Each sensor has a reported uncertainty of 0.1 $^o$C. Other measurement uncertainties refer to the electronic noise of the data acquisition system and the exact positioning of the aluminium rods; in particular, it is impossible to verify whether the rod remains in position during the reactor operation. Interested readers should refer to \cite{ChiesaPhd, INTROINI2023112118} for more details on the experimental campaign. 
 
 For the present analysis, among the instrumented ones, two channels have been selected (Hole 3 and Hole 9, see Figure \ref{fig: triga-sensor-config}) in which experimental measurements are used for testing the SHRED models. Two different setup will be considered: from the eight available locations of Hole 3, $\mathcal{L}=20$ subsets have been extracted (maximum number of possibilities is 56) to train the SHRED models with CFD data only, then the experimental data from both channels are used to test the architecture once it has been trained and deployed; similarly, the second case considers as available positions for training the ones in Hole 9 and the experimental measures from both are used for testing. This first analysis aims to investigate if there are different correction effects when the test input data are not from the "same dataset" of the training, namely from the same synthetic simulation, and assess if the SHRED architecture can work with real experimental data for monitoring and control.
 
