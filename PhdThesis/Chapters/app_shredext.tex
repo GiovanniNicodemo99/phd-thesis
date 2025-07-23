@@ -45,11 +45,11 @@ The recurrent unit is very important in the SHRED architecture due to its capabi
 
 The SDN is a shallow feedforward neural network, which is used to map the latent representation $\vec{z}_n$ at time $t_n$ to the full state space $\vec{u}(t_n)$: henceforth, such networks are called Shallow Decoders.
 
-An example of the SDN structure can be found in Figure \ref{fig: chap06-sdn}: the SDN is composed of fully connected layers aimed at mapping $\vec{z}_n$ towards $\vec{u}_n$
+An example of the SDN structure can be found in Figure \ref{fig: chap06-sdn}: the SDN is composed of fully connected layers aimed at mapping $\vec{z}_n$ towards $\vec{u}_n$ (considering 2 hidden layers and a linear output layer)
 \begin{equation}
-    \vec{u}_n = \vec{f}_D(\vec{z}_n) = \vec{W}_2\cdot\sigma(\vec{W}_1\vec{z}_n + \vec{b}_1) + \vec{b}_2
+    \vec{u} = \vec{f}_D(\vec{x}) = \vec{W}_3\cdot \sigma(\vec{W}_2\cdot\sigma(\vec{W}_1\vec{x} + \vec{b}_1) + \vec{b}_2)+\vec{b}_3
 \end{equation}
-given $\vec{W}_1, \vec{W}_2$ the weight matrices, $\vec{b}_1, \vec{b}_2$ the biases and $\sigma$ a non-linear activation function, such as the ReLU \cite{goodfellow_deep_2016}. 
+given $\vec{W}_1, \vec{W}_2, \vec{W}_3$ the weight matrices, $\vec{b}_1, \vec{b}_2, \vec{b}_3$ the biases and $\sigma$ a non-linear activation function, such as the ReLU \cite{goodfellow_deep_2016}.
 
 
  It is worth noticing that if the lags $L$ of the LSTM are chosen to be 1, the SHRED architecture is equivalent to a standard SDN. This is an important observation, as it allows interpreting the SHRED also as a generalisation of the SDN, able to incorporate temporal dynamics and previous information in the reconstruction of the state space. 
