@@ -616,36 +616,6 @@ where the matrices $\mathbb{A} \in\mathbb{R}^{M\times M}, \mathbb{K} \in\mathbb{
 
 This constant is directly used within the SGreedy procedure (Algorithm \ref{Algo: SGREEDY}).
 
-\subsection{Online Estimation}
-
-Similarly to GEIM, the data are collected from the system \eqref{eqn: sec2-online-measure} to find the coefficients $\boldsymbol{\alpha}\in\mathbb{R}^N$ and $\boldsymbol{\theta}\in\mathbb{R}^M$ for the state estimation. They are the solution of the following linear system of dimension $(N+M)$ \cite{maday_yvon_pbdw_2015}:
-\begin{equation}
-	\left[ 
-	\begin{array}{cc}
-		\mathbb{A}+\xi M\mathbb{I}& \mathbb{K}  \\ 
-		\mathbb{K}^T & 0
-	\end{array}
-	\right] \cdot
-	\left[ 
-	\begin{array}{c}
-		\boldsymbol{\alpha} \\ \boldsymbol{\theta}
-	\end{array}
-	\right]   =
-	\left[ 
-	\begin{array}{c}
-		\vec{y} \\ \vec{0}
-	\end{array}
-	\right]\qquad
- \text{ given }\left\{
- \begin{array}{l}
-      \mathbb{A}_{mm'}=\left(g_m,\,g_{m'}\right)_{\mathcal{U}} \\
-      \mathbb{K}_{mn}=\left(g_m,\,\zeta_{n}\right)_{\mathcal{U}}
- \end{array}
- \right.
- \label{eqn: sec2-pbdw-online}
-\end{equation}
-with $m,m'=1,\dots M$ and $n=1,\dots, N$. The overall online procedure is summarised in Algorithm \ref{Algo: PBDW-Online}. The hyper-parameter $\xi$ has to be properly tuned to weigh the importance of the background model compared to the experimental measures; more details on it will be given in Section \ref{cha05: sec-model-corr}.
-
 \begin{algorithm}[htbp]
     \textbf{Input}\\
     $\quad$ Reduced Space $Z_{N}$\;
@@ -667,6 +637,56 @@ with $m,m'=1,\dots M$ and $n=1,\dots, N$. The overall online procedure is summar
 \caption{SGreedy for sensor selection}
 \label{Algo: SGREEDY}
 \end{algorithm}
+
+\begin{fancyBox}{Calculation of the associated supremizer in the SGreedy algorithm}{}
+The associated supremizer $w_{sup,m}$ in the SGreedy algorithm is defined as the orthogonal projection of $w_{inf}$ in the space $U_m$: this implies that $w_{sup,m}\in U_m$ and the orthogonality condition \cite{maday_generalized_2015}
+\begin{equation}
+    \scalarprod{w_{inf}-w_{sup,m}}{q}_{\mathcal{U}}=0\qquad\qquad \forall q \in U_m
+\end{equation}
+By taking $q\equiv g_i$ (basis of $U_m)$ and recall that any element $q$ of $U_m$ can be written as $q=\sum_{j=1}^m\theta_jg_j$ the following equations can be derived
+\begin{equation}
+    \begin{split}
+         \scalarprod{w_{inf}-\sum_{j=1}^m\theta_jg_j}{g_i}_{\mathcal{U}}&=0\qquad\qquad i=1, \dots, m\\
+         \scalarprod{\sum_{j=1}^m\theta_jg_j}{g_i}_{\mathcal{U}}&=\scalarprod{w_{inf}}{g_i}_{\mathcal{U}}\\
+         \sum_{j=1}^m\theta_j \scalarprod{g_j}{g_i}_{\mathcal{U}}&=\scalarprod{w_{inf}}{g_i}_{\mathcal{U}}
+    \end{split}
+\end{equation}
+in which the Gram matrix $\mathbb{A}\in\mathbb{R}^{m\times m}$, defined as $\mathbb{A}_{ij}=\scalarprod{g_j}{g_i}_{\mathcal{U}}$ and the action of the functionals to $w_{inf}$, i.e., $y_i^{w_{inf}}=v_i(w_{inf})$. Therefore, the supremizer can be obtained by solving the linear system for $\boldsymbol{\theta}$
+\begin{equation}
+    \mathbb{A}\boldsymbol{\theta} = \vec{y}^{w_{inf}}
+\end{equation}
+and linearly combine them with the basis functions $\{g_i\}_{i=1}^m$ of the update space $U_m$.
+\end{fancyBox}
+
+\subsection{Online Estimation}
+
+Similarly to GEIM, the data are collected from the system \eqref{eqn: sec2-online-measure} to find the coefficients $\boldsymbol{\alpha}\in\mathbb{R}^N$ and $\boldsymbol{\theta}\in\mathbb{R}^M$ for the state estimation. They are the solution of the following linear system of dimension $(N+M)$ \cite{maday_yvon_pbdw_2015}:
+\begin{equation}
+	\left[ 
+	\begin{array}{cc}
+		\mathbb{A}+\xi M\mathbb{I}& \mathbb{K}  \\ 
+		\mathbb{K}^T & 0
+	\end{array}
+	\right] \cdot
+	\left[ 
+	\begin{array}{c}
+		\boldsymbol{\theta} \\ \boldsymbol{\alpha}
+	\end{array}
+	\right]   =
+	\left[ 
+	\begin{array}{c}
+		\vec{y} \\ \vec{0}
+	\end{array}
+	\right]\qquad
+ \text{ given }\left\{
+ \begin{array}{l}
+      \mathbb{A}_{mm'}=\left(g_m,\,g_{m'}\right)_{\mathcal{U}} \\
+      \mathbb{K}_{mn}=\left(g_m,\,\zeta_{n}\right)_{\mathcal{U}}
+ \end{array}
+ \right.
+ \label{eqn: sec2-pbdw-online}
+\end{equation}
+with $m,m'=1,\dots M$ and $n=1,\dots, N$. The overall online procedure is summarised in Algorithm \ref{Algo: PBDW-Online}. The hyper-parameter $\xi$ has to be properly tuned to weigh the importance of the background model compared to the experimental measures; more details on it will be given in Section \ref{cha05: sec-model-corr}.
 
 \begin{algorithm}[htbp] 
 	\textbf{Input}\\

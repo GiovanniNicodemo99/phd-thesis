@@ -56,6 +56,7 @@
 \usepackage{cancel}
 \usepackage{parskip}
 \usepackage{multirow}
+\usepackage{transparent}
 
 % Definition of user-defined commands
 \DeclareMathOperator*{\argmax}{arg\,max}
@@ -222,9 +223,28 @@
 
 %\noindent \textit{Published: ...} % Printing/edition date
 
-\frontmatter
-%\bibliographyunit[\chapter] % bibtex
+% Dedica
+\cleardoublepage
+\thispagestyle{empty}
+\vspace*{\fill}
+\begin{flushright}
+    \Large
+    \textit{Chi è deserto non vuole che qualcosa fiorisca in te.}\\ $\,$\\
+    \large
+    (Max Pezzali)
+\end{flushright}
+\vspace{3cm}
+\begin{comment}
+\begin{center}
+{\transparent{0.2}\includegraphics[width=0.9\textwidth]{Pictures/briscola_easter_egg.png}}
+\end{center}
+\end{comment}
 
+\vspace*{\fill}
+\cleardoublepage
+
+% Frontmatter
+\frontmatter
 \setcounter{page}{1} % Set page counter to 1
 
 \include{Chapters/abstract.tex} % SWEEPATO ANCHE LUi, ITALIAN TAYLOR VERSION DONE
@@ -246,7 +266,7 @@
 \mainmatter % Begin numeric (1,2,3...) page numbering
 
 \chapterimage{ChapterImages/digital_twin.pdf}
-\include{Chapters/00_introduction.tex} % Double SWEEP CI+SR (quasi a convergenza)
+\include{Chapters/00_introduction.tex}
 
 %-------------------------------------------------------------------------
 %	THESIS Part 1: classical DDROM methods
@@ -255,16 +275,16 @@
 \part{Reduced Order Modelling for State Estimation}\label{part:ddrom}
 
 \chapterimage{ChapterImages/rom_dragons.pdf}
-\include{Chapters/01_DDROMmethods} % <- I SURVIVED THE GREAT WAR - SWEEPED by SR
+\include{Chapters/01_DDROMmethods} 
 
 \chapterimage{ChapterImages/direct_stateEstimation}
-\include{Chapters/02_direct_state_estimation} % <- THIS IS DONE. 1/3 OF THE THESIS DONE! - SWEEPED by SR
+\include{Chapters/02_direct_state_estimation} 
 
 \chapterimage{ChapterImages/indirect_recon.pdf}
-\include{Chapters/03_indirect_state_estimation} % <-- YOU LIED TO ME, THERE IS MATH STUFF ALSO HERE. THIS IS AN AMBUSH, BUT DESPITE THIS, DONE :) - MUAHAHAHAHA SWEEPED by SR
+\include{Chapters/03_indirect_state_estimation} 
 
 \chapterimage{ChapterImages/modelCorrection.pdf}
-\include{Chapters/04_model_correction} % <-- MATH IS EVERYWHERE, MATHBOXES IN EVERY CORNER. ANYWAY, DONE. - SWEEPED by SR
+\include{Chapters/04_model_correction} 
 
 %-------------------------------------------------------------------------
 %	THESIS Part 2: SHRED framework
@@ -275,10 +295,10 @@
 \startcontents
 
 \chapterimage{ChapterImages/shred_theo}
-\include{Chapters/05_shred_theory} % <-- SWEEPED by CI + SR
+\include{Chapters/05_shred_theory} 
 
 \chapterimage{ChapterImages/shred_state_rec}
-\include{Chapters/06_shred_uq} % --> CALL ME THE FLASH, DONE - SWEEPED by SR
+\include{Chapters/06_shred_uq} 
 
 \stopcontents[part]
 
@@ -289,15 +309,15 @@
 \addtocontents{toc}{\vspace{0.5cm}} % Add a gap in the Contents, for aesthetics
 
 \cleardoublepage
-\chapterimage{ChapterImages/conclusions} % SWEEPED by CI+SR
+\chapterimage{ChapterImages/conclusions} 
 \input{Chapters/conclusions}
 \appendix
 
 \chapterimage{ChapterImages/pdmd_chap}
-\include{Chapters/app_pdmd} % SWEEPED THE MORALLY SUPERIOR APPENDIX - SWEEPED by SR
+\include{Chapters/app_pdmd}
 
 \chapterimage{ChapterImages/shred_future}
-\include{Chapters/app_shredext} % AND DONE! - SWEEPED by SR
+\include{Chapters/app_shredext}
 
 \addtocontents{toc}{\vspace{0.5cm}} % Add a gap in the Contents, for aesthetics
 
