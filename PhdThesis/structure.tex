@@ -44,15 +44,15 @@
 % Chapter text styling
 \titlecontents{chapter}[1.25cm] % Indentation
 {\addvspace{15pt}\large\bfseries} % Spacing and font options for chapters
-{\color{bluePolimi}\contentslabel[\Large\thecontentslabel]{1.25cm}\color{bluePolimi}} % Chapter number
+{\color{bluePolimi}\contentslabel[\Large\thecontentslabel]{1.25cm}\color{bluePolimi}} % Chapter number - BN version available
 {}  
 {\color{bluePolimi}\normalsize\bfseries\;\titlerule*[.5pc]{.}\;\thecontentspage} % Page number
-% Section text styling
+% Section text styling- BN version available
 \titlecontents{section}[1.25cm] % Indentation
 {\addvspace{5pt}\bfseries} % Spacing and font options for sections
 {\contentslabel[\thecontentslabel]{1.25cm}} % Section number
 {}
-{\hfill\color{black}\thecontentspage} % Page number
+{\hfill\color{bluePolimi}\thecontentspage} % Page number
 []
 % Subsection text styling
 \titlecontents{subsection}[1.25cm] % Indentation
@@ -200,7 +200,7 @@
 %----------------------------------------------------------------------------------------
 
 \makeatletter
-\renewcommand{\@seccntformat}[1]{\llap{\textcolor{bluePolimi}{\csname the#1\endcsname}\hspace{1em}}}                    
+\renewcommand{\@seccntformat}[1]{\llap{\textcolor{bluePolimi}{\csname the#1\endcsname}\hspace{1em}}} % - BN version available                    
 \renewcommand{\section}{\@startsection{section}{1}{\z@}
 {-4ex \@plus -1ex \@minus -.4ex}
 {1ex \@plus.2ex }
@@ -348,20 +348,20 @@
 %%%% TABLE OF CONTENTS STYLE
 
 % Styling for numbered parts in ToC
-\newcommand{\tocentrypartnumbered}[1]{%
+\newcommand{\tocentrypartnumbered}[1]{% - BN version available
     \setlength\fboxsep{0pt}
     \contentslabel[%
-        \colorbox{bluePolimi!20}{\strut\parbox[c][.7cm]{1.1cm}{\color{bluePolimi!70}\Large\bfseries\centering\thecontentslabel}}
+        \colorbox{bluePolimi!20}{\strut\parbox[c][.7cm]{1.1cm}{\color{bluePolimi}\Large\bfseries\centering\thecontentslabel}}
         \hspace{4pt}
         \colorbox{bluePolimi!40}{\strut\parbox[c][.7cm]{\linewidth-1.25cm}{\centering\Large #1}}
     ]{1.25cm}
 }
 
-% Styling for unnumbered parts in ToC
+% Styling for unnumbered parts in ToC - BN version available
 \newcommand{\tocentrypartunnumbered}[1]{%
     \setlength\fboxsep{0pt}
     \contentslabel[%
-        \colorbox{bluePolimi!40}{\strut\parbox[c][.7cm]{\linewidth}{\centering\Large #1}}
+        \colorbox{bluePolimi!20}{\strut\parbox[c][.7cm]{\linewidth}{\centering\Large #1}}
     ]{1.25cm}
 }
 
@@ -373,7 +373,7 @@
     {}
     []
 
-\titlecontents{chapter}
+\titlecontents{chapter} % BN versione available
     [1.25cm]
     {\addvspace{12pt}\large\bfseries\hypersetup{linkcolor=bluePolimi}}
     {\color{bluePolimi}\contentslabel[\Large\thecontentslabel]{1.25cm}}
