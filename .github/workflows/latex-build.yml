@@ -30,7 +30,7 @@
 #           name: main-pdf
 #           path: PhdThesis/main.pdf
 
-name: Compile LaTeX (manual with cache)
+name: Compile LaTeX
 
 on:
   workflow_dispatch:
