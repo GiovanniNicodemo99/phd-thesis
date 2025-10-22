@@ -9,23 +9,13 @@ jobs:
 
     steps:
       # ---------------------------------------------------------
-      # Checkout the repository
+      # Checkout repository
       # ---------------------------------------------------------
       - name: Checkout repository
         uses: actions/checkout@v4
 
       # ---------------------------------------------------------
-      # Cache TeX Live
-      # ---------------------------------------------------------
-      - name: Cache TeX Live
-        id: cache-texlive
-        uses: actions/cache@v4
-        with:
-          path: /usr/share/texlive
-          key: ${{ runner.os }}-texlive-full-2025-10
-
-      # ---------------------------------------------------------
-      # Install LaTeX if cache missed
+      # Install LaTeX
       # ---------------------------------------------------------
       - name: Install LaTeX (texlive-full)
         run: |
@@ -33,9 +23,9 @@ jobs:
           sudo apt-get install -y texlive-full
 
       # ---------------------------------------------------------
-      # Compile LaTeX
+      # Compile LaTeX (pdflatex + bibtex)
       # ---------------------------------------------------------
-      - name: Compile LaTeX (pdflatex + bibtex)
+      - name: Compile LaTeX
         working-directory: PhdThesis
         run: |
           pdflatex -interaction=nonstopmode main.tex
@@ -53,11 +43,22 @@ jobs:
           path: PhdThesis/main.pdf
 
       # ---------------------------------------------------------
-      # Create/update GitHub release with the PDF
+      # Create or update 'latest' tag
+      # ---------------------------------------------------------
+      - name: Create or update tag 'latest'
+        run: |
+          git config --global user.name "github-actions"
+          git config --global user.email "actions@github.com"
+          git tag -f latest
+          git push -f origin latest
+
+      # ---------------------------------------------------------
+      # Release PDF to GitHub
       # ---------------------------------------------------------
       - name: Release PDF to GitHub
         uses: softprops/action-gh-release@v1
         with:
+          tag_name: latest
           files: PhdThesis/main.pdf
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
