@@ -74,10 +74,10 @@ jobs:
       - name: Compile LaTeX (pdflatex + bibtex)
         working-directory: PhdThesis
         run: |
-          pdflatex -interaction=nonstopmode main.tex
+          pdflatex main.tex
           bibtex main.aux
-          pdflatex -interaction=nonstopmode main.tex
-          pdflatex -interaction=nonstopmode main.tex
+          pdflatex main.tex
+          pdflatex main.tex
 
       - name: Upload PDF artifact
         uses: actions/upload-artifact@v4
