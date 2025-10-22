@@ -1,4 +1,4 @@
-name: Compile LaTeX
+name: Compile LaTeX & Release PDF
 
 on:
   workflow_dispatch:
@@ -8,33 +8,44 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
+      # ---------------------------------------------------------
+      # 1️⃣ Checkout repository
+      # ---------------------------------------------------------
       - name: Checkout repository
         uses: actions/checkout@v4
 
       # ---------------------------------------------------------
-      # Cache TeX Live
+      # 2️⃣ Cache TeX Live
       # ---------------------------------------------------------
       - name: Cache TeX Live
         id: cache-texlive
         uses: actions/cache@v4
         with:
           path: /usr/share/texlive
-          key: ${{ runner.os }}-texlive-full-2025-10  # change key if packages update
+          key: ${{ runner.os }}-texlive-minimal-2025-10
 
       # ---------------------------------------------------------
-      # Install TeX Live if cache miss
+      # 3️⃣ Install TeX Live (if cache miss)
       # ---------------------------------------------------------
-      - name: Install LaTeX (texlive-full)
+      - name: Install LaTeX (minimal)
         if: steps.cache-texlive.outputs.cache-hit != 'true'
         run: |
           sudo apt-get update
-          sudo apt-get install -y texlive-full
+          sudo apt-get install -y \
+            texlive-latex-base \
+            texlive-latex-extra \
+            texlive-bibtex-extra \
+            texlive-fonts-recommended \
+            texlive-fonts-extra \
+            texlive-pictures \
+            texlive-science \
+            texlive-lang-english
 
       # ---------------------------------------------------------
-      # Compile LaTeX
+      # 4️⃣ Compile LaTeX
       # ---------------------------------------------------------
       - name: Compile LaTeX (pdflatex + bibtex)
-        working-directory: PhdThesis
+        working-directory: PhdThesis  # replace with your folder
         run: |
           pdflatex -interaction=nonstopmode main.tex
           bibtex main.aux
@@ -42,7 +53,17 @@ jobs:
           pdflatex -interaction=nonstopmode main.tex
 
       # ---------------------------------------------------------
-      # Upload PDF artifact
+      # 5️⃣ Upload PDF to GitHub Release
+      # ---------------------------------------------------------
+      - name: Upload PDF to release
+        uses: softprops/action-gh-release@v1
+        with:
+          files: PhdThesis/main.pdf
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      # ---------------------------------------------------------
+      # 6️⃣ Optional: Upload PDF as workflow artifact (backup)
       # ---------------------------------------------------------
       - name: Upload PDF artifact
         uses: actions/upload-artifact@v4
