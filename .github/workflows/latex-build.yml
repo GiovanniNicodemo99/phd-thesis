@@ -1,37 +1,4 @@
-# name: Compile LaTeX manually
-
-# on:
-#   workflow_dispatch:  # manual trigger from GitHub UI
-
-# jobs:
-#   build:
-#     runs-on: ubuntu-latest
-
-#     steps:
-#       - name: Checkout repository
-#         uses: actions/checkout@v4
-
-#       - name: Install LaTeX
-#         run: |
-#           sudo apt-get update
-#           sudo apt-get install -y texlive-full
-
-#       - name: Compile LaTeX (pdflatex + bibtex)
-#         working-directory: PhdThesis
-#         run: |
-#           pdflatex main.tex
-#           bibtex main.aux
-#           pdflatex main.tex
-#           pdflatex main.tex
-
-#       - name: Upload PDF artifact
-#         uses: actions/upload-artifact@v4
-#         with:
-#           name: main-pdf
-#           path: PhdThesis/main.pdf
-
 name: Compile LaTeX
-
 
 on:
   workflow_dispatch:
@@ -52,35 +19,33 @@ jobs:
         uses: actions/cache@v4
         with:
           path: /usr/share/texlive
-          key: ${{ runner.os }}-texlive-2025-10
+          key: ${{ runner.os }}-texlive-full-2025-10  # change key if packages update
 
-      - name: Install TeX Live (if cache miss)
+      # ---------------------------------------------------------
+      # Install TeX Live if cache miss
+      # ---------------------------------------------------------
+      - name: Install LaTeX (texlive-full)
         if: steps.cache-texlive.outputs.cache-hit != 'true'
         run: |
           sudo apt-get update
-          sudo apt-get install -y \
-            texlive-latex-base \
-            texlive-latex-extra \
-            texlive-bibtex-extra \
-            texlive-fonts-recommended \
-            texlive-fonts-extra \
-            texlive-pictures \
-            texlive-science \
-            texlive-lang-english
+          sudo apt-get install -y texlive-full
 
       # ---------------------------------------------------------
-      # Compile
+      # Compile LaTeX
       # ---------------------------------------------------------
       - name: Compile LaTeX (pdflatex + bibtex)
         working-directory: PhdThesis
         run: |
-          pdflatex main.tex
+          pdflatex -interaction=nonstopmode main.tex
           bibtex main.aux
-          pdflatex main.tex
-          pdflatex main.tex
+          pdflatex -interaction=nonstopmode main.tex
+          pdflatex -interaction=nonstopmode main.tex
 
+      # ---------------------------------------------------------
+      # Upload PDF artifact
+      # ---------------------------------------------------------
       - name: Upload PDF artifact
         uses: actions/upload-artifact@v4
         with:
-          name: thesis-pdf
+          name: main-pdf
           path: PhdThesis/main.pdf
