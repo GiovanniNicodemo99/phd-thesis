@@ -32,6 +32,7 @@
 
 name: Compile LaTeX
 
+
 on:
   workflow_dispatch:
 
@@ -44,14 +45,14 @@ jobs:
         uses: actions/checkout@v4
 
       # ---------------------------------------------------------
-      # Cache TeXLive installation
+      # Cache TeX Live
       # ---------------------------------------------------------
       - name: Cache TeX Live
         id: cache-texlive
         uses: actions/cache@v4
         with:
           path: /usr/share/texlive
-          key: ${{ runner.os }}-texlive-2025-10  # update key if you change the TeXLive version or packages
+          key: ${{ runner.os }}-texlive-2025-10
 
       - name: Install TeX Live (if cache miss)
         if: steps.cache-texlive.outputs.cache-hit != 'true'
@@ -65,7 +66,6 @@ jobs:
             texlive-fonts-extra \
             texlive-pictures \
             texlive-science \
-            texlive-tcolorbox \
             texlive-lang-english
 
       # ---------------------------------------------------------
