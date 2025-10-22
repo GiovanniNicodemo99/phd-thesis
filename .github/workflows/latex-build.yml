@@ -7,46 +7,30 @@ jobs:
   build:
     runs-on: ubuntu-latest
 
-    env:
-      TEXLIVE_DIR: ${{ runner.temp }}/texlive
-
     steps:
       # ---------------------------------------------------------
-      # Checkout repository
+      # Checkout the repository
       # ---------------------------------------------------------
       - name: Checkout repository
         uses: actions/checkout@v4
 
       # ---------------------------------------------------------
-      # Cache minimal TeX Live
+      # Cache TeX Live
       # ---------------------------------------------------------
       - name: Cache TeX Live
         id: cache-texlive
         uses: actions/cache@v4
         with:
-          path: ${{ env.TEXLIVE_DIR }}
-          key: ${{ runner.os }}-texlive-minimal-2025-10
+          path: /usr/share/texlive
+          key: ${{ runner.os }}-texlive-full-2025-10
 
       # ---------------------------------------------------------
-      # Install minimal TeX Live (if cache miss)
+      # Install LaTeX if cache missed
       # ---------------------------------------------------------
-      - name: Install TeX Live (minimal)
-        if: steps.cache-texlive.outputs.cache-hit != 'true'
+      - name: Install LaTeX (texlive-full)
         run: |
           sudo apt-get update
-          sudo apt-get install -y perl wget tar xzdec
-          mkdir -p $TEXLIVE_DIR
-          wget http://mirror.ctan.org/systems/texlive/tlnet/install-tl-unx.tar.gz
-          tar -xzf install-tl-unx.tar.gz
-          cd install-tl-*
-          ./install-tl --profile=../texlive.profile --texdir=$TEXLIVE_DIR --no-documents --no-src
-        shell: bash
-
-      # ---------------------------------------------------------
-      # Add TeX Live binaries to PATH
-      # ---------------------------------------------------------
-      - name: Setup TeX Live PATH
-        run: echo "$TEXLIVE_DIR/bin/x86_64-linux:$PATH" >> $GITHUB_PATH
+          sudo apt-get install -y texlive-full
 
       # ---------------------------------------------------------
       # Compile LaTeX
@@ -69,7 +53,7 @@ jobs:
           path: PhdThesis/main.pdf
 
       # ---------------------------------------------------------
-      # Release PDF to GitHub
+      # Create/update GitHub release with the PDF
       # ---------------------------------------------------------
       - name: Release PDF to GitHub
         uses: softprops/action-gh-release@v1
