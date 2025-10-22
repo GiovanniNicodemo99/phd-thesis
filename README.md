@@ -1,5 +1,7 @@
 # PhD Thesis: Advanced Data-Driven Techniques for State Estimation in Nuclear Reactors
 
+[![PhD Thesis - pdf](https://github.com/Steriva/phd-thesis/actions/workflows/latex-build.yml/badge.svg)](https://github.com/Steriva/phd-thesis/actions/workflows/latex-build.yml)
+
 **Author**: Stefano Riva
 
 **Date**: 2025-10-28
