@@ -9,10 +9,13 @@ jobs:
 
     steps:
       # ---------------------------------------------------------
-      # Checkout repository
+      # Checkout repository with write access
       # ---------------------------------------------------------
       - name: Checkout repository
         uses: actions/checkout@v4
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+          fetch-depth: 0  # needed to push tags
 
       # ---------------------------------------------------------
       # Install LaTeX
@@ -43,7 +46,7 @@ jobs:
           path: PhdThesis/main.pdf
 
       # ---------------------------------------------------------
-      # Create or update 'latest' tag
+      # Create or update tag 'latest'
       # ---------------------------------------------------------
       - name: Create or update tag 'latest'
         run: |
