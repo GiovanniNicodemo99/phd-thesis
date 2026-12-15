@@ -1,0 +1,80 @@
+% Each letter denotes a model input. The same letter can occur in several cases.
+\begin{figure}[p]
+\centering
+\begingroup
+\definecolor{gasCase}{RGB}{156,69,24}
+\definecolor{dataCase}{RGB}{0,100,86}
+\definecolor{chemCase}{RGB}{80,66,142}
+\newcommand{\casekey}[4]{%
+  \node[fill=#3,rounded corners=2pt,text=white,minimum width=.55cm,
+        minimum height=.55cm,inner sep=0pt,font=\small\bfseries] at (#1,#2) {#4};}
+\newcommand{\maprow}[2]{%
+  \fill[bluePolimi!5] (0,#1) rectangle (14.5,#2);}
+\newcommand{\maptext}[4]{%
+  \node[anchor=west,inner sep=0pt,align=left,text width=#3cm,
+    font=\small,text=slate] at (#1,#2) {#4};}
+\newcommand{\maphead}[3]{%
+  \fill[bluePolimi] (0,#1) rectangle (14.5,#1-.95);
+  \node[anchor=west,inner sep=0pt,text=white,font=\bfseries] at (.24,#1-.47) {#2};
+  \node[anchor=west,inner sep=0pt,text=white,font=\bfseries] at (7.12,#1-.47) {#3};}
+\begin{tikzpicture}[x=1cm,y=1cm]
+\maphead{0}{Model input}{Local comparison}
+\maprow{-.95}{-2.25}
+\maprow{-3.55}{-4.85}
+\maprow{-6.15}{-7.45}
+\casekey{.55}{-1.6}{dataCase}{A}
+\maptext{1.1}{-1.6}{5.8}{\textbf{Xenon diffusivity}\\Gaussian process update}
+\maptext{7.12}{-1.6}{7.2}{White and Baker histories\\for single-atom Xe transport}
+\casekey{.55}{-2.9}{dataCase}{B}
+\maptext{1.1}{-2.9}{5.8}{\textbf{Thermal properties}\\Fuel-specific correlations}
+\maptext{7.12}{-2.9}{7.2}{Conductivity and solidus data for MOX,\\conductivity and porosity for nitrides}
+\casekey{.55}{-4.2}{chemCase}{C}
+\maptext{1.1}{-4.2}{5.8}{\textbf{Thermochemistry}\\Oxygen potential}
+\maptext{7.12}{-4.2}{7.2}{Oxidation tests by Abrefah, Cox,\\and Inamura and Une}
+\casekey{.55}{-5.5}{gasCase}{D}
+\maptext{1.1}{-5.5}{5.8}{\textbf{Bubble coarsening in \uo}\\Matrix and dislocation bubbles}
+\maptext{7.12}{-5.5}{7.2}{White power ramps and a possible\\extension to Baker histories}
+\casekey{.55}{-6.8}{gasCase}{E}
+\maptext{1.1}{-6.8}{5.8}{\textbf{Fission gas in UN}\\Gas retention and swelling}
+\maptext{7.12}{-6.8}{7.2}{Ronchi data on bubble populations\\and swelling}
+
+\draw[->,thick,bluePolimi,>=stealth] (.55,-7.65) -- (.55,-8.39);
+\maptext{1.1}{-8.02}{13.1}{\itshape Letters identify the inputs to vary in each rod calculation.}
+
+\maphead{-8.6}{Candidate rod experiments}{Quantities to compare}
+\maprow{-9.55}{-10.69}
+\maprow{-11.83}{-12.97}
+\maprow{-14.11}{-15.25}
+\maprow{-16.39}{-17.53}
+\foreach \y in {-10.12,-11.26,-12.4}{
+  \casekey{.55}{\y}{dataCase}{A}
+  \casekey{1.25}{\y}{dataCase}{B}
+}
+\node[draw=chemCase,dashed,rounded corners=2pt,text=chemCase,minimum width=.55cm,
+  minimum height=.55cm,inner sep=0pt,font=\small\bfseries] at (1.95,-10.12) {C};
+\maptext{2.57}{-10.12}{4.45}{\textbf{NESTOR-3}\\MOX}
+\maptext{7.12}{-10.12}{7.2}{Temperature, geometry and\\fission gas release (FGR)}
+\maptext{2.57}{-11.26}{4.45}{\textbf{SPHERE}\\Am-bearing MOX}
+\maptext{7.12}{-11.26}{7.2}{Temperature and FGR}
+\maptext{2.57}{-12.4}{4.45}{\textbf{SUPERFACT-1}\\MOX with Am or Np}
+\maptext{7.12}{-12.4}{7.2}{Temperature, geometry and FGR}
+\casekey{.55}{-13.54}{dataCase}{B}
+\maptext{2.57}{-13.54}{4.45}{\textbf{HEDL P-19}\\MOX}
+\maptext{7.12}{-13.54}{7.2}{Fuel temperature and power\\at incipient melting}
+\casekey{.55}{-14.68}{gasCase}{D}
+\maptext{2.57}{-14.68}{4.45}{\textbf{REGATE, CONTACT1}\\\uo}
+\maptext{7.12}{-14.68}{7.2}{Cladding diameter change and FGR}
+\casekey{.55}{-15.82}{gasCase}{D}
+\maptext{2.57}{-15.82}{4.45}{\textbf{AN3}\\\uo}
+\maptext{7.12}{-15.82}{7.2}{Sensitivity of gas release and cladding\\deformation to the power history}
+\casekey{.55}{-16.96}{dataCase}{B}
+\casekey{1.25}{-16.96}{gasCase}{E}
+\maptext{2.57}{-16.96}{4.45}{\textbf{JMTR~1 and JOYO~1}\\Mixed nitride pins}
+\maptext{7.12}{-16.96}{7.2}{Temperature, porosity and FGR}
+\draw[bluePolimi,thin] (0,-17.53) -- (14.5,-17.53);
+\end{tikzpicture}
+\endgroup
+\caption{Proposed comparisons from material models to rod experiments. The dashed C marks the exploratory use of oxygen potential in NESTOR-3. The availability of independent measurements varies by experiment. Vacancy thermodynamics and molten salt density are assessed separately in Chapters~\ref{ch:defects} and~\ref{ch:properties}.}
+\label{fig:application-map}
+\end{figure}
+\clearpage

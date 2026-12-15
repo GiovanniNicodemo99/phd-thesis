@@ -1,12 +1,20 @@
 name: Build thesis
-on: workflow_dispatch
+on:
+  workflow_dispatch:
+  push:
+    tags:
+      - 'thesis-*'
+
 permissions:
   contents: read
+
 jobs:
   build:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
       - name: Compile with pdfLaTeX and BibTeX
         uses: xu-cheng/latex-action@v3
         with:
@@ -16,3 +24,23 @@ jobs:
         with:
           name: thesis
           path: PhdThesis/main.pdf
+          if-no-files-found: error
+
+  release:
+    if: startsWith(github.ref, 'refs/tags/thesis-')
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: thesis
+      - name: Publish the tagged PDF
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" main.pdf \
+            --repo "$GITHUB_REPOSITORY" --verify-tag --latest \
+            --title "PhD thesis · $GITHUB_REF_NAME" \
+            --notes "Working draft by Giovanni Nicodemo. The chapter outline is provisional."

@@ -1,17 +1,22 @@
 \chapter{Assessment in fuel rod simulations}\label{ch:applications}
-\chapterfocus{When a single material description changes, which fuel rod observables respond, and which measurements can distinguish the competing models?}
+\chapterfocus{Which changes in material behaviour can be distinguished in fuel rod measurements?}
 
 \section{Reference calculations and comparison protocol}
-\plan{Document irradiation histories, code versions, boundary conditions and calibration data. For each comparison, specify what changes, what stays fixed and which observations provide an independent test.}
+
+A change in fission gas release can have several origins. Xenon may diffuse more rapidly through the matrix, fewer atoms may be retained in bubbles, or the fuel may simply be hotter. The first comparison therefore uses the same prescribed temperature history for both gas models. The second allows the fuel performance code to calculate the temperature. The difference between these tests helps separate a change in transport or retention from a change in the thermal state of the rod.
+
+Figure~\ref{fig:application-map} pairs the local comparisons with candidate irradiation cases. For each case, the reference calculation specifies the fuel composition, power history, boundary conditions and material correlations. A comparison with an independent measurement requires a record of which data informed the choice of parameters.
 
 \section{Bubble coarsening in \uo{} during power ramps}
-\plan{Compare the reference and revised models in REGATE and CONTACT1 using SCIANTIX coupled to TRANSURANUS. Relate changes in retained gas and swelling to cladding diameter and fission gas release.}
+\plan{Use REGATE and CONTACT1 to follow the effects of coarsening on swelling, cladding diameter and fission gas release. Reserve AN3 for a separate check of sensitivity to the irradiation history.}
 
-\section{Gas release and swelling in UN fuel pins}
-\plan{Follow the UN model from standalone assessment to pin calculations. Assess JMTR~1 and JOYO~1 as candidate tests of end-of-life release. Separate measured quantities from predicted swelling and examine uncertainty in the temperature history.}
+\section{From the UN model to mixed nitride fuel pins}
+\plan{Compare the model for UN with the Ronchi observations before considering JMTR~1 and JOYO~1 from the irradiation campaigns discussed by Claisse~\cite{claisse2016nitride}. Identify the assumptions needed to apply the model to (U,Pu)N. Examine the influence of thermal conductivity and porosity on temperature and gas release.}
 
-\section{Thermal property updates in MOX fuel pins}
-\plan{Compare reference and GPR-based properties under matched conditions. Separate the effects of conductivity on the temperature field and of melting temperature on the threshold for incipient melting.}
+\section{Xenon diffusivity and thermal properties in MOX fuel}
+\plan{Compare updates to xenon diffusivity and thermal properties separately in NESTOR-3. Check property coverage before extending the comparison to SPHERE and SUPERFACT-1. Use HEDL P-19 to separate changes in fuel temperature from changes in the solidus.}
 
 \section{What can the integral measurements resolve?}
-\plan{Compare changes in each prediction with experimental resolution and with sensitivity to other inputs. Identify where compensation between effects could mask an error in the material model.}
+\plan{For each observable, compare the effect of the model change with measurement uncertainty and sensitivity to other inputs. Report calculated quantities separately when no corresponding measurement exists.}
+
+\input{Pictures/application_map}

@@ -37,7 +37,7 @@
     Xenon diffusivity, salt density and\\MOX thermal properties};
   \draw[transfer] (24,-6.54) -- (24,-7.95);
   \draw[transfer] (76,-6.54) -- (76,-7.95);
-  \foreach \x/\what in {24/Gas retention and swelling,76/MOX thermal properties}{
+  \foreach \x/\what in {24/Gas retention and swelling,76/Xe diffusivity and thermal properties}{
     \node[fill=white,inner sep=2pt,font=\small\itshape,text=bluePolimi] at (\x,-7.2) {\what};
   }
   \fill[bluePolimi!14] (0,-8) rectangle (100,-10.18);
@@ -47,8 +47,8 @@
   \node[align=center,font=\small] at (24,-9.43)
     {Gas release and changes\\in cladding diameter};
   \node[align=center,font=\small] at (76,-9.43)
-    {Fuel temperature and\\the onset of melting};
+    {Temperature, geometry, gas release\\and the onset of melting};
 \end{tikzpicture}
-\caption{Scope of the thesis. The arrows identify the material descriptions examined in the fuel rod calculations. The other comparisons address equilibrium populations, property distributions or agreement with a thermodynamic solver.}
+\caption{Scope of the thesis. The arrows identify the main inputs to the proposed fuel rod comparisons. The other comparisons address equilibrium populations, property distributions or agreement with a thermodynamic solver.}
 \label{fig:thesis-scope}
 \end{figure}
