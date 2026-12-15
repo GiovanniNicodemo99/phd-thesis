@@ -1,333 +1,43 @@
-%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-%  My documentation report
-% The original template (the Legrand Orange Book Template) can be found here --> http://www.latextemplates.com/template/the-legrand-orange-book
-%
-% Original author of the Legrand Orange Book Template:
-% Mathias Legrand (legrand.mathias@gmail.com) with modifications by:
-% Vel (vel@latextemplates.com)
+\documentclass[11pt,twoside,openany]{book}
+\newif\ifoutline
+\outlinetrue % Change to \outlinefalse to hide planning notes.
+\input{metadata}
+\input{structure}
 
-% The images can be found anywhere, usually on sky surveys websites or the
-% Astronomy Picture of the day archive http://apod.nasa.gov/apod/archivepix.html
-%
-%
-% Original License:
-% CC BY-NC-SA 3.0 (http://creativecommons.org/licenses/by-nc-sa/3.0/)
-%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
- 
-%----------------------------------------------------------------------------------------
-%	PACKAGES AND OTHER DOCUMENT CONFIGURATIONS
-%----------------------------------------------------------------------------------------
-\documentclass[11pt, twoside]{book} % Default font size and left-justified equations
-
-\usepackage[top=3cm,bottom=3cm,left=3.2cm,right=3.2cm,headsep=10pt, a4paper]{geometry} % Page margins
-
-\usepackage[table]{xcolor} % Required for specifying colors by name
-\usepackage{microtype} % Slightly tweak font spacing for aesthetics
-\usepackage[utf8]{inputenc} % Required for including letters with accents
-\usepackage[T1]{fontenc} % Use 8-bit encoding that has 256 glyphs
-%\usepackage{lmodern}
-\usepackage{XCharter}
-
-% Bibliography
-\usepackage{etoolbox}
-
-%BIBLATEX
-%numeric-comp,
-%\usepackage[style=nature, backend=biber, refsection=chapter]{biblatex}
-%\addbibresource{bibliography_phd.bib}
-%\usepackage{csquotes}
-
-% BIBTEX
-\apptocmd{\thebibliography}{\csname phantomsection\endcsname\addcontentsline{toc}{chapter}{\bibname}}{}{}
-
-%\usepackage[sort&compress,sectionbib, numbers]{natbib}
-%\usepackage[globalcitecopy]{bibunits}
-
-%\defaultbibliographystyle{mybibstyle}
-%\defaultbibliography{bibliography_phd}
-
-%Add bib to toc contents
-\usepackage[nottoc]{tocbibind}
-
-\input{structure} % Insert the commands.tex file which contains the majority of the structure behind the template
-
-\usepackage{overpic}
-\usepackage{subcaption}
-\usepackage{cancel}
-\usepackage{parskip}
-\usepackage{multirow}
-\usepackage{transparent}
-
-% Definition of user-defined commands
-\DeclareMathOperator*{\argmax}{arg\,max}
-\DeclareMathOperator*{\argmin}{arg\,min}
-\DeclareMathOperator*{\argsup}{arg\,sup}
-\DeclareMathOperator*{\arginf}{arg\,inf}
-
-\renewcommand{\theequation}{\thesection.\arabic{equation}} 
-\numberwithin{equation}{section} % equations numbered 
-
-\renewcommand{\vec}[1]{\mathbf{#1}}
-\newcommand{\matr}[1]{\underline{\underline{#1}}}
-\newcommand{\module}[1]{\left|{#1}\right|}
-\newcommand{\norma}[1]{\left|\left|{#1}\right|\right|}
-\newcommand{\ave}[1]{\langle {#1}\rangle}
-\newcommand{\adjont}[1]{{#1}^\dagger}
-\newcommand{\scalarprod}[2]{\left({#1},\,{#2}\right)}
-\newcommand{\virgolette}[1]{$''${#1}$''$}
-\newcommand{\dpart}[2]{\frac{\partial {#1}}{\partial {#2}}}
-\newcommand{\der}[2]{\frac{d {#1}}{d {#2}}}
-\newcommand{\tens}[1]{\underline{\underline{#1}}}
-\newcommand{\projection}[2]{ \frac{\left({#1}, \, {#2}\right)}{\left({#2}, {#2}\right)} {#2}}
-\newcommand{\flight}{\hat{\boldsymbol{\Omega}}}
-
-
-\usepackage[colorlinks=true,linkcolor=black,anchorcolor=black,citecolor=redPolimi,filecolor=black,menucolor=black,runcolor=black,urlcolor=blue]{hyperref}
-%\usepackage[colorlinks=true,linkcolor=black,anchorcolor=black,citecolor=black,filecolor=black,menucolor=black,runcolor=black,urlcolor=black]{hyperref} % references
-\usepackage{rotating}
-
-% Set up algorithms
-\usepackage[linesnumbered, ruled, vlined]{algorithm2e}
-\SetNlSty{}{}{}
-\usepackage{lettrine}
-
-%%%%%%%%%%% SETTING UP NOMENCLATURE %%%%%%%%%%%%%%%%%%%
-
-\definecolor{latinBG}{RGB}{200,200,210}
-\definecolor{greekBG}{RGB}{200,200,230}
-\definecolor{acroBG}{RGB}{ 200,200,250}
-
-\usepackage{longtable}
-
-%–– Macro for symbol table with centered columns
-% #1 = Category title, #2 = background color, #3 = table rows
-\newcommand{\CategorySymbolsTable}[3]{%
-  \begin{center}
-  \begin{longtable}{@{} >{\centering\arraybackslash}p{3cm} >{\centering\arraybackslash}p{8cm} >{\centering\arraybackslash}p{3cm} @{} }
-    %% Category header (spans full width)
-    \rowcolor{#2}\multicolumn{3}{@{}c@{}}{\textbf{#1}}\\
-    %% Column headers
-    \rowcolor{bluePolimi}
-    \multicolumn{1}{@{}c@{}}{\color{white}\textbf{Symbol}} &
-    \multicolumn{1}{c@{}}{\color{white}\textbf{Description}} &
-    \multicolumn{1}{c@{}}{\color{white}\textbf{Units}}\\
-    \midrule
-    \endfirsthead
-
-    \multicolumn{3}{@{}l}{\small\itshape Continued from previous page}\\[0.5ex]
-    \rowcolor{bluePolimi}
-    \multicolumn{1}{@{}c@{}}{\color{white}\textbf{Symbol}} &
-    \multicolumn{1}{c@{}}{\color{white}\textbf{Description}} &
-    \multicolumn{1}{c@{}}{\color{white}\textbf{Units}}\\
-    \midrule
-    \endhead
-
-    \midrule
-    \multicolumn{3}{r}{\small\itshape Continued on next page}\\
-    \endfoot
-
-    \bottomrule
-    \endlastfoot
-    #3
-  \end{longtable}
-  \end{center}
-}
-
-\usepackage{nomencl} % If needed
-\makenomenclature
-\renewcommand{\nomname}{List of Acronyms}
-\usepackage{multicol}
-
-\setlength{\columnsep}{1cm}    % increase gap between your two columns
-\renewcommand{\nomlabel}[1]{\makebox[2.5cm][l]{#1}} % narrower label box
-\renewenvironment{thenomenclature}
-  {\begin{multicols}{2}
-   \begin{list}{}%
-     {\setlength{\labelwidth}{2.5cm}    % must match your \makebox width
-      \setlength{\labelsep}{0.1cm}      % space between label and text
-      \setlength{\leftmargin}{\labelwidth}
-      \setlength{\itemsep}{\parsep}
-      \let\makelabel\nomlabel}}
-  {\end{list}
-   \end{multicols}}
-   
 \begin{document}
-
-\selectlanguage{english}
-	
-%----------------------------------------------------------------------------------------
-%	TITLE PAGE
-%----------------------------------------------------------------------------------------
-
-% Set the background image properties
-\AddToHookNext{shipout/background}{
-  \begin{tikzpicture}[remember picture,overlay]
-  \node[opacity=0.4] at (18,-3) { % (current page.north east) {
-    \includegraphics[width=0.7\paperwidth]{Pictures/raggiera_polimi}
-  };
-  \end{tikzpicture}
-}
-
-\newcommand{\HRule}{\rule{\linewidth}{0.5mm}}
-
-\begin{titlepage}
-	\thispagestyle{empty}
-	
-	\begin{minipage}{0.95\textwidth}
-		\includegraphics[trim={1.2cm 0 0 0},clip, width=0.7\textwidth]{Pictures/02_ING_IND_INFORMAZIONE_COL_POSITIVO.eps}
-		\hfill
-		\\
-		\vspace{2.5cm}
-		\\
-		{{\color{bluePolimi} \huge %\bfseries Data-Driven Reduced Order Modelling \\	for Improved State Estimation \\in Nuclear Reactors \par}}	
-        \bfseries Advanced Data-Driven Techniques \\ for State Estimation in Nuclear Reactors \par}}	
-		\vspace{1.5cm}
-		{\color{bluePolimi} \bfseries \large{\textsc{Doctoral Dissertation in\\ Energy and Nuclear Science and Technology}}\par}
-		\vspace{1.5 cm}
-		{\color{black} \Large {Author:} \bfseries{Stefano Riva }}
-		\\ \vspace{1.5cm}\\
-		\normalsize{
-        
-		Advisor: \textbf{Prof. Antonio Cammi}\\
-        Co-Advisors: \textbf{Dr. Carolina Introini}, \textbf{Prof. J. Nathan Kutz}
-        $\,$
-		\\
-		Tutor: \textbf{Prof. Francesca Giacobbo}
-		\\$\,$\\ 
-		The Chair of the Doctoral Program: \textbf{Prof. Luigi Colombo}
-		\vspace{1cm}
-		\\ 
-        \begin{center}
-            Year {2024-2025} - Cycle XXXVII
-        \end{center}
-		}
-	\end{minipage}
-\end{titlepage}
-
-%----------------------------------------------------------------------------------------
-%	COPYRIGHT PAGE
-%----------------------------------------------------------------------------------------
-
-\newpage
-~\vfill
-\thispagestyle{empty}
-
-%\noindent Copyright \copyright\ 2025 Stefano Riva\\ % Copyright notice
-
-\noindent \textsc{PhD Thesis, Politecnico di Milano}\\
-
-\noindent This thesis work is integrated with open-source routines and packages available, under the MIT license, at \href{https://github.com/ERMETE-Lab}{github.com/ERMETE-Lab}. \\ 
-
-\noindent This thesis is licensed under a Creative Commons License, Attribution - Noncommercial-NoDerivative Works 4.0 International: see \href{www.creativecommons.org}{creativecommons.org}. The text may be reproduced for non-commercial purposes, provided that credit is given to the original author. The LaTeX code and supporting notebooks are available at \href{https://github.com/Steriva/phd-thesis}{Steriva/phd-thesis}.
-
-% License information
-
-%\noindent \textit{Published: ...} % Printing/edition date
-
-% Dedica
-\cleardoublepage
-\thispagestyle{empty}
-\vspace*{\fill}
-\begin{flushright}
-    \Large
-    \textit{Chi è deserto non vuole che qualcosa fiorisca in te.}\\ $\,$\\
-    \large
-    (Max Pezzali)
-\end{flushright}
-\vspace{3cm}
-%\begin{comment}
-\begin{center}
-{\transparent{0.2}\includegraphics[width=0.9\textwidth]{Pictures/briscola_easter_egg.png}}
-\end{center}
-%\end{comment}
-
-\vspace*{\fill}
-\cleardoublepage
-
-% Frontmatter
+\hypersetup{pageanchor=false}
+\input{FrontMatter/title}
+\hypersetup{pageanchor=true}
 \frontmatter
-\setcounter{page}{1} % Set page counter to 1
+\input{FrontMatter/abstract}
+\tableofcontents
+% \listoffigures
+% \listoftables
 
-\include{Chapters/abstract.tex} % SWEEPATO ANCHE LUi, ITALIAN TAYLOR VERSION DONE
+\mainmatter
+\input{Chapters/01_introduction}
 
-%----------------------------------------------------------------------------------------
-%	TABLE OF CONTENTS
-%----------------------------------------------------------------------------------------
+\thesispart{Physics-based modelling}
+  {Which defect configurations and bubble populations must a model distinguish?}
+  {defects}{gas}
+\input{Chapters/02_defects}
+\input{Chapters/03_fission_gas}
 
-\tableofcontents % Print the table of contents itself
-\listoffigures
-\listoftables
-\listofalgorithms\addcontentsline{toc}{chapter}{List of Algorithms}
+\ifoutline\addtocontents{toc}{\protect\clearpage}\fi
+\thesispart{Data-driven modelling}
+  {When should a code use an updated correlation, a probability distribution or a surrogate for an equilibrium calculation?}
+  {properties}{thermochemistry}
+\input{Chapters/04_properties}
+\input{Chapters/05_thermochemistry}
 
-%-------------------------------------------------------------------------
-%	THESIS MAIN TEXT
-%-------------------------------------------------------------------------
+% A common assessment for both parts, outside the two methodological blocks.
+\closingmatter
+\input{Chapters/06_applications}
+\input{Chapters/07_conclusions}
 
-\addtocontents{toc}{\vspace{1.cm}} % Add a gap in the Contents, for aesthetics
-\mainmatter % Begin numeric (1,2,3...) page numbering
-
-\chapterimage{ChapterImages/digital_twin.pdf}
-\include{Chapters/00_introduction.tex}
-
-%-------------------------------------------------------------------------
-%	THESIS Part 1: classical DDROM methods
-%-------------------------------------------------------------------------
-
-\part{Reduced Order Modelling for State Estimation}\label{part:ddrom}
-
-\chapterimage{ChapterImages/rom_dragons.pdf}
-\include{Chapters/01_DDROMmethods} 
-
-\chapterimage{ChapterImages/direct_stateEstimation}
-\include{Chapters/02_direct_state_estimation} 
-
-\chapterimage{ChapterImages/indirect_recon.pdf}
-\include{Chapters/03_indirect_state_estimation} 
-
-\chapterimage{ChapterImages/modelCorrection.pdf}
-\include{Chapters/04_model_correction} 
-
-%-------------------------------------------------------------------------
-%	THESIS Part 2: SHRED framework
-%-------------------------------------------------------------------------
-
-\partimage{ChapterImages/ShredPartImage}
-\part{Shallow Recurrent Decoder networks}\label{part:shred}
-\startcontents
-
-\chapterimage{ChapterImages/shred_theo}
-\include{Chapters/05_shred_theory} 
-
-\chapterimage{ChapterImages/shred_state_rec}
-\include{Chapters/06_shred_uq} 
-
-\stopcontents[part]
-
-%-------------------------------------------------------------------------
-%	Conclusions and appendix
-%-------------------------------------------------------------------------
-
-\addtocontents{toc}{\vspace{0.5cm}} % Add a gap in the Contents, for aesthetics
-
-\cleardoublepage
-\chapterimage{ChapterImages/conclusions} 
-\input{Chapters/conclusions}
 \appendix
-
-\chapterimage{ChapterImages/pdmd_chap}
-\include{Chapters/app_pdmd}
-
-\chapterimage{ChapterImages/shred_future}
-\include{Chapters/app_shredext}
-
-\addtocontents{toc}{\vspace{0.5cm}} % Add a gap in the Contents, for aesthetics
-
-\cleardoublepage
+\input{Appendices/index}
 \backmatter
-
-\include{Chapters/acronyms}
-\include{Chapters/biblio}
-
-%\include{Chapters/ringraziamenti.tex}
-
+\input{FrontMatter/acronyms}
+\input{Chapters/biblio}
 \end{document}

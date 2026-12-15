@@ -1,0 +1,27 @@
+\begin{titlepage}
+\thispagestyle{empty}
+\begin{tikzpicture}[remember picture,overlay]
+  \node[anchor=north east,inner sep=0pt,opacity=.33]
+    at ([xshift=6cm,yshift=4cm]current page.north east)
+    {\includegraphics[width=.73\paperwidth]{raggiera_polimi.pdf}};
+\end{tikzpicture}%
+\par\noindent\includegraphics[width=.66\linewidth,trim=32 0 0 0,clip]{polimi.pdf}
+\vspace*{2.35cm}
+\par{\raggedright\color{bluePolimi}\fontsize{21}{27}\selectfont\bfseries\thesistitle\par}
+\vspace{1.25cm}
+{\large\color{bluePolimi}\textsc{Doctoral Dissertation in}\\[3pt]\textbf{\programme}\par}
+\vspace{1.35cm}
+{\Large\thesisauthor\par}
+\vspace{1cm}
+\newcommand{\titlefield}[2]{\ifdefempty{#2}{}{\noindent #1\quad\textbf{#2}\par}}
+\titlefield{Advisor}{\advisor}
+\titlefield{Co-advisors}{\coadvisors}
+\titlefield{Tutor}{\tutor}
+\titlefield{Programme chair}{\chairperson}
+\vfill
+\titlefield{Academic year}{\academicyear}
+\titlefield{Cycle}{\cycle}
+\ifoutline
+  {\color{bluePolimi}\hrule\smallskip\small\textsc{Thesis outline}\hfill Working title and chapter plan\par}
+\fi
+\end{titlepage}

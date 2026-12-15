@@ -1,70 +1,18 @@
-name: Compile LaTeX
-
-on:
-  workflow_dispatch:  # manual trigger from GitHub UI
-
+name: Build thesis
+on: workflow_dispatch
+permissions:
+  contents: read
 jobs:
   build:
     runs-on: ubuntu-latest
-
-    permissions:
-      contents: write 
-
     steps:
-      # ---------------------------------------------------------
-      # Checkout repository with write access
-      # ---------------------------------------------------------
-      - name: Checkout repository
-        uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+      - name: Compile with pdfLaTeX and BibTeX
+        uses: xu-cheng/latex-action@v3
         with:
-          fetch-depth: 0
-          persist-credentials: true  # allows git push using GITHUB_TOKEN
-
-      # ---------------------------------------------------------
-      # Install LaTeX
-      # ---------------------------------------------------------
-      - name: Install LaTeX (texlive-full)
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y texlive-full
-
-      # ---------------------------------------------------------
-      # Compile LaTeX (pdflatex + bibtex)
-      # ---------------------------------------------------------
-      - name: Compile LaTeX
-        working-directory: PhdThesis
-        run: |
-          pdflatex -interaction=nonstopmode main.tex
-          bibtex main.aux
-          pdflatex -interaction=nonstopmode main.tex
-          pdflatex -interaction=nonstopmode main.tex
-
-      # ---------------------------------------------------------
-      # Upload PDF as artifact (optional)
-      # ---------------------------------------------------------
-      - name: Upload PDF artifact
-        uses: actions/upload-artifact@v4
+          working_directory: PhdThesis
+          root_file: main.tex
+      - uses: actions/upload-artifact@v4
         with:
-          name: main-pdf
+          name: thesis
           path: PhdThesis/main.pdf
-
-      # ---------------------------------------------------------
-      # Create or update tag 'latest'
-      # ---------------------------------------------------------
-      - name: Create or update tag 'latest'
-        run: |
-          git config --global user.name "github-actions"
-          git config --global user.email "actions@github.com"
-          git tag -f latest
-          git push -f origin latest
-
-      # ---------------------------------------------------------
-      # Release PDF to GitHub
-      # ---------------------------------------------------------
-      - name: Release PDF to GitHub
-        uses: softprops/action-gh-release@v1
-        with:
-          tag_name: latest
-          files: PhdThesis/main.pdf
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
