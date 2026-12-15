@@ -19,9 +19,9 @@ Con TeX Live e latexmk si può usare `latexmk -pdf main.tex` nella stessa direct
 
 ## Scrittura
 
-In `main.tex` il comando `\outlinetrue` mostra la domanda di ogni capitolo e le indicazioni per le sezioni. Con `\outlinefalse` rimangono i titoli e il testo scritto fuori da `\plan{...}` e `\chapterfocus{...}`. Le note restano nei sorgenti. Per un abstract di capitolo definitivo usare `\chapabstract{...}`.
+In `main.tex` il comando `\outlinetrue` mostra le domande e le note di lavoro dei capitoli ancora da sviluppare. Il capitolo 1 è una prima bozza in inglese e resta visibile in entrambe le modalità. Con `\outlinefalse` rimangono i titoli e il testo scritto fuori da `\plan{...}` e `\chapterfocus{...}`. Le note restano nei sorgenti. Per un abstract di capitolo definitivo usare `\chapabstract{...}`.
 
-Gli elementi preliminari sono in `FrontMatter`. Le appendici sono predisposte in `Appendices/index.tex`. Per usare un’immagine di apertura, salvarla in `Pictures` e inserire `\chapterimage{nome.pdf}` subito prima del capitolo. Il PDF iniziale contiene solo i due articoli pubblicati nella bibliografia. Verificare programma, loghi, anno, ciclo, supervisori e dati delle pubblicazioni in preparazione prima della versione finale.
+Gli elementi preliminari sono in `FrontMatter`. Le appendici sono predisposte in `Appendices/index.tex`. Per usare un’immagine di apertura, salvarla in `Pictures` e inserire `\chapterimage{nome.pdf}` subito prima del capitolo. Verificare programma, loghi, anno, ciclo, supervisori e dati delle pubblicazioni in preparazione prima della versione finale.
 
 ## Provenienza grafica
 

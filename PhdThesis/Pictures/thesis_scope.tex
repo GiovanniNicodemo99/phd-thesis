@@ -1,0 +1,54 @@
+% The two inner branches supply the rod-scale comparisons. The outer
+% branches have their own assessment and do not feed a rod calculation.
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[
+  x=.01\linewidth,y=1cm,
+  block/.style={anchor=north west,inner sep=0pt,outer sep=0pt,
+      align=left,text width=.436\linewidth,font=\small\raggedright},
+  heading/.style={anchor=west,inner sep=0pt,font=\bfseries,color=white},
+  transfer/.style={draw=bluePolimi,thick,->,>=stealth}
+]
+  \foreach \x/\titletext in {0/Part I. Physics-based modelling,52/Part II. Data-driven modelling}{
+    \fill[bluePolimi] (\x,0) rectangle ++(48,-.9);
+    \node[heading] at (\x+2.3,-.45) {\titletext};
+    \fill[slate!6] (\x,-1.02) rectangle ++(48,-2.62);
+    \fill[bluePolimi!10] (\x,-3.76) rectangle ++(48,-2.78);
+  }
+  \node[block] at (2.3,-1.28) {
+    \textbf{\color{bluePolimi}Ch.~\ref{ch:defects}\enspace Vacancy clusters in \uo}\\[4pt]
+    Defect energies and multiplicities\\[4pt]
+    \textit{Thermodynamic assessment}\\
+    Equilibrium concentrations};
+  \node[block] at (54.3,-1.28) {
+    \textbf{\color{bluePolimi}Ch.~\ref{ch:thermochemistry}\enspace MOX thermochemistry}\\[4pt]
+    Surrogate for equilibrium calculations\\[4pt]
+    \textit{Comparison with OpenCalphad}\\
+    Phase fractions, properties and cost};
+  \node[block] at (2.3,-4.05) {
+    \textbf{\color{bluePolimi}Ch.~\ref{ch:gas}\enspace Fission gas in \uo{} and UN}\\[4pt]
+    Matrix and dislocation bubbles\\[4pt]
+    \textit{Local comparisons}\\
+    Bubble radii, number density and swelling};
+  \node[block] at (54.3,-4.05) {
+    \textbf{\color{bluePolimi}Ch.~\ref{ch:properties}\enspace Material properties}\\[4pt]
+    GPR and mixture density networks\\[4pt]
+    \textit{Property comparisons}\\
+    Xenon diffusivity, salt density and\\MOX thermal properties};
+  \draw[transfer] (24,-6.54) -- (24,-7.95);
+  \draw[transfer] (76,-6.54) -- (76,-7.95);
+  \foreach \x/\what in {24/Gas retention and swelling,76/MOX thermal properties}{
+    \node[fill=white,inner sep=2pt,font=\small\itshape,text=bluePolimi] at (\x,-7.2) {\what};
+  }
+  \fill[bluePolimi!14] (0,-8) rectangle (100,-10.18);
+  \node[font=\bfseries,text=bluePolimi] at (50,-8.48)
+    {Chapter~\ref{ch:applications}\quad Assessment in fuel rod simulations};
+  \draw[white,thick] (50,-8.91) -- (50,-10.02);
+  \node[align=center,font=\small] at (24,-9.43)
+    {Gas release and changes\\in cladding diameter};
+  \node[align=center,font=\small] at (76,-9.43)
+    {Fuel temperature and\\the onset of melting};
+\end{tikzpicture}
+\caption{Scope of the thesis. The arrows identify the material descriptions examined in the fuel rod calculations. The other comparisons address equilibrium populations, property distributions or agreement with a thermodynamic solver.}
+\label{fig:thesis-scope}
+\end{figure}

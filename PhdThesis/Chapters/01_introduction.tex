@@ -1,17 +1,83 @@
 \chapter{Introduction}\label{ch:intro}
-\chapterfocus{Which features of a material model must a fuel performance calculation retain, and how can we tell when they matter?}
 
-\section{From a measured quantity to a fuel model}
-\plan{Start with a power ramp. A micrograph resolves individual bubbles, whereas a rod experiment records changes in diameter and gas release. Which features of the bubble population could connect these observations?}
+\section{Nuclear energy and the role of fuel performance modelling}
+\label{sec:motivation}
 
-\section{Modelling choices across scales}
-\plan{Use three examples to define the scope of the thesis. A defect model selects configurations, a gas model evolves populations, and a material property model supplies quantities that a code needs at each time step.}
+Nuclear energy can supply low-emission electricity throughout the year, including periods when the availability of wind and solar resources is low. In its 2025 assessment, the International Energy Agency identified the continued operation of existing reactors and the deployment of new designs as two ways in which nuclear power could contribute to the energy transition~\cite{iea2025nuclear}. Both depend, in part, on how well the behaviour of the fuel can be anticipated over its irradiation history.
 
-\section{Research questions and original contributions}
-\plan{Ask what physical detail to retain, how to handle incomplete or conflicting data, and how each choice affects a prediction. Identify the original contribution and the reference model for each comparison.}
+Consider a fuel rod that has operated for several months at an approximately constant power. If the power increases, the fuel temperature rises and the pellets expand. The response of the rod also depends on what happened during the preceding months. Fission has produced xenon and krypton, some of which remain within the fuel grains, either in solution or in bubbles. A change in temperature can redistribute this gas, alter the volume occupied by the bubbles and affect the amount of gas released from the fuel~\cite{barani2020coarsening,zullo2022coupling}. Two rods subjected to the same power ramp can therefore respond differently because they enter the transient with different microstructures.
 
-\section{Evidence and scope of the assessment}
-\plan{Distinguish agreement with atomistic calculations, comparisons with measurements, reproduction of a numerical solver and assessment against irradiation experiments. Specify which chapters reach each level.}
+A fuel performance code follows this history by solving the thermal and mechanical problems for the fuel rod together with models for the evolution of the materials. Some of the quantities needed by the calculation, such as the thermal conductivity, can be supplied as functions of the local state. Others, such as the number of gas atoms retained in bubbles, have to be carried from one time step to the next. Choosing which quantities to retain is part of the physical description of the fuel.
 
-\section{Organisation of the thesis}
-\plan{Parts I and II develop physical and data-driven descriptions. Chapter~\ref{ch:applications} follows selected developments into fuel rod calculations. Chapter~\ref{ch:conclusions} draws together the evidence and its limits.}
+The power ramp illustrates a difficulty in assessing that choice. A measurement of the change in cladding diameter records the combined effects of fuel expansion, the initial gap between the pellets and the cladding, and the mechanical response of the cladding itself. A micrograph taken after irradiation can resolve individual bubbles, but samples only a small region of the pellet. How can these two observations be used together to decide whether a more detailed description of the bubbles is warranted?
+
+\section{From atomic configurations to fuel rod behaviour}
+\label{sec:multiscale}
+
+One way to approach this question is to start from the quantity that the calculation needs. For instance, an estimate of the volume occupied by a population of spherical bubbles requires their number density and the third moment of their radius distribution. If \(N\) is the number of bubbles per unit reference volume and \(R\) is their radius, the bubble volume per unit reference volume is
+\begin{equation}
+  \phi_{\mathrm{b}} = \frac{4\pi}{3}\,N\,\langle R^3\rangle .
+  \label{eq:intro-bubble-volume}
+\end{equation}
+Here the average is taken over the number of bubbles. A bubble of twice the radius occupies eight times the volume. A small population of large bubbles can consequently make an appreciable contribution to swelling even when most of the bubbles visible in a micrograph are small. Replacing the distribution by its arithmetic mean radius loses this information. A single representative radius chosen to preserve the volume would instead be \(\langle R^3\rangle^{1/3}\).
+
+Preserving the volume at one instant tells us little about the rate at which it will change. Bubbles in the grain matrix and those associated with dislocations can collect gas at different rates. Two fuel samples with the same total bubble volume at the start of a ramp may therefore evolve differently. This motivates the distinction between matrix and dislocation bubbles in models of intragranular coarsening in uranium dioxide (\uo)~\cite{barani2020coarsening}. It also suggests a way to test the model. The number densities and radii of the two populations can be examined separately before the calculated swelling is used in a fuel rod simulation.
+
+A related problem arises at the atomic scale when estimating the concentration of vacancy clusters in \uo. A cluster of a given composition can adopt several geometrical arrangements. The lowest formation energy favours one arrangement, while the number of ways of realising other arrangements can give them a substantial combined statistical weight. As the temperature changes, so does the balance between these contributions. Deciding which configurations to include therefore requires an estimate of their collective contribution to the equilibrium population.
+
+For uranium self-diffusion, that population is one of the inputs to a kinetic description. The contribution of a cluster also depends on its mobility and on correlations between successive atomic jumps~\cite{ospital2026vacancy}. The distinction matters when interpreting an atomistic calculation. A revised estimate of the concentration can change the relative importance assigned to a diffusion mechanism even when its migration barriers are left unchanged. Quantifying the resulting change in diffusivity requires both thermodynamic and kinetic information.
+
+The transfer of information between scales takes a more direct form in the treatment of fission gas. The open-source grain-scale code SCIANTIX tracks how gas moves between the matrix, bubbles and grain boundaries~\cite{pizzocri2020sciantix}. When coupled to the fuel performance code TRANSURANUS, it receives local irradiation conditions and returns quantities including gaseous swelling and gas release~\cite{zullo2022coupling}. The same model can thus be examined under prescribed local conditions and within a calculation in which the temperature and mechanical state of the rod evolve. These two uses of the model provide complementary tests of its assumptions.
+
+\section{Conventional and advanced fuel concepts}
+\label{sec:fuels}
+
+Changing the fuel material provides a further test of a model. Conservation of the gas produced by fission applies to both an oxide and a nitride. The rates at which gas atoms migrate, become trapped or return to solution depend on the material. A useful starting point for transferring a model developed for \uo{} is therefore to separate the gas balance from the rate laws that describe the microstructure of the oxide.
+
+Uranium mononitride (UN) is of interest for advanced fuel concepts because of its higher uranium density and thermal conductivity relative to \uo. Observations of bubbles associated with dislocations and their contribution to swelling make UN particularly relevant to the study of intragranular gas behaviour~\cite{rizk2025nitride}. A comparison with \uo{} can begin with the same distinction between two bubble populations. It must then address how the density of large bubbles evolves in UN and which observations constrain the rates governing their evolution. The fraction of gas released at the end of irradiation alone gives little information about how the retained gas is partitioned within the grains.
+
+Uranium--plutonium mixed oxide (MOX) fuel raises a different question. In a calculation of the onset of melting, the thermal conductivity influences the temperature reached in the pellet, while the solidus temperature sets the threshold against which the local temperature is compared. Both properties depend on the composition and irradiation state of the fuel~\cite{magni2020thermal}. An apparent improvement in the prediction of the power at incipient melting can therefore have more than one explanation. Varying the two properties separately helps identify whether the change originates in the calculated temperature field or in the threshold for melting.
+
+Each of these comparisons requires material data over the range of conditions encountered by the fuel. An irradiation history traces a particular path through temperature, composition and burnup. Measurements may constrain a property closely along one part of that path and leave it poorly determined elsewhere. The question then becomes how to use the available evidence where it is informative and how to represent the uncertainty that remains.
+
+\section{Material data, uncertainty and machine learning}
+\label{sec:data-ml}
+
+An existing correlation is often the starting point for introducing new material data into a fuel performance code. It may summarise measurements collected over many years and have a well-documented range of application. A new experiment or a set of lower-scale calculations may cover only a narrow temperature interval within that range. Refitting the entire correlation gives the new data influence over its behaviour even in regions where they provide little information.
+
+An alternative is to learn a correction to the existing correlation. Gaussian process regression (GPR) can describe how the departure from the reference varies with the input conditions and provide a measure of uncertainty conditional on the data and the assumptions of the regression. In the case of single-atom xenon diffusivity, the update can be performed before running SCIANTIX~\cite{nicodemo2025assimilation}. Applying the same idea to the thermal properties of MOX fuel introduces an additional difficulty~\cite{nicodemo2024topfuel}. A measurement made at the temperature of interest may refer to a substantially different plutonium content or porosity. The relevance of the measurement must be judged in the space of the variables on which the property depends.
+
+In some datasets, the main difficulty is disagreement between sources even where their ranges overlap. Consider a set of density measurements and a published correlation evaluated on a fine grid. Halving the grid spacing increases the number of records supplied by the correlation without adding an independent measurement. A fit that gives equal weight to every record would nevertheless assign greater influence to that source. Preserving the origin of each record makes it possible to distinguish the weight assigned to a source from the uncertainty associated with its individual observations.
+
+The density of molten \salt{} mixtures provides a case study of this problem. Experimental measurements, atomistic simulations and correlations can be compared over a common range of temperatures and compositions. A mixture density network can represent a conditional distribution with more than one mode, allowing the consequences of source disagreement to be examined alongside the error in the predicted mean. The physical interpretation of such a distribution requires care. Two modes may reflect two groups of sources that disagree about the density of the same liquid. Interpreting them as evidence of two physical states would require independent thermodynamic evidence. For an inventory calculation at a specified volume, the practical question is how much the choice of distribution changes the probability of exceeding a given mass.
+
+A different use of machine learning arises when the reference calculation is available but expensive to repeat. In MOX fuel, an equilibrium calculation based on the CALPHAD (CALculation of PHAse Diagrams) method provides phase fractions and thermodynamic properties at a specified temperature and composition. Repeating the minimisation of the Gibbs energy at each material point and time step can account for a substantial part of the computational cost. A neural network trained on equilibrium calculations can supply these quantities during a SCIANTIX simulation~\cite{nicodemo2026thermochemistry}. The relevant tests include how closely the network follows the reference near a phase boundary and how much time it saves over an entire simulation. Agreement with the solver leaves the uncertainty of the underlying thermodynamic database to be assessed separately.
+
+\section{Objectives and organisation of the thesis}
+\label{sec:objectives}
+
+The objective of this thesis is to establish which information from lower-scale calculations and material data needs to be retained for a given fuel performance prediction. The work addresses three research questions.
+
+\begin{enumerate}
+  \item \textit{Which configurations or populations need to be distinguished?}
+  How sensitive are equilibrium concentrations to the set of vacancy configurations considered? When does the distinction between matrix and dislocation bubbles affect the predicted swelling?
+  \item \textit{How should material information enter a calculation?}
+  The choice depends on what the available data represent. Measurements can inform a correction to a correlation or a distribution of property values. Calculations from a thermodynamic solver provide a target for a fast approximation.
+  \item \textit{Which observations can distinguish the resulting models?}
+  A change in a local quantity may have little effect on a rod measurement. Conversely, two changes may compensate each other. The comparison must establish which effects the measurements can resolve.
+\end{enumerate}
+
+The thesis is organised in two parts followed by a common assessment. The first seeks a physical description of how defects and gas atoms are distributed in the material. The second asks how to supply a calculation with material properties. The methods overlap. For example, machine learning makes it feasible to sample many more vacancy arrangements in the first part.
+
+\textbf{Part I. Physics-based modelling.}
+Chapter~\ref{ch:defects} combines density functional theory with a Hubbard correction (DFT+\(U\)), a machine-learned interatomic potential and a low-temperature expansion to investigate vacancy clusters in \uo. The analysis separates the effects of formation energies, configurational multiplicities and lattice vibrations on equilibrium concentrations. Chapter~\ref{ch:gas} develops a description of gas collection and bubble nucleation at dislocations in \uo{} and examines how a two-population formulation can be applied to UN. Comparisons with microstructural observations provide the basis for the subsequent assessment at the rod scale.
+
+\begin{samepage}
+\textbf{Part II. Data-driven modelling.}
+Chapter~\ref{ch:properties} studies the assimilation of new data into correlations for xenon diffusivity and oxide fuel thermal properties. It then uses molten salt density to examine how source weighting affects predictive distributions and the propagation of uncertainty to a salt inventory calculation. Chapter~\ref{ch:thermochemistry} develops neural network surrogates for the uranium--plutonium--oxygen system and assesses their accuracy and computational cost against direct OpenCalphad calculations in SCIANTIX.\par
+\end{samepage}
+
+\textbf{Applications and synthesis.}
+Chapter~\ref{ch:applications} returns to the power ramp introduced at the beginning of this chapter. The REGATE and CONTACT1 experiments provide a means of following the consequences of bubble coarsening from gas retention in the grains to gas release and cladding deformation. Further applications address gas behaviour in UN pins and the effect of updated thermal properties on the onset of melting in MOX fuel. In each case, the comparison starts by identifying the material description that changes and the observations available to test it. Figure~\ref{fig:thesis-scope} summarises which material descriptions enter these comparisons. Chapter~\ref{ch:conclusions} draws together the answers to the three research questions and identifies where additional measurements would help discriminate between competing explanations.
+
+\input{Pictures/thesis_scope}
