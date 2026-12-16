@@ -1,0 +1,126 @@
+% Schematic, not to scale. Keep the atomistic and salt calculations independent.
+\begingroup
+\definecolor{mlteal}{RGB}{0,105,98}
+\definecolor{mlgold}{RGB}{189,101,32}
+\begin{tikzpicture}[
+  x=1cm,y=1cm,inner sep=0pt,outer sep=0pt,
+  every node/.style={align=center,text=slate,font=\small},
+  scalehead/.style={font=\bfseries,text=bluePolimi},
+  physical/.style={draw=bluePolimi,line width=.8pt,>=stealth,->},
+  learned/.style={draw=mlteal,line width=.95pt,>=stealth,->},
+  quantity/.style={font=\footnotesize\itshape,text=mlteal,fill=white,inner sep=2pt},
+  method/.style={font=\small\bfseries,text=mlteal},
+  symbol/.style={draw=bluePolimi,line width=.65pt,line join=round},
+  bubble/.style={draw=mlgold,fill=mlgold!32,line width=.55pt}
+]
+% Physical scales and the exchange between the two fuel codes.
+\fill[bluePolimi] (0,0) rectangle (14.5,-.88);
+\node[anchor=west,text=white,font=\bfseries] at (.32,-.44) {Machine learning across scales in fuel modelling};
+\fill[bluePolimi!4] (0,-.88) rectangle (14.5,-5.35);
+\draw[bluePolimi!22] (4.25,-1.15) -- (4.25,-5.08);
+\node[scalehead] at (2.12,-1.43) {Atomic scale};
+\node[scalehead] at (6.64,-1.43) {Grain scale};
+\node[scalehead] at (12.16,-1.43) {Rod scale};
+
+% A vacancy in a schematic lattice. The drawing does not assign site species.
+\begin{scope}[shift={(2.12,-3.02)}]
+  \foreach \i in {-2,...,2}{
+    \draw[bluePolimi!30] (-.98,.49*\i) -- (.98,.49*\i);
+    \draw[bluePolimi!30] (.49*\i,-.98) -- (.49*\i,.98);
+  }
+  \foreach \i in {-2,...,2}{
+    \foreach \j in {-2,...,2}{
+      \fill[bluePolimi!84] (.49*\i,.49*\j) circle[radius=.101];
+    }
+  }
+  \foreach \i in {-1.5,-.5,.5,1.5}{
+    \foreach \j in {-1.5,-.5,.5,1.5}{
+      \fill[bluePolimi!40] (.49*\i,.49*\j) circle[radius=.06];
+    }
+  }
+  \foreach \i/\j/\r in {0/0/.14,.245/.245/.092,-.245/.245/.092}
+    \draw[fill=white,draw=mlgold,line width=.85pt,dash pattern=on 1.4pt off .75pt]
+      (\i,\j) circle[radius=\r];
+\end{scope}
+\node at (2.12,-4.76) {\textbf{Vacancy clusters in \uo}\\Equilibrium populations};
+
+% Bubbles along a dislocation and dispersed through the matrix.
+\begin{scope}[shift={(6.64,-3.02)}]
+  \clip (0,0) circle[radius=1.13];
+  \fill[bluePolimi!12] (-1.2,-1.2) rectangle (1.2,1.2);
+  \path[symbol,fill=white] (-1.13,.14)--(-.63,.88)--(.35,1.03)--(.92,.44)
+    --(.83,-.47)--(.15,-.98)--(-.77,-.7)--cycle;
+  \draw[symbol] (-.63,.88)--(-.95,1.2) (.35,1.03)--(.43,1.2) (.92,.44)--(1.2,.46)
+    (.83,-.47)--(1.2,-.63) (.15,-.98)--(.25,-1.22) (-.77,-.7)--(-1.22,-.74);
+  \draw[mlgold!90,line width=.68pt] (-.87,-.47) .. controls (-.23,.29) and (.2,-.32) .. (.78,.59);
+  \foreach \i/\j/\r in {-.7/-.3/.088,-.41/-.12/.126,-.08/-.04/.098,.24/.04/.132,.55/.29/.098}
+    \draw[bubble] (\i,\j) circle[radius=\r];
+  \foreach \i/\j in {-.81/.18,-.56/.41,-.49/.16,-.25/.59,-.04/.32,.12/.75,.19/.44,.48/.67,
+    -.52/-.48,-.17/-.35,.06/-.62,.22/-.32,.45/-.53,.54/-.11,.69/.09,.01/.57}
+    \fill[bluePolimi!75] (\i,\j) circle[radius=.036];
+\end{scope}
+\draw[symbol] (6.64,-3.02) circle[radius=1.13];
+\node at (6.64,-4.76) {\textbf{SCIANTIX}\\Gas retention and release};
+
+% Longitudinal section of a cladded pellet stack.
+\begin{scope}[shift={(12.16,-3.02)}]
+  \foreach \i in {-.78,.65}{
+    \draw[symbol,fill=bluePolimi!24] (\i,-1.07) rectangle ++(.13,2.14);
+  }
+  \foreach \j in {-.7,0,.7}{
+    \begin{scope}[shift={(0,\j)}]
+      \path[symbol,fill=bluePolimi!15] (-.57,-.25) -- (-.49,-.33) -- (.49,-.33)
+        -- (.57,-.25) -- (.57,.25) -- (.49,.33) -- (-.49,.33) -- (-.57,.25) -- cycle;
+      \fill[mlgold!19] (-.36,-.31) rectangle (.36,.31);
+      \fill[mlgold!48] (-.18,-.31) rectangle (.18,.31);
+    \end{scope}
+  }
+  \draw[bluePolimi,densely dashed,thin] (0,-1.13) -- (0,1.13);
+\end{scope}
+\node at (12.16,-4.76) {\textbf{TRANSURANUS}\\Fuel rod response};
+\draw[physical] (7.98,-2.82) -- (11.13,-2.82);
+\draw[physical] (11.13,-3.28) -- (7.98,-3.28);
+\node[font=\footnotesize,text=bluePolimi] at (9.55,-2.36) {Swelling and\\gas release};
+\node[font=\footnotesize,text=bluePolimi] at (9.55,-3.75) {Temperature and\\fission rate};
+
+% Independent inputs. The fork shows the two uses of GPR at different scales.
+\fill[mlteal!7] (0,-7.53) rectangle (14.5,-9.89);
+\draw[mlteal!35] (4.25,-7.77) -- (4.25,-9.64) (7.94,-7.77) -- (7.94,-9.64);
+\draw[mlteal,line width=.9pt] (0,-7.53) -- (14.5,-7.53);
+\foreach \x/\what in {2.12/{Defect\\energies},5.52/{Phase fractions\\and properties}}{
+  \draw[learned] (\x,-7.53) -- (\x,-5.38);
+  \node[quantity] at (\x,-6.32) {\what};
+}
+\draw[mlteal,line width=.95pt] (10.13,-7.53) -- (10.13,-7.15);
+\fill[mlteal] (10.13,-7.15) circle[radius=.047];
+\foreach \x/\what in {8.10/{Xe\\diffusivity},12.16/{Thermal conductivity\\and solidus temperature}}{
+  \draw[learned] (10.13,-7.15) -- (\x,-7.15) -- (\x,-5.38);
+  \node[quantity] at (\x,-6.26) {\what};
+}
+\node[method] at (2.12,-8.01) {MLIP};
+\node at (2.12,-8.96) {Sample more vacancy\\configurations using\\DFT+\(U\) reference data};
+\node[method] at (6.10,-8.01) {ANN};
+\node at (6.10,-8.96) {Approximate MOX\\equilibria computed\\with OpenCalphad};
+\node[method] at (11.22,-8.01) {GPR};
+\node at (11.22,-8.96) {Update transport and thermal\\correlations using calculations\\and measurements};
+
+% The density distribution is a schematic, not a fit to measurements.
+\fill[mlteal!7] (0,-10.07) rectangle (14.5,-12.56);
+\node[method] at (2.12,-10.60) {RI-MDN};
+\node at (2.12,-11.53) {Weight each source\\independently of its\\number of records};
+\draw[learned] (4.11,-11.31) -- (4.92,-11.31);
+\begin{scope}[shift={(5.44,-11.63)}]
+  \path[draw=mlteal,line width=.85pt,fill=mlteal!17]
+    (0,0) .. controls (.62,.01) and (.57,-.02) .. (.94,.52)
+    .. controls (1.35,1.18) and (1.63,.35) .. (2.06,.32)
+    .. controls (2.64,.27) and (2.53,1.11) .. (3.03,1.11)
+    .. controls (3.53,1.11) and (3.28,.01) .. (4.02,0);
+  \draw[slate,thin,->] (-.08,0) -- (4.18,0) node[right=2pt,font=\footnotesize] {\(\rho\)};
+  \draw[slate,thin,->] (0,0) -- (0,1.19);
+  \node[anchor=west,font=\footnotesize] at (.1,1.06) {\(p(\rho)\)};
+\end{scope}
+\node[font=\footnotesize] at (7.46,-12.10) {Distribution of \salt{} density};
+\draw[learned] (10.0,-11.31) -- (10.78,-11.31);
+\node at (12.57,-11.31) {\textbf{Salt inventory}\\[2pt]\(M=\rho V\)\\[2pt]Mass at fixed volume};
+\end{tikzpicture}
+\endgroup
