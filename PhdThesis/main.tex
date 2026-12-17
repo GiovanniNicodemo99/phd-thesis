@@ -3,6 +3,7 @@
 \outlinetrue % Change to \outlinefalse to hide planning notes.
 \input{metadata}
 \input{structure}
+\input{chapter_sources}
 
 \begin{document}
 \hypersetup{pageanchor=false}
@@ -18,17 +19,15 @@
 \input{Chapters/01_introduction}
 
 \thesispart{Physics-based modelling}
-  {Which defect configurations and bubble populations must a model distinguish?}
-  {defects}{gas}
 \input{Chapters/02_defects}
 \input{Chapters/03_fission_gas}
+\stopcontents[part]
 
-\ifoutline\addtocontents{toc}{\protect\clearpage}\fi
+\addtocontents{toc}{\protect\tocbreak}
 \thesispart{Data-driven modelling}
-  {When should a code use an updated correlation, a probability distribution or a surrogate for an equilibrium calculation?}
-  {properties}{thermochemistry}
 \input{Chapters/04_properties}
 \input{Chapters/05_thermochemistry}
+\stopcontents[part]
 
 % A common assessment for both parts, outside the two methodological blocks.
 \closingmatter

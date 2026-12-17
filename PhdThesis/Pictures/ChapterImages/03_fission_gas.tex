@@ -1,0 +1,7 @@
+\foreach \x/\n/\lab in {4/0/Dislocation,10.5/1/Bubble nucleation,17/2/Bubble growth}{
+  \begin{scope}[shift={(\x,-3.65)}]
+    \grainview{\n}
+  \end{scope}
+  \node[plabel] at (\x,-7.12) {\lab};
+}
+\foreach \x in {6.76,13.26}{\draw[transition] (\x,-3.65)--++(.98,0);}

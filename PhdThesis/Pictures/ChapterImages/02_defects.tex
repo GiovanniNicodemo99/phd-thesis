@@ -1,0 +1,6 @@
+\foreach \x/\n/\lab in {1.6/0/Fluorite lattice,8.1/1/U--O divacancy,14.6/2/Schottky defect}{
+  \begin{scope}[shift={(\x,-5.84)}]
+    \fluoritecell{\n}
+  \end{scope}
+  \node[plabel] at (\x+2.4,-7.12) {\lab};
+}

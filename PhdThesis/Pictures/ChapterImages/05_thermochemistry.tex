@@ -1,0 +1,33 @@
+% Composition simplex, schematic neural network and a thermodynamic output.
+\begin{scope}[shift={(1.37,-5.65)}]
+  \fill[white,opacity=.72] (0,0)--(5.2,0)--(2.6,4.5)--cycle;
+  \foreach \k in {1,...,9}{
+    \draw[plateSteel!60,thin] (.26*\k,.45*\k)--(5.2-.26*\k,.45*\k)
+          (.52*\k,0)--(.26*\k,.45*\k)
+          (5.2-.52*\k,0)--(5.2-.26*\k,.45*\k);}
+  \draw[guide,thick] (0,0)--(5.2,0)--(2.6,4.5)--cycle;
+  \node[plabel,above=5pt] at (2.6,4.5) {O};
+  \node[plabel,below=4pt] at (0,0) {U};
+  \node[plabel,below=4pt] at (5.2,0) {Pu};
+  \draw[plateTeal,line width=2pt] (1.73,3)--(3.47,3);
+  \fill[plateRust] (2.18,3) circle[radius=1.35mm];
+\end{scope}
+\begin{scope}[shift={(10.5,-3.65)}]
+  \foreach \i/\n/\m in {0/3/5,1/5/5,2/5/3}{
+    \foreach \j in {1,...,\n}{
+      \foreach \k in {1,...,\m}{
+        \draw[plateSteel!72,line width=.53pt] (1.42*\i-2.13,\j-.5*\n-.5)--(1.42*\i-.71,\k-.5*\m-.5);}}}
+  \foreach \i/\n/\c in {0/3/plateTeal,1/5/plateNavy,2/5/plateNavy,3/3/plateRust}{
+    \foreach \j in {1,...,\n}
+      \filldraw[fill=\c,draw=white,line width=1pt] (1.42*\i-2.13,\j-.5*\n-.5) circle[radius=2.18mm];}
+\end{scope}
+\begin{scope}[shift={(14.82,-5.65)}]
+  \draw[guide,->,>=stealth] (0,0)--(4.66,0) node[pnote,below=4pt] {O/M};
+  \draw[guide,->,>=stealth] (0,0)--(0,4.7) node[pnote,left=3pt] {\(\mu_{\mathrm{O}_2}\)};
+  \draw[plateTeal,line width=1.65pt] (.2,.43)..controls (1.37,.81) and (1.94,.83)..(2.15,2.16)
+   ..controls (2.36,3.65) and (3,3.36)..(4.39,4.07);
+\end{scope}
+\foreach \x/\lab in {4/U--Pu--O system,10.5/Neural surrogate,17/Oxygen potential}
+   \node[plabel] at (\x,-7.12) {\lab};
+\draw[transition] (6.55,-3.65)--(7.62,-3.65);
+\draw[transition] (13.05,-3.65)--(14.2,-3.65);

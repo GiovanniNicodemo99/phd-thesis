@@ -1,5 +1,5 @@
 % Each letter denotes a model input. The same letter can occur in several cases.
-\begin{figure}[p]
+\begin{figure}[!htbp]
 \centering
 \begingroup
 \definecolor{gasCase}{RGB}{156,69,24}
@@ -17,7 +17,7 @@
   \fill[bluePolimi] (0,#1) rectangle (14.5,#1-.95);
   \node[anchor=west,inner sep=0pt,text=white,font=\bfseries] at (.24,#1-.47) {#2};
   \node[anchor=west,inner sep=0pt,text=white,font=\bfseries] at (7.12,#1-.47) {#3};}
-\begin{tikzpicture}[x=1cm,y=1cm]
+\begin{tikzpicture}[x=1cm,y=.94cm]
 \maphead{0}{Model input}{Local comparison}
 \maprow{-.95}{-2.25}
 \maprow{-3.55}{-4.85}
@@ -74,7 +74,7 @@
 \draw[bluePolimi,thin] (0,-17.53) -- (14.5,-17.53);
 \end{tikzpicture}
 \endgroup
-\caption{Proposed comparisons from material models to rod experiments. The dashed C marks the exploratory use of oxygen potential in NESTOR-3. The availability of independent measurements varies by experiment. Vacancy thermodynamics and molten salt density are assessed separately in Chapters~\ref{ch:defects} and~\ref{ch:properties}.}
+\caption{Proposed rod comparisons. The dashed C marks an exploratory use of oxygen potential in NESTOR-3. Measurements vary by experiment. Vacancy thermodynamics and molten salt density are assessed separately in Chapters~\ref{ch:defects} and~\ref{ch:properties}.}
 \label{fig:application-map}
 \end{figure}
 \clearpage

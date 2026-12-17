@@ -1,0 +1,35 @@
+% Longitudinal cutaway of a fuel rod. Axial dimensions are schematic.
+\begin{scope}[shift={(0,-4)},line join=round]
+  % Back wall of the open tube.
+  \shade[top color=plateNavy,bottom color=plateSteel!55]
+    (2,1.63) -- (18.35,1.63) arc[start angle=90,end angle=-90,x radius=.64,y radius=1.63]
+     -- (2,-1.63) --cycle;
+  \draw[fill=plateSteel!40,guide] (2,0) ellipse[x radius=.65,y radius=1.63];
+  \fill[plateNavy] (2,0) ellipse[x radius=.53,y radius=1.42];
+  % Chamfered pellets and dished end faces.
+  \foreach \x in {14.02,11.86,9.7,7.54,5.38,3.22,1.06}{
+    \begin{scope}[shift={(\x,0)}]
+      \shade[bottom color=plateNavy!85!black,top color=plateNavy!85,
+        middle color=plateSteel!68!white,shading angle=0]
+        (0,1.23)--(.11,1.32)--(1.95,1.32)--(2.06,1.23)
+        arc[start angle=90,end angle=-90,x radius=.48,y radius=1.23]--
+        (1.95,-1.32)--(.11,-1.32)--(0,-1.23)--cycle;
+      \draw[guide,fill=plateSteel!85] (0,0) ellipse[x radius=.48,y radius=1.23];
+      \shade[left color=plateNavy,right color=plateSteel!45]
+        (0,0) ellipse[x radius=.36,y radius=.96];
+      \draw[white,opacity=.55] (0,0) ellipse[x radius=.36,y radius=.96];
+      \draw[plateNavy!60] (.1,1.32) arc[start angle=90,end angle=-90,x radius=.51,y radius=1.32];
+    \end{scope}}
+  % Lower lip and intact section of the cladding.
+  \shade[bottom color=plateSteel!90,top color=white,middle color=plateSteel!40]
+    (2,-1.63) arc[start angle=270,end angle=207,x radius=.65,y radius=1.63]
+    -- (13.55,-.74) -- (14.2,-1.63)--cycle;
+  \shade[top color=plateSteel,bottom color=plateNavy!80,middle color=white]
+    (14.2,1.63) -- (18.8,1.63) arc[start angle=90,end angle=-90,x radius=.65,y radius=1.63]
+     -- (14.2,-1.63) arc[start angle=270,end angle=90,x radius=.65,y radius=1.63] --cycle;
+  \draw[guide] (14.2,1.63) arc[start angle=90,end angle=270,x radius=.65,y radius=1.63];
+  \draw[edge] (18.1,1.63) arc[start angle=90,end angle=270,x radius=.65,y radius=1.63];
+  \draw[guide] (4.5,.85)-- (4.5,2.52)-- (3.85,2.52) node[plabel,left=4pt] {Fuel pellets};
+  \draw[guide] (9.31,-1.25)--(9.31,-2.62)--(8,-2.62) node[plabel,left=4pt] {Cladding};
+  \foreach \x/\y in {4.5/.85,9.31/-1.25}{\fill[plateRust] (\x,\y) circle[radius=1mm];}
+\end{scope}

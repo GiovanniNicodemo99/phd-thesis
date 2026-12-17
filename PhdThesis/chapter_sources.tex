@@ -1,0 +1,50 @@
+% The abstract and this list share the opening page in both build modes.
+\newenvironment{chaptersources}[1]{%
+  \par\vspace{1em}\vfill
+  \noindent\begin{minipage}{\linewidth}
+  \footnotesize #1\par
+  \begin{itemize}
+    \setlength{\itemsep}{2pt}\setlength{\parsep}{0pt}%
+}{%
+  \end{itemize}
+  \end{minipage}\par\clearpage\thispagestyle{chaptertext}}
+\newcommand{\thesisauthorcredit}{\textbf{\underline{\thesisauthor}}}
+\newcommand{\sourcepaper}[4]{%
+  \item \thesisauthorcredit, #2, \textquotedblleft #3,\textquotedblright{} #4~\cite{#1}.}
+\newcommand{\defectspaper}{\sourcepaper{nicodemoDefects}
+  {U.~Aizpurua Tome, L.~Messina, M.~Bertolus, T.~Schuler, G.~Zullo, D.~Pizzocri and L.~Luzzi}
+  {Formation energies and concentrations of vacancy clusters in \uo{}: a DFT+\(U\)-informed multiscale assessment}
+  {\textit{under preparation}}}
+\newcommand{\coarseningpaper}{\sourcepaper{nicodemoCoarsening}
+  {G.~Zullo, E.~Cappellari, L.~Luzzi and D.~Pizzocri}
+  {A revised model for intragranular fission-gas bubble coarsening in \uo{}: From microstructural observations to fuel-rod simulations}
+  {\textit{under preparation}}}
+% The title is provisional. Insert the author list when the paper is available.
+\newcommand{\nitridepaper}{%
+  \item \textquotedblleft A mechanistic model for fission gas swelling and release in uranium mononitride fuel\textquotedblright{}
+  (working title), \textit{under preparation}.}
+\newcommand{\assimilationpaper}{\sourcepaper{nicodemo2025assimilation}
+  {G.~Zullo, A.~Cammi, L.~Luzzi and D.~Pizzocri}
+  {Data assimilation for accelerated development of fuel performance codes: Towards automatic implementation of material properties correlations}
+  {\textit{Journal of Nuclear Materials}, vol.~615, 155954, 2025}}
+\newcommand{\thermalpaper}{\sourcepaper{nicodemo2024topfuel}
+  {D.~Pizzocri, L.~Luzzi, C.~Gu{\'e}neau and P.~Van Uffelen}
+  {Data assimilation for fuel performance code development: Application to oxide fuel thermal properties}
+  {\textit{Top Fuel 2024}, Grenoble, France, pp.~160--170, 2024}}
+\newcommand{\densitypaper}{\sourcepaper{nicodemoDensity}
+  {E.~Capelli, S.~Beretta, G.~Zullo, A.~Zayat, L.~Luzzi and D.~Pizzocri}
+  {A Probabilistic Framework for Integrating Heterogeneous Nuclear Materials Data: NaCl--UCl\textsubscript{3} Molten Salt Density as a Case Study}
+  {\textit{under preparation}}}
+\newcommand{\thermopaper}{\sourcepaper{nicodemo2026thermochemistry}
+  {C.~Gu{\'e}neau, P.~C.~M.~Fossati, G.~Zullo, D.~Pizzocri and L.~Luzzi}
+  {Accelerating thermochemistry in MOX fuel modelling via neural-network surrogates of CALPHAD calculations: Integration into SCIANTIX}
+  {\textit{Computational Materials Science}, vol.~269, 114607, 2026}}
+% The introduction and conclusions synthesise the studies across chapters.
+\newcommand{\synthesispapers}[1]{%
+  \par\medskip\noindent\begin{minipage}{\linewidth}
+    \footnotesize\textit{#1.} Published work on xenon diffusivity~\cite{nicodemo2025assimilation},
+    oxide fuel thermal properties~\cite{nicodemo2024topfuel} and MOX thermochemistry~\cite{nicodemo2026thermochemistry}.
+    Manuscripts under preparation cover vacancy clusters~\cite{nicodemoDefects},
+    bubble coarsening in \uo{}~\cite{nicodemoCoarsening}, fission gas behaviour in UN and
+    molten salt density~\cite{nicodemoDensity}.
+  \end{minipage}\par}

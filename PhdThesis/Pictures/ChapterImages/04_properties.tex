@@ -1,0 +1,28 @@
+% Illustrative regression and mixture distributions, without data axes or units.
+\begin{scope}[shift={(1.95,-5.95)}]
+  \draw[guide,->,>=stealth] (0,0)--(7.7,0) node[pnote,below=3pt] {\(x\)};
+  \draw[guide,->,>=stealth] (0,0)--(0,4.85) node[pnote,left=3pt] {\(y\)};
+  \fill[plateTeal!23] (.15,2.4) .. controls (1,2.4) and (1.3,1.46) .. (2,1.86)
+     .. controls (3.4,2.7) and (3.77,4.02) .. (5,4.01)
+     .. controls (5.8,4.05) and (6.6,3.55) .. (7.4,3.87)
+     -- (7.4,1.06) .. controls (6.45,1.84) and (5.75,3.39) .. (5,3.38)
+     .. controls (3.7,3.37) and (3.42,1.77) .. (2,1.23)
+     .. controls (1.2,.9) and (.9,.54) .. (.15,.19)--cycle;
+  \draw[plateSteel,dashed,line width=1.2pt] (.15,1.27)..controls (3.6,.88) and (4.5,2.83)..(7.4,2.5);
+  \draw[plateTeal,line width=1.6pt] (.15,1.28) .. controls (1,1.42) and (1.37,1.19) .. (2,1.54)
+     .. controls (3.4,2.26) and (3.77,3.69) .. (5,3.69)
+     .. controls (5.8,3.69) and (6.6,2.72) .. (7.4,2.48);
+  \foreach \x/\y in {1.1/1.49,1.79/1.29,2.21/1.82,3.91/3.01,4.57/3.72,5.08/3.59,5.48/3.71,6.12/3.11}
+    \filldraw[fill=plateRust,draw=white,thick] (\x,\y) circle[radius=1.03mm];
+  \node[plabel] at (3.73,-1.17) {Gaussian process regression};
+\end{scope}
+\begin{scope}[shift={(11.55,-5.95)}]
+  \draw[guide,->,>=stealth] (0,0)--(7.7,0) node[pnote,below=3pt] {\(y\)};
+  \draw[guide,->,>=stealth] (0,0)--(0,4.85) node[pnote,left=3pt] {\(p(y\mid x)\)};
+  \foreach \c/\m/\d/\h in {plateRust/2.5/.72/3.75,plateTeal/5.15/.9/2.28}{
+    \fill[\c,opacity=.14] plot[domain=.05:7.45,samples=60,smooth] (\x,{\h*exp(-.5*((\x-\m)/\d)^2)}) -- (7.45,0)--(.05,0)--cycle;
+    \draw[\c,dashed,very thick] plot[domain=.05:7.45,samples=60,smooth] (\x,{\h*exp(-.5*((\x-\m)/\d)^2)});}
+  \draw[plateNavy,line width=1.5pt] plot[domain=.05:7.45,samples=60,smooth]
+    (\x,{3.75*exp(-.5*((\x-2.5)/.72)^2)+2.28*exp(-.5*((\x-5.15)/.9)^2)});
+  \node[plabel] at (3.73,-1.17) {Mixture density model};
+\end{scope}

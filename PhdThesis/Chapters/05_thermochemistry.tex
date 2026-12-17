@@ -1,5 +1,11 @@
+\chapterimage{05_thermochemistry}
 \chapter{Thermochemical surrogates for MOX fuel}\label{ch:thermochemistry}
-\chapterfocus{How closely must a surrogate reproduce equilibrium calculations to make repeated thermochemical evaluations practical in SCIANTIX?}
+
+\chapabstract{Repeated equilibrium calculations can account for a substantial share of the computational cost of a fuel simulation. This chapter investigates the use of neural networks to approximate thermochemical equilibrium in the uranium--plutonium--oxygen system. Calculations performed with OpenCalphad provide the reference phase fractions and thermodynamic properties used to train the networks. The assessment examines the behaviour of the surrogates near phase boundaries and follows their predictions along oxidation histories in SCIANTIX. Comparing these simulations with direct calls to the equilibrium solver relates local approximation errors to their effect on the calculated quantities and the total computational time.}
+
+\begin{chaptersources}{This chapter draws on the following study.}
+  \thermopaper
+\end{chaptersources}
 
 \section{The equilibrium calculation in a fuel simulation}
 \plan{Identify the quantities requested by SCIANTIX and the cost of calling a thermodynamic solver repeatedly. Define the U--Pu--O system and the composition and temperature range.}

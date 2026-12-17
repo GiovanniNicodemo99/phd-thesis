@@ -1,9 +1,18 @@
+\chapterimage{06_applications}
 \chapter{Assessment in fuel rod simulations}\label{ch:applications}
-\chapterfocus{Which changes in material behaviour can be distinguished in fuel rod measurements?}
+
+\chapabstract{Gas release during a power ramp depends on the temperature reached by the fuel and on the state of the gas retained during the preceding irradiation. This chapter brings the grain-scale models and the material property updates into fuel rod calculations. Comparisons at prescribed temperature and prescribed power separate changes in gas transport from changes in the thermal response of the rod. The applications cover power ramps in uranium dioxide, the transfer of a uranium mononitride model to mixed nitride pins and the influence of thermal properties and xenon diffusivity in mixed oxide fuel. The available measurements determine which effects can be distinguished in each experiment.}
+
+\begin{chaptersources}{The rod calculations draw on the models and property updates developed in the following studies.}
+  \coarseningpaper
+  \nitridepaper
+  \assimilationpaper
+  \thermalpaper
+\end{chaptersources}
 
 \section{Reference calculations and comparison protocol}
 
-A change in fission gas release can have several origins. Xenon may diffuse more rapidly through the matrix, fewer atoms may be retained in bubbles, or the fuel may simply be hotter. The first comparison therefore uses the same prescribed temperature history for both gas models. The second allows the fuel performance code to calculate the temperature. The difference between these tests helps separate a change in transport or retention from a change in the thermal state of the rod.
+\lettrine[lines=3]{A}{} change in fission gas release can have several origins. Xenon may diffuse more rapidly through the matrix, fewer atoms may be retained in bubbles, or the fuel may simply be hotter. The first comparison therefore uses the same prescribed temperature history for both gas models. The second allows the fuel performance code to calculate the temperature. The difference between these tests helps separate a change in transport or retention from a change in the thermal state of the rod.
 
 Figure~\ref{fig:application-map} pairs the local comparisons with candidate irradiation cases. For each case, the reference calculation specifies the fuel composition, power history, boundary conditions and material correlations. A comparison with an independent measurement requires a record of which data informed the choice of parameters.
 
@@ -16,9 +25,10 @@ The JMTR and JOYO experiments described by Claisse~\cite{claisse2016nitride} use
 \plan{Use the Ronchi observations for the local comparison and JMTR~1 and JOYO~1 for the pin calculations.}
 
 \section{Xenon diffusivity and thermal properties in MOX fuel}
-\plan{Compare updates to xenon diffusivity and thermal properties separately in NESTOR-3. Check property coverage before extending the comparison to SPHERE and SUPERFACT-1. Use HEDL P-19 to separate changes in fuel temperature from changes in the solidus.}
+\label{sec:mox-rods}
+\plan{Vary xenon diffusivity and thermal properties separately in NESTOR-3. Check data coverage for SPHERE and SUPERFACT-1. Use HEDL P-19 to separate temperature and solidus effects.}
 
-\section{What can the integral measurements resolve?}
-\plan{For each observable, compare the effect of the model change with measurement uncertainty and sensitivity to other inputs. Report calculated quantities separately when no corresponding measurement exists.}
+\section{Interpretation of integral measurements}
+\plan{Compare model effects with measurement uncertainty and sensitivity to other inputs. Identify predictions for which no measurement is available.}
 
 \input{Pictures/application_map}
