@@ -2,13 +2,14 @@
 \newenvironment{chaptersources}[1]{%
   \par\vspace{1em}\vfill
   \noindent\begin{minipage}{\linewidth}
-  \footnotesize #1\par
+  {\color{bluePolimi!34}\hrule}\vspace{8pt}
+  \footnotesize{\bfseries\color{bluePolimi}#1\par}
   \begin{itemize}
-    \setlength{\itemsep}{2pt}\setlength{\parsep}{0pt}%
+    \setlength{\itemsep}{4pt}\setlength{\parsep}{0pt}%
 }{%
   \end{itemize}
   \end{minipage}\par\clearpage\thispagestyle{chaptertext}}
-\newcommand{\thesisauthorcredit}{\textbf{\underline{\thesisauthor}}}
+\newcommand{\thesisauthorcredit}{\textbf{\thesisauthor}}
 \newcommand{\sourcepaper}[4]{%
   \item \thesisauthorcredit, #2, \textquotedblleft #3,\textquotedblright{} #4~\cite{#1}.}
 \newcommand{\defectspaper}{\sourcepaper{nicodemoDefects}
@@ -33,7 +34,7 @@
   {\textit{Top Fuel 2024}, Grenoble, France, pp.~160--170, 2024}}
 \newcommand{\densitypaper}{\sourcepaper{nicodemoDensity}
   {E.~Capelli, S.~Beretta, G.~Zullo, A.~Zayat, L.~Luzzi and D.~Pizzocri}
-  {A Probabilistic Framework for Integrating Heterogeneous Nuclear Materials Data: NaCl--UCl\textsubscript{3} Molten Salt Density as a Case Study}
+  {A Probabilistic Framework for Integrating Heterogeneous Nuclear Materials Data: \salt{} Molten Salt Density as a Case Study}
   {\textit{under preparation}}}
 \newcommand{\thermopaper}{\sourcepaper{nicodemo2026thermochemistry}
   {C.~Gu{\'e}neau, P.~C.~M.~Fossati, G.~Zullo, D.~Pizzocri and L.~Luzzi}
