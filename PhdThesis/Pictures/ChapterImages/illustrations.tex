@@ -31,7 +31,7 @@
       \fi}
     \foreach \a/\c in {0/0,1/0,0/1,1/1}{
       \shade[ball color=plateNavy] (\a,0,\c) circle[radius=2.95mm];}
-    \ifnum#1=0
+    \ifnum#1=0\relax
       \shade[ball color=plateNavy] (.5,0,.5) circle[radius=2.95mm];
     \else
       \draw[plateNavy,fill=white,thick,dashed] (.5,0,.5) circle[radius=2.95mm];
